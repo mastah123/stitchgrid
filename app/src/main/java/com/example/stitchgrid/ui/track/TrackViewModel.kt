@@ -161,6 +161,8 @@ class TrackViewModel(
                 height = s.height,
                 cells = p.cells,
                 palette = p.palette,
+                partials = p.partials,
+                backstitches = p.backstitches,
                 progress = s.progress,
                 doneCount = s.doneCount,
                 stitchCount = s.stitchCount,

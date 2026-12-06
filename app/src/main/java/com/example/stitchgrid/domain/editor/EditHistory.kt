@@ -1,7 +1,22 @@
 package com.example.stitchgrid.domain.editor
 
-/** One undoable change: the cells touched and their values before and after. */
-class Edit(val indices: IntArray, val before: ShortArray, val after: ShortArray) {
+import com.example.stitchgrid.domain.Backstitch
+import com.example.stitchgrid.domain.PartialStitch
+
+/**
+ * One undoable change: the cells touched and their values before and after. When half/quarter
+ * stitches or backstitches changed too, their whole lists before and after are kept (they are
+ * immutable lists, so this only holds references); otherwise those fields are null.
+ */
+class Edit(
+    val indices: IntArray,
+    val before: ShortArray,
+    val after: ShortArray,
+    val partialsBefore: List<PartialStitch>? = null,
+    val partialsAfter: List<PartialStitch>? = null,
+    val backstitchesBefore: List<Backstitch>? = null,
+    val backstitchesAfter: List<Backstitch>? = null,
+) {
     val size: Int get() = indices.size
 }
 

@@ -3,6 +3,7 @@ package com.example.stitchgrid.ui.editor
 import android.content.Context
 import androidx.annotation.StringRes
 import com.example.stitchgrid.R
+import com.example.stitchgrid.domain.PartialKind
 import com.example.stitchgrid.domain.SymbolPool
 import com.example.stitchgrid.domain.editor.MirrorMode
 import com.example.stitchgrid.domain.editor.Tool
@@ -16,6 +17,19 @@ fun Tool.labelRes(): Int = when (this) {
     Tool.LINE -> R.string.tool_line
     Tool.RECTANGLE -> R.string.tool_rectangle
     Tool.SELECT -> R.string.tool_select
+    Tool.PARTIAL -> R.string.tool_partial
+    Tool.BACKSTITCH -> R.string.tool_backstitch
+}
+
+@StringRes
+@StringRes
+fun PartialKind.labelRes(): Int = when (this) {
+    PartialKind.HALF_SLASH -> R.string.partial_half_slash
+    PartialKind.HALF_BACKSLASH -> R.string.partial_half_backslash
+    PartialKind.QUARTER_TOP_LEFT -> R.string.partial_quarter_top_left
+    PartialKind.QUARTER_TOP_RIGHT -> R.string.partial_quarter_top_right
+    PartialKind.QUARTER_BOTTOM_LEFT -> R.string.partial_quarter_bottom_left
+    PartialKind.QUARTER_BOTTOM_RIGHT -> R.string.partial_quarter_bottom_right
 }
 
 @StringRes

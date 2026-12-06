@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tool_partial">Half / quarter</string>
+    <string name="tool_backstitch">Backstitch</string>
+    <string name="partial_half_slash">Half ╱</string>
+    <string name="partial_half_backslash">Half ╲</string>
+    <string name="partial_quarter_top_left">¼ top left</string>
+    <string name="partial_quarter_top_right">¼ top right</string>
+    <string name="partial_quarter_bottom_left">¼ bottom left</string>
+    <string name="partial_quarter_bottom_right">¼ bottom right</string>
+    <string name="backstitch_hint">Drag between grid corners to draw a line. Tap a line to remove it.</string>
+</resources>

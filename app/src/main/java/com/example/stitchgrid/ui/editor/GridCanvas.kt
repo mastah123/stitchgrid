@@ -26,7 +26,10 @@ import androidx.compose.ui.semantics.semantics
 import com.example.stitchgrid.R
 import com.example.stitchgrid.domain.editor.MirrorMode
 import com.example.stitchgrid.domain.editor.Tool
+import com.example.stitchgrid.ui.grid.GridTouch
 import com.example.stitchgrid.ui.grid.Viewport
+import com.example.stitchgrid.ui.grid.drawBackstitches
+import com.example.stitchgrid.ui.grid.drawPartials
 import com.example.stitchgrid.ui.grid.drawGridNumbers
 import com.example.stitchgrid.ui.grid.drawPatternGrid
 import com.example.stitchgrid.ui.grid.rememberGridColors
@@ -39,8 +42,8 @@ import com.example.stitchgrid.ui.grid.rememberPaletteVisuals
 fun GridCanvas(
     state: EditorUiState,
     viewport: Viewport,
-    onStrokeStart: (Int, Int) -> Unit,
-    onStrokeMove: (Int, Int) -> Unit,
+    onStrokeStart: (GridTouch) -> Unit,
+    onStrokeMove: (GridTouch) -> Unit,
     onStrokeEnd: () -> Unit,
     onStrokeCancel: () -> Unit,
     modifier: Modifier = Modifier,
@@ -71,7 +74,7 @@ fun GridCanvas(
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
                     var drawing = true
-                    currentStart(viewport.cellX(down.position.x), viewport.cellY(down.position.y))
+                    currentStart(viewport.touchAt(down.position.x, down.position.y))
                     down.consume()
                     do {
                         val event = awaitPointerEvent()
@@ -93,7 +96,7 @@ fun GridCanvas(
                         } else if (drawing) {
                             val change = event.changes.firstOrNull { it.id == down.id }
                             if (change != null && change.pressed) {
-                                currentMove(viewport.cellX(change.position.x), viewport.cellY(change.position.y))
+                                currentMove(viewport.touchAt(change.position.x, change.position.y))
                                 change.consume()
                             }
                         }
@@ -103,6 +106,8 @@ fun GridCanvas(
             },
     ) {
         drawPatternGrid(viewport, state.width, state.height, state.cells, visuals, state.showGrid, colors)
+        drawPartials(viewport, state.partials, visuals.colors, colors)
+        drawBackstitches(viewport, state.backstitches, visuals.colors, colors)
 
         val cell = viewport.cellPx
         val ox = viewport.offset.x

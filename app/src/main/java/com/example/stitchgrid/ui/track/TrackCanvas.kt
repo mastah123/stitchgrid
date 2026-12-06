@@ -23,7 +23,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.example.stitchgrid.R
 import com.example.stitchgrid.ui.grid.Viewport
+import com.example.stitchgrid.ui.grid.drawBackstitches
 import com.example.stitchgrid.ui.grid.drawGridNumbers
+import com.example.stitchgrid.ui.grid.drawPartials
 import com.example.stitchgrid.ui.grid.drawPatternGrid
 import com.example.stitchgrid.ui.grid.rememberGridColors
 import com.example.stitchgrid.ui.grid.rememberPaletteVisuals
@@ -111,6 +113,8 @@ fun TrackCanvas(
             },
     ) {
         drawPatternGrid(viewport, state.width, state.height, state.cells, visuals, showGrid = true, colors = colors)
+        drawPartials(viewport, state.partials, visuals.colors, colors)
+        drawBackstitches(viewport, state.backstitches, visuals.colors, colors)
         drawTrackingOverlay(viewport, state, visuals, colors)
         drawGridNumbers(viewport, state.width, state.height, measurer, colors, state.settings.startFromBottom)
     }

@@ -1,6 +1,8 @@
 package com.example.stitchgrid.ui.track
 
+import com.example.stitchgrid.domain.Backstitch
 import com.example.stitchgrid.domain.PaletteColor
+import com.example.stitchgrid.domain.PartialStitch
 import com.example.stitchgrid.domain.editor.GridPoint
 import com.example.stitchgrid.domain.tracking.TrackingSettings
 
@@ -14,6 +16,8 @@ data class TrackUiState(
     val height: Int,
     val cells: ShortArray,
     val palette: List<PaletteColor>,
+    val partials: List<PartialStitch>,
+    val backstitches: List<Backstitch>,
     val progress: ByteArray,
     val doneCount: Int,
     val stitchCount: Int,

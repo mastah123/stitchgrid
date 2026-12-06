@@ -2,7 +2,7 @@
 
 Design pixel patterns and track your progress, one stitch at a time. Built for cross stitch, crochet, beading, embroidery and any other craft that works from a grid.
 
-**Version 0.4.1** · Android 8.0+ · Kotlin + Jetpack Compose · works fully offline
+**Version 0.5.0** · Android 8.0+ · Kotlin + Jetpack Compose · works fully offline
 
 ## Status
 
@@ -17,7 +17,7 @@ StitchGrid is in early development. The library and the grid editor work; tracki
 | Color palette: custom colors, DMC starter list, symbol per color | Available |
 | View mode with tick-off tracking | Done (0.3.0) |
 | Select, copy, paste, move, flip, rotate; resize; replace color; row/column numbers | Done (0.4.0) |
-| Half stitches and backstitch | Planned (0.5.0) |
+| Half and quarter stitches, backstitch | Done (0.5.0) |
 | Import a pattern from an image | Planned (0.6.0) |
 | Export (PNG, PDF, shopping list) and backup file | Planned (0.7.0) |
 | Thumbnails, folders, search, stats | Planned (0.8.0) |

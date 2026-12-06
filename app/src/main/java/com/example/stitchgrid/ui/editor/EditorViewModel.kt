@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.stitchgrid.data.PatternRepository
 import com.example.stitchgrid.data.ThreadPalettes
 import com.example.stitchgrid.domain.Anchor
+import com.example.stitchgrid.domain.PartialKind
 import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.ThreadColor
 import com.example.stitchgrid.domain.editor.MirrorMode
@@ -12,6 +13,7 @@ import com.example.stitchgrid.domain.editor.PatternEditor
 import com.example.stitchgrid.domain.editor.SelectionController
 import com.example.stitchgrid.domain.editor.SelectionResult
 import com.example.stitchgrid.domain.editor.Tool
+import com.example.stitchgrid.ui.grid.GridTouch
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
@@ -41,6 +43,9 @@ class EditorViewModel(
     private var showSymbols = false
     private var showGrid = true
     private var showNumbers = true
+    private var partialKind = PartialKind.HALF_SLASH
+    private var backstitchStart: GridTouch? = null
+    private var backstitchMoved = false
     private var selection: SelectionController? = null
 
     /** True while the grid is being resized; edits are ignored until the new grid is loaded. */
@@ -112,6 +117,11 @@ class EditorViewModel(
         publish()
     }
 
+    fun selectPartialKind(kind: PartialKind) {
+        partialKind = kind
+        publish()
+    }
+
     fun toggleNumbers() {
         showNumbers = !showNumbers
         publish()
@@ -119,8 +129,10 @@ class EditorViewModel(
 
     // Drawing
 
-    fun beginStroke(x: Int, y: Int) {
+    fun beginStroke(touch: GridTouch) {
         val e = active() ?: return
+        val x = touch.x
+        val y = touch.y
         if (tool == Tool.SELECT) {
             selection?.begin(x, y)
             publish()
@@ -143,18 +155,30 @@ class EditorViewModel(
             }
         }
         val before = e.revision
-        e.beginStroke(tool, x, y, selectedColor, mirror, filledShapes)
+        if (tool == Tool.BACKSTITCH) {
+            backstitchStart = touch
+            backstitchMoved = false
+            e.beginBackstitch(touch.cornerX, touch.cornerY, selectedColor, mirror)
+        } else {
+            e.beginStroke(tool, x, y, selectedColor, mirror, filledShapes, partialKind)
+        }
         if (e.revision != before) publish()
     }
 
-    fun moveStroke(x: Int, y: Int) {
+    fun moveStroke(touch: GridTouch) {
         val e = active() ?: return
         if (tool == Tool.SELECT) {
-            if (selection?.drag(x, y) == true) publish()
+            if (selection?.drag(touch.x, touch.y) == true) publish()
             return
         }
         val before = e.revision
-        e.continueStroke(x, y)
+        if (tool == Tool.BACKSTITCH) {
+            val start = backstitchStart
+            if (start != null && (touch.cornerX != start.cornerX || touch.cornerY != start.cornerY)) backstitchMoved = true
+            e.continueBackstitch(touch.cornerX, touch.cornerY)
+        } else {
+            e.continueStroke(touch.x, touch.y)
+        }
         if (e.revision != before) publish()
     }
 
@@ -162,6 +186,16 @@ class EditorViewModel(
         val e = active() ?: return
         if (tool == Tool.SELECT) {
             selection?.end()
+            publish()
+            return
+        }
+        if (tool == Tool.BACKSTITCH) {
+            val start = backstitchStart
+            var changed = e.endStroke()
+            // A tap without dragging removes the backstitch line closest to the finger.
+            if (!changed && !backstitchMoved && start != null) changed = e.removeBackstitchNear(start.fx, start.fy)
+            backstitchStart = null
+            if (changed) requestSave()
             publish()
             return
         }
@@ -347,6 +381,9 @@ class EditorViewModel(
                 height = e.height,
                 cells = e.cells,
                 palette = e.palette,
+                partials = e.partials,
+                backstitches = e.backstitches,
+                partialKind = partialKind,
                 selectedColor = selectedColor,
                 tool = tool,
                 mirror = mirror,

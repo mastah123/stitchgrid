@@ -2,6 +2,7 @@ package com.example.stitchgrid.domain.editor
 
 import com.example.stitchgrid.domain.Backstitch
 import com.example.stitchgrid.domain.PaletteColor
+import com.example.stitchgrid.domain.PartialKind
 import com.example.stitchgrid.domain.PartialStitch
 import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.SymbolPool
@@ -35,8 +36,13 @@ class PatternEditor(pattern: Pattern) {
     var revision: Int = 0
         private set
 
-    private var partials: List<PartialStitch> = pattern.partials
-    private var backstitches: List<Backstitch> = pattern.backstitches
+    /** Half and quarter stitches. Read only; changed through strokes and [replaceColor]. */
+    var partials: List<PartialStitch> = pattern.partials
+        private set
+
+    var backstitches: List<Backstitch> = pattern.backstitches
+        private set
+
     private val history = EditHistory()
     private var stroke: Stroke? = null
 
@@ -50,6 +56,9 @@ class PatternEditor(pattern: Pattern) {
         val filled: Boolean,
         val anchorX: Int,
         val anchorY: Int,
+        val kind: PartialKind,
+        val startPartials: List<PartialStitch>,
+        val startBackstitches: List<Backstitch>,
     ) {
         val oldValues = HashMap<Int, Short>()
         var lastX = anchorX
@@ -73,19 +82,20 @@ class PatternEditor(pattern: Pattern) {
         colorIndex: Int,
         mirror: MirrorMode,
         filled: Boolean,
+        kind: PartialKind = PartialKind.HALF_SLASH,
     ): Boolean {
         cancelStroke()
-        if (!inBounds(x, y) || tool == Tool.EYEDROPPER || tool == Tool.SELECT) return false
+        if (!inBounds(x, y) || tool == Tool.EYEDROPPER || tool == Tool.SELECT || tool == Tool.BACKSTITCH) return false
         if (tool != Tool.ERASER && colorIndex !in palette.indices) return false
 
         val value: Short = if (tool == Tool.ERASER) 0 else (colorIndex + 1).toShort()
-        val s = Stroke(tool, value, mirror, filled, x, y)
+        val s = Stroke(tool, value, mirror, filled, x, y, kind, partials, backstitches)
         stroke = s
         when (tool) {
             Tool.FILL -> for (i in FloodFill.region(cells, width, height, x, y, value)) setCell(s, i)
-            Tool.PENCIL, Tool.ERASER -> paint(s, listOf(GridPoint(x, y)))
+            Tool.PENCIL, Tool.ERASER, Tool.PARTIAL -> paint(s, listOf(GridPoint(x, y)))
             Tool.LINE, Tool.RECTANGLE -> redrawShape(s, x, y)
-            Tool.EYEDROPPER, Tool.SELECT -> Unit
+            Tool.EYEDROPPER, Tool.SELECT, Tool.BACKSTITCH -> Unit
         }
         return true
     }
@@ -94,7 +104,7 @@ class PatternEditor(pattern: Pattern) {
     fun continueStroke(x: Int, y: Int) {
         val s = stroke ?: return
         when (s.tool) {
-            Tool.PENCIL, Tool.ERASER -> {
+            Tool.PENCIL, Tool.ERASER, Tool.PARTIAL -> {
                 if (x == s.lastX && y == s.lastY) return
                 val path = Shapes.line(s.lastX, s.lastY, x, y).filter { inBounds(it.x, it.y) }
                 paint(s, path)
@@ -107,7 +117,7 @@ class PatternEditor(pattern: Pattern) {
                 if (cx == s.lastX && cy == s.lastY) return
                 redrawShape(s, cx, cy)
             }
-            Tool.FILL, Tool.EYEDROPPER, Tool.SELECT -> Unit
+            Tool.FILL, Tool.EYEDROPPER, Tool.SELECT, Tool.BACKSTITCH -> Unit
         }
     }
 
@@ -116,11 +126,70 @@ class PatternEditor(pattern: Pattern) {
         val s = stroke ?: return false
         stroke = null
         val changed = s.oldValues.entries.filter { cells[it.key] != it.value }.sortedBy { it.key }
-        if (changed.isEmpty()) return false
+        val partialsChanged = partials != s.startPartials
+        val backstitchesChanged = backstitches != s.startBackstitches
+        if (changed.isEmpty() && !partialsChanged && !backstitchesChanged) return false
         val indices = IntArray(changed.size) { changed[it].key }
         val before = ShortArray(changed.size) { changed[it].value }
         val after = ShortArray(changed.size) { cells[indices[it]] }
-        history.push(Edit(indices, before, after))
+        history.push(
+            Edit(
+                indices, before, after,
+                partialsBefore = if (partialsChanged) s.startPartials else null,
+                partialsAfter = if (partialsChanged) partials else null,
+                backstitchesBefore = if (backstitchesChanged) s.startBackstitches else null,
+                backstitchesAfter = if (backstitchesChanged) backstitches else null,
+            ),
+        )
+        return true
+    }
+
+    // Backstitch
+
+    /** Starts a backstitch line at corner ([cx], [cy]). Corners run 0..width and 0..height. */
+    fun beginBackstitch(cx: Int, cy: Int, colorIndex: Int, mirror: MirrorMode): Boolean {
+        cancelStroke()
+        if (cx !in 0..width || cy !in 0..height || colorIndex !in palette.indices) return false
+        stroke = Stroke(
+            Tool.BACKSTITCH, (colorIndex + 1).toShort(), mirror, false, cx, cy,
+            PartialKind.HALF_SLASH, partials, backstitches,
+        )
+        return true
+    }
+
+    /** Moves the free end of the running backstitch line to corner ([cx], [cy]), clamped to the grid. */
+    fun continueBackstitch(cx: Int, cy: Int) {
+        val s = stroke ?: return
+        if (s.tool != Tool.BACKSTITCH) return
+        val x = cx.coerceIn(0, width)
+        val y = cy.coerceIn(0, height)
+        if (x == s.lastX && y == s.lastY) return
+        var next = s.startBackstitches
+        if (x != s.anchorX || y != s.anchorY) {
+            for (line in StitchLists.backstitchVariants(s.anchorX, s.anchorY, x, y, s.value - 1, width, height, s.mirror)) {
+                next = StitchLists.withBackstitch(next, line)
+            }
+        }
+        backstitches = next
+        s.lastX = x
+        s.lastY = y
+        revision++
+    }
+
+    /**
+     * Removes the backstitch nearest to the point ([fx], [fy]) (in cell units) if one is close
+     * enough. One undo step. Returns false when there was none.
+     */
+    fun removeBackstitchNear(fx: Double, fy: Double): Boolean {
+        cancelStroke()
+        val index = StitchLists.nearestBackstitch(backstitches, fx, fy)
+        if (index < 0) return false
+        val before = backstitches
+        backstitches = before.filterIndexed { i, _ -> i != index }
+        history.push(
+            Edit(IntArray(0), ShortArray(0), ShortArray(0), backstitchesBefore = before, backstitchesAfter = backstitches),
+        )
+        revision++
         return true
     }
 
@@ -132,38 +201,66 @@ class PatternEditor(pattern: Pattern) {
     }
 
     /**
-     * Applies [changes] (cell index -> new value) as one undo step. Returns false when nothing
-     * would change. Used by selection actions and color replacing.
+     * Applies [changes] (cell index -> new value) as one undo step, and optionally new half/quarter
+     * stitch and backstitch lists. Returns false when nothing would change.
      */
-    fun commit(changes: Map<Int, Short>): Boolean {
+    fun commit(
+        changes: Map<Int, Short>,
+        newPartials: List<PartialStitch>? = null,
+        newBackstitches: List<Backstitch>? = null,
+    ): Boolean {
         cancelStroke()
         val indices = changes.keys.filter { it in cells.indices && cells[it] != changes[it] }.sorted().toIntArray()
-        if (indices.isEmpty()) return false
+        val partialsChanged = newPartials != null && newPartials != partials
+        val backstitchesChanged = newBackstitches != null && newBackstitches != backstitches
+        if (indices.isEmpty() && !partialsChanged && !backstitchesChanged) return false
         val before = ShortArray(indices.size) { cells[indices[it]] }
         val after = ShortArray(indices.size) { changes.getValue(indices[it]) }
+        val oldPartials = partials
+        val oldBackstitches = backstitches
         applyValues(indices, after)
-        history.push(Edit(indices, before, after))
+        if (partialsChanged) partials = newPartials!!
+        if (backstitchesChanged) backstitches = newBackstitches!!
+        history.push(
+            Edit(
+                indices, before, after,
+                partialsBefore = if (partialsChanged) oldPartials else null,
+                partialsAfter = if (partialsChanged) partials else null,
+                backstitchesBefore = if (backstitchesChanged) oldBackstitches else null,
+                backstitchesAfter = if (backstitchesChanged) backstitches else null,
+            ),
+        )
         return true
     }
 
-    /** Changes every full stitch of color [from] to color [to]. Returns how many cells changed. */
+    /**
+     * Changes every stitch of color [from] (full, half/quarter and backstitch) to color [to].
+     * Returns how many stitches changed.
+     */
     fun replaceColor(from: Int, to: Int): Int {
         if (from == to || from !in palette.indices || to !in palette.indices) return 0
         val fromValue = (from + 1).toShort()
         val toValue = (to + 1).toShort()
         val changes = HashMap<Int, Short>()
         for (i in cells.indices) if (cells[i] == fromValue) changes[i] = toValue
-        return if (commit(changes)) changes.size else 0
+        val newPartials = partials.map { if (it.colorIndex == from) it.copy(colorIndex = to) else it }
+        val newBackstitches = backstitches.map { if (it.colorIndex == from) it.copy(colorIndex = to) else it }
+        val count = changes.size + partials.count { it.colorIndex == from } + backstitches.count { it.colorIndex == from }
+        return if (commit(changes, newPartials, newBackstitches)) count else 0
     }
 
     fun undo(): Boolean {
         val edit = history.popUndo() ?: return false
+        edit.partialsBefore?.let { partials = it }
+        edit.backstitchesBefore?.let { backstitches = it }
         applyValues(edit.indices, edit.before)
         return true
     }
 
     fun redo(): Boolean {
         val edit = history.popRedo() ?: return false
+        edit.partialsAfter?.let { partials = it }
+        edit.backstitchesAfter?.let { backstitches = it }
         applyValues(edit.indices, edit.after)
         return true
     }
@@ -223,8 +320,36 @@ class PatternEditor(pattern: Pattern) {
     // Internals
 
     private fun paint(s: Stroke, points: List<GridPoint>) {
+        if (s.tool == Tool.PARTIAL) {
+            paintPartials(s, points)
+            return
+        }
         for (p in Mirror.expand(points, width, height, s.mirror)) {
-            if (inBounds(p.x, p.y)) setCell(s, p.y * width + p.x)
+            if (!inBounds(p.x, p.y)) continue
+            setCell(s, p.y * width + p.x)
+            if (s.tool == Tool.ERASER) erasePartials(p.x, p.y)
+        }
+    }
+
+    private fun paintPartials(s: Stroke, points: List<GridPoint>) {
+        var next = partials
+        for (p in points) {
+            if (!inBounds(p.x, p.y)) continue
+            for (stitch in StitchLists.partialVariants(p.x, p.y, s.kind, s.value - 1, width, height, s.mirror)) {
+                next = StitchLists.withPartial(next, stitch)
+            }
+        }
+        if (next !== partials) {
+            partials = next
+            revision++
+        }
+    }
+
+    private fun erasePartials(x: Int, y: Int) {
+        val next = StitchLists.withoutPartialsAt(partials, x, y)
+        if (next !== partials) {
+            partials = next
+            revision++
         }
     }
 
@@ -249,10 +374,21 @@ class PatternEditor(pattern: Pattern) {
     }
 
     private fun restore(s: Stroke) {
-        if (s.oldValues.isEmpty()) return
-        for ((index, old) in s.oldValues) cells[index] = old
-        s.oldValues.clear()
-        revision++
+        var changed = false
+        if (s.oldValues.isNotEmpty()) {
+            for ((index, old) in s.oldValues) cells[index] = old
+            s.oldValues.clear()
+            changed = true
+        }
+        if (partials !== s.startPartials) {
+            partials = s.startPartials
+            changed = true
+        }
+        if (backstitches !== s.startBackstitches) {
+            backstitches = s.startBackstitches
+            changed = true
+        }
+        if (changed) revision++
     }
 
     private fun applyValues(indices: IntArray, values: ShortArray) {

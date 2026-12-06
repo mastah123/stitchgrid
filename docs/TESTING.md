@@ -8,6 +8,24 @@ gradle testDebugUnitTest
 
 Unit tests cover the data model, the cell and JSON codecs, validation rules, progress bits, entity mapping, and repository logic (using an in-memory fake of the database).
 
+## Manual checklist (0.5.0, half stitches and backstitch)
+
+Test on a real device with at least two colors.
+
+### Half / quarter
+- Choose Half / quarter: a row of six options appears (two halves, four quarters). Tap a cell: a diagonal line in the selected color appears; quarters reach from the chosen corner to the cell center.
+- Drag across several cells: each gets a stitch. Two stitches of different kinds in one cell can coexist; the same kind is replaced by the new color.
+- Mirror on: a ╱ on the left becomes a ╲ on the right. Quarters mirror to the matching corner.
+- Eraser over a cell removes both the full stitch and its half/quarter stitches. Undo restores them.
+- Put a half stitch in an empty cell, open the tracker: the cell is tickable and counts in the progress total.
+
+### Backstitch
+- Choose Backstitch (a hint is shown). Drag from one grid corner to another: a line follows the finger and stays when you lift. A second finger cancels the line.
+- Tap right next to a line (within about half a cell): it is removed. Tap far from any line: nothing happens.
+- Mirror on: the line is mirrored across the axis.
+- Undo and redo work for drawing and removing. Replace color recolors lines.
+- Close and reopen the app: half/quarter stitches and lines are still there, in the editor and in the tracker.
+
 ## Manual checklist (0.4.0, advanced editing)
 
 Test on a real device with a pattern that has at least two colors.

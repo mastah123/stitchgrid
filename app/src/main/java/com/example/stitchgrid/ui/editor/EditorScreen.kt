@@ -224,6 +224,7 @@ private fun EditorBody(
         EditorToolbar(
             state = state,
             onTool = viewModel::selectTool,
+            onPartialKind = viewModel::selectPartialKind,
             onUndo = viewModel::undo,
             onRedo = viewModel::redo,
             onMirror = viewModel::cycleMirror,

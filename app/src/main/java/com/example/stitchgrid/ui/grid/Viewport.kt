@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.IntSize
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 /**
  * Zoom and pan of the grid. [cellPx] is the on-screen size of one cell in pixels, and [offset]
@@ -68,6 +69,20 @@ class Viewport {
     }
 
     fun cellX(px: Float): Int = floor((px - offset.x) / cellPx).toInt()
+
+    /** Describes a touch at canvas position ([px], [py]): its cell, nearest corner and exact position. */
+    fun touchAt(px: Float, py: Float): GridTouch {
+        val fx = (px - offset.x) / cellPx
+        val fy = (py - offset.y) / cellPx
+        return GridTouch(
+            x = floor(fx).toInt(),
+            y = floor(fy).toInt(),
+            cornerX = fx.roundToInt(),
+            cornerY = fy.roundToInt(),
+            fx = fx.toDouble(),
+            fy = fy.toDouble(),
+        )
+    }
 
     fun cellY(py: Float): Int = floor((py - offset.y) / cellPx).toInt()
 

@@ -11,6 +11,27 @@ enum class PartialKind {
     QUARTER_TOP_RIGHT,
     QUARTER_BOTTOM_LEFT,
     QUARTER_BOTTOM_RIGHT,
+    ;
+
+    /** The kind as seen in a left-right mirror. */
+    fun flippedHorizontally(): PartialKind = when (this) {
+        HALF_SLASH -> HALF_BACKSLASH
+        HALF_BACKSLASH -> HALF_SLASH
+        QUARTER_TOP_LEFT -> QUARTER_TOP_RIGHT
+        QUARTER_TOP_RIGHT -> QUARTER_TOP_LEFT
+        QUARTER_BOTTOM_LEFT -> QUARTER_BOTTOM_RIGHT
+        QUARTER_BOTTOM_RIGHT -> QUARTER_BOTTOM_LEFT
+    }
+
+    /** The kind as seen in a top-bottom mirror. */
+    fun flippedVertically(): PartialKind = when (this) {
+        HALF_SLASH -> HALF_BACKSLASH
+        HALF_BACKSLASH -> HALF_SLASH
+        QUARTER_TOP_LEFT -> QUARTER_BOTTOM_LEFT
+        QUARTER_BOTTOM_LEFT -> QUARTER_TOP_LEFT
+        QUARTER_TOP_RIGHT -> QUARTER_BOTTOM_RIGHT
+        QUARTER_BOTTOM_RIGHT -> QUARTER_TOP_RIGHT
+    }
 }
 
 /** A half or quarter stitch inside the cell at ([x], [y]). */

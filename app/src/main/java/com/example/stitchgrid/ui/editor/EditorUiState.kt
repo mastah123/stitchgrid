@@ -1,6 +1,9 @@
 package com.example.stitchgrid.ui.editor
 
+import com.example.stitchgrid.domain.Backstitch
 import com.example.stitchgrid.domain.PaletteColor
+import com.example.stitchgrid.domain.PartialKind
+import com.example.stitchgrid.domain.PartialStitch
 import com.example.stitchgrid.domain.editor.MirrorMode
 import com.example.stitchgrid.domain.editor.Selection
 import com.example.stitchgrid.domain.editor.Tool
@@ -15,6 +18,9 @@ data class EditorUiState(
     val height: Int,
     val cells: ShortArray,
     val palette: List<PaletteColor>,
+    val partials: List<PartialStitch>,
+    val backstitches: List<Backstitch>,
+    val partialKind: PartialKind,
     val selectedColor: Int,
     val tool: Tool,
     val mirror: MirrorMode,

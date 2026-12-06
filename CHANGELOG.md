@@ -7,6 +7,21 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-06
+
+### Added
+- Half / quarter tool: place a half stitch (╱ or ╲) or a quarter stitch (one of the four corners). Tap or drag across cells. Works with the mirror setting, which flips the stitch direction to match.
+- Backstitch tool: drag between grid corners to draw a line; tap a line to remove it. Works with the mirror setting.
+- The eraser also removes half/quarter stitches in the cells it touches.
+- Half/quarter stitches and backstitches are shown in the editor and in the tracker, and are saved with the pattern. A cell with only a half or quarter stitch counts as one stitch to tick in the tracker.
+- Undo and redo cover these stitches; Replace color recolors them too.
+- Unit tests for the new stitch types, mirroring, undo and erasing.
+
+### Known limitations
+- Backstitch lines are not ticked off in the tracker and do not count toward progress.
+- Select, copy, move, flip and rotate affect full stitches only; half/quarter stitches and backstitches stay where they are.
+- Stitch symbols are not drawn on half/quarter stitches.
+
 ## [0.4.1] - 2026-12-06
 
 ### Fixed
