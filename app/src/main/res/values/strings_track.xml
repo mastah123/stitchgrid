@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navigation -->
+    <string name="action_track">Track</string>
+    <string name="track_edit">Edit</string>
+
+    <!-- Progress -->
+    <string name="track_progress">%1$d%% · %2$d of %3$d stitches</string>
+    <string name="track_no_stitches">No stitches yet. Add some in the editor.</string>
+
+    <!-- Row bar -->
+    <string name="row_previous">Previous</string>
+    <string name="row_next">Next</string>
+    <string name="row_label_right">Row %1$d of %2$d →</string>
+    <string name="row_label_left">Row %1$d of %2$d ←</string>
+
+    <!-- Actions and options -->
+    <string name="row_mark_done">Mark row done</string>
+    <string name="option_lock">Lock</string>
+    <string name="option_dim">Dim done</string>
+    <string name="option_from_bottom">Rows from bottom</string>
+    <string name="option_keep_awake">Keep screen on</string>
+    <string name="highlight_label">Highlight: %1$s</string>
+    <string name="highlight_off">Off</string>
+    <string name="highlight_row">Row</string>
+    <string name="highlight_column">Column</string>
+    <string name="highlight_both">Row and column</string>
+    <string name="direction_label">Direction: %1$s</string>
+    <string name="direction_left_to_right">Left to right</string>
+    <string name="direction_right_to_left">Right to left</string>
+    <string name="direction_alternating">Alternating</string>
+    <string name="track_lock_hint">Touch lock is on: taps won’t mark stitches. Pan and zoom still work.</string>
+    <string name="track_canvas_description">Pattern tracker, %1$d by %2$d cells. Tap a stitch to mark it done. Drag to pan, pinch to zoom.</string>
+
+    <!-- Messages -->
+    <string name="message_row_nothing_to_mark">Nothing left to mark in this row</string>
+</resources>

@@ -1,0 +1,203 @@
+package com.example.stitchgrid.ui.track
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.stitchgrid.data.PatternRepository
+import com.example.stitchgrid.domain.Pattern
+import com.example.stitchgrid.domain.editor.GridPoint
+import com.example.stitchgrid.domain.tracking.ReadingOrder
+import com.example.stitchgrid.domain.tracking.TrackPosition
+import com.example.stitchgrid.domain.tracking.TrackingSession
+import com.example.stitchgrid.domain.tracking.TrackingSettings
+import com.example.stitchgrid.domain.tracking.TrackingStore
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+class TrackViewModel(
+    private val repository: PatternRepository,
+    private val store: TrackingStore,
+    private val patternId: Long,
+) : ViewModel() {
+
+    private var pattern: Pattern? = null
+    private var session: TrackingSession? = null
+    private var settings: TrackingSettings = store.loadSettings()
+    private var locked = false
+    private var scrollToken = 0
+    private var initialFocus: GridPoint? = null
+
+    private val _state = MutableStateFlow<TrackLoadState>(TrackLoadState.Loading)
+    val state: StateFlow<TrackLoadState> = _state.asStateFlow()
+
+    private val messageChannel = Channel<TrackMessage>(Channel.BUFFERED)
+    val messages: Flow<TrackMessage> = messageChannel.receiveAsFlow()
+
+    private val saveMutex = Mutex()
+
+    init {
+        viewModelScope.launch {
+            try {
+                val loaded = repository.getPattern(patternId)
+                if (loaded == null) {
+                    _state.value = TrackLoadState.NotFound
+                } else {
+                    val position = store.loadPosition(patternId)
+                    pattern = loaded
+                    session = TrackingSession(loaded, position)
+                    initialFocus = position?.let { saved ->
+                        val x = if (saved.lastX in 0 until loaded.width) saved.lastX else loaded.width / 2
+                        GridPoint(x, saved.row.coerceIn(0, loaded.height - 1))
+                    }
+                    publish()
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.value = TrackLoadState.Failed
+            }
+        }
+    }
+
+    // Ticking
+
+    /** A tap on the grid. Ignored while the touch lock is on. */
+    fun tap(x: Int, y: Int) {
+        val s = session ?: return
+        if (locked) return
+        if (s.toggle(x, y)) {
+            requestSave()
+            publish()
+        }
+    }
+
+    fun undo() {
+        val s = session ?: return
+        val rowBefore = s.currentRow
+        if (s.undo()) {
+            if (s.currentRow != rowBefore) scrollToken++
+            requestSave()
+            publish()
+        }
+    }
+
+    // Rows
+
+    fun nextRow() = moveRow(forward = true)
+
+    fun previousRow() = moveRow(forward = false)
+
+    private fun moveRow(forward: Boolean) {
+        val s = session ?: return
+        val fromBottom = settings.startFromBottom
+        s.setRow(
+            if (forward) {
+                ReadingOrder.nextRow(s.currentRow, s.height, fromBottom)
+            } else {
+                ReadingOrder.previousRow(s.currentRow, s.height, fromBottom)
+            },
+        )
+        scrollToken++
+        persistPosition()
+        publish()
+    }
+
+    /** Ticks the rest of the current row and moves on to the next row. */
+    fun markRowDone() {
+        val s = session ?: return
+        val next = ReadingOrder.nextRow(s.currentRow, s.height, settings.startFromBottom)
+        if (s.markRowDone(s.currentRow, next) == 0) {
+            messageChannel.trySend(TrackMessage.NOTHING_TO_MARK)
+            return
+        }
+        scrollToken++
+        requestSave()
+        publish()
+    }
+
+    // Options
+
+    fun toggleLock() {
+        locked = !locked
+        publish()
+    }
+
+    fun cycleHighlight() = updateSettings { it.copy(highlight = it.highlight.next()) }
+
+    fun toggleDimDone() = updateSettings { it.copy(dimDone = !it.dimDone) }
+
+    fun cycleDirection() = updateSettings { it.copy(direction = it.direction.next()) }
+
+    fun toggleStartFromBottom() = updateSettings { it.copy(startFromBottom = !it.startFromBottom) }
+
+    fun toggleKeepScreenOn() = updateSettings { it.copy(keepScreenOn = !it.keepScreenOn) }
+
+    fun toggleSymbols() = updateSettings { it.copy(showSymbols = !it.showSymbols) }
+
+    private fun updateSettings(change: (TrackingSettings) -> TrackingSettings) {
+        settings = change(settings)
+        store.saveSettings(settings)
+        publish()
+    }
+
+    // Internals
+
+    private fun publish() {
+        val s = session ?: return
+        val p = pattern ?: return
+        val rowNumber = ReadingOrder.rowNumber(s.currentRow, s.height, settings.startFromBottom)
+        _state.value = TrackLoadState.Ready(
+            TrackUiState(
+                name = p.name,
+                width = s.width,
+                height = s.height,
+                cells = p.cells,
+                palette = p.palette,
+                progress = s.progress,
+                doneCount = s.doneCount,
+                stitchCount = s.stitchCount,
+                percent = s.percent,
+                currentRow = s.currentRow,
+                rowNumber = rowNumber,
+                movesRight = ReadingOrder.movesRight(rowNumber, settings.direction),
+                lastX = s.lastX,
+                settings = settings,
+                locked = locked,
+                canUndo = s.canUndo,
+                scrollToken = scrollToken,
+                initialFocus = initialFocus,
+                revision = s.revision,
+            ),
+        )
+    }
+
+    private fun persistPosition() {
+        val s = session ?: return
+        store.savePosition(patternId, TrackPosition(s.currentRow, s.lastX, s.lastY))
+    }
+
+    /** Saves progress right away. Saves are queued, so the newest one is always written last. */
+    private fun requestSave() {
+        val s = session ?: return
+        val bits = s.progress.copyOf()
+        persistPosition()
+        // NonCancellable lets a save that started just before leaving the screen finish.
+        viewModelScope.launch(NonCancellable) {
+            saveMutex.withLock {
+                try {
+                    repository.saveProgress(patternId, bits)
+                } catch (ex: Exception) {
+                    messageChannel.trySend(TrackMessage.SAVE_FAILED)
+                }
+            }
+        }
+    }
+}

@@ -2,7 +2,7 @@
 
 Design pixel patterns and track your progress, one stitch at a time. Built for cross stitch, crochet, beading, embroidery and any other craft that works from a grid.
 
-**Version 0.2.0** · Android 8.0+ · Kotlin + Jetpack Compose · works fully offline
+**Version 0.3.0** · Android 8.0+ · Kotlin + Jetpack Compose · works fully offline
 
 ## Status
 
@@ -15,7 +15,7 @@ StitchGrid is in early development. The library and the grid editor work; tracki
 | Light and dark themes | Available |
 | Grid editor: pencil, eraser, fill, picker, line, rectangle, mirror, undo/redo, zoom and pan | Available |
 | Color palette: custom colors, DMC starter list, symbol per color | Available |
-| View mode with tick-off tracking | Planned (0.3.0) |
+| View mode with tick-off tracking | Done (0.3.0) |
 | Selection tools, resize, half stitches, backstitch | Planned (0.4.0) |
 | Import a pattern from an image | Planned (0.5.0) |
 | Export (PNG, PDF, shopping list) and backup file | Planned (0.6.0) |
@@ -59,7 +59,7 @@ StitchGrid asks for no permissions. Your patterns stay on your device.
 app/src/main/java/com/example/stitchgrid/
   domain/   Pattern model, editor logic (tools, undo history), colors
   data/     Room database, codecs, repository
-  ui/       Theme, navigation, library, details and editor screens
+  ui/       Theme, navigation, library, details, editor and tracker screens
 app/src/test/                     Unit tests
 docs/TESTING.md                   Manual test checklist
 .github/workflows/build.yml       CI build

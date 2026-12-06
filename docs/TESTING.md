@@ -8,6 +8,32 @@ gradle testDebugUnitTest
 
 Unit tests cover the data model, the cell and JSON codecs, validation rules, progress bits, entity mapping, and repository logic (using an in-memory fake of the database).
 
+## Manual checklist (0.3.0, tracker)
+
+Test on a real device. Use a pattern with a few colors and at least 10 rows.
+
+### Opening
+- Library menu → Track opens the tracker. In the editor, Track opens it too; Edit returns to the editor.
+- A new empty pattern shows "No stitches yet".
+
+### Ticking
+- Tap a stitch: it dims (or shows a check mark with Dim done off). Tap again: it is unmarked.
+- Tapping an empty cell does nothing. Dragging one finger pans without ticking. Pinch zooms.
+- Undo reverts the last tick; the progress bar and percentage follow.
+
+### Rows
+- Previous and Next move the highlighted row and scroll to it. The label shows "Row n of N" with an arrow.
+- Mark row done ticks the rest of the row and moves on; Undo reverts both. On a finished row a message says nothing is left.
+- Direction cycles the arrow side; Alternating flips it each row. Rows from bottom renumbers rows.
+- Highlight cycles off, row, column, row and column.
+
+### Lock, screen and saving
+- Lock on: taps do nothing and a hint shows; panning, zooming and buttons still work.
+- Keep screen on stops the screen from sleeping; leaving the tracker restores normal sleep.
+- Close the app and reopen the tracker: progress, row and settings are kept. The library shows the new progress.
+- Delete a pattern, create another: it starts with no saved position.
+- Light and dark mode both look right; TalkBack reads the grid description.
+
 ## Manual checklist (0.2.0, editor)
 
 Test on a real device, in light and dark mode. Create a new pattern for these checks.

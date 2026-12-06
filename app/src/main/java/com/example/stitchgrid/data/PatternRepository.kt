@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.map
 /** The single entry point the UI uses to read and change patterns. */
 class PatternRepository(
     private val dao: PatternDao,
+    private val onDeleted: (Long) -> Unit = {},
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     fun observeSummaries(): Flow<List<PatternSummary>> =
@@ -79,5 +80,18 @@ class PatternRepository(
         return true
     }
 
-    suspend fun delete(id: Long) = dao.delete(id)
+    /**
+     * Saves which cells are done. Progress on cells without a stitch is dropped.
+     * Returns false when the pattern no longer exists.
+     */
+    suspend fun saveProgress(id: Long, progress: ByteArray): Boolean {
+        val current = dao.getById(id)?.toDomain() ?: return false
+        dao.update(current.withProgress(progress, clock()).toEntity())
+        return true
+    }
+
+    suspend fun delete(id: Long) {
+        dao.delete(id)
+        onDeleted(id)
+    }
 }

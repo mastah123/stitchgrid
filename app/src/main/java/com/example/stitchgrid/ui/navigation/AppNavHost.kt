@@ -15,16 +15,21 @@ import com.example.stitchgrid.ui.details.PatternDetailsViewModel
 import com.example.stitchgrid.ui.library.LibraryScreen
 import com.example.stitchgrid.ui.library.LibraryViewModel
 import com.example.stitchgrid.ui.simpleFactory
+import com.example.stitchgrid.ui.track.TrackScreen
+import com.example.stitchgrid.ui.track.TrackViewModel
 
 private object Routes {
     const val LIBRARY = "library"
     const val ARG_ID = "id"
     const val DETAILS = "details/{$ARG_ID}"
     const val EDITOR = "editor/{$ARG_ID}"
+    const val TRACK = "track/{$ARG_ID}"
 
     fun details(id: Long) = "details/$id"
 
     fun editor(id: Long) = "editor/$id"
+
+    fun track(id: Long) = "track/$id"
 }
 
 @Composable
@@ -40,6 +45,7 @@ fun AppNavHost(container: AppContainer) {
                 viewModel = viewModel,
                 onOpenPattern = { id -> navController.navigate(Routes.editor(id)) },
                 onOpenDetails = { id -> navController.navigate(Routes.details(id)) },
+                onOpenTracker = { id -> navController.navigate(Routes.track(id)) },
             )
         }
         composable(
@@ -55,6 +61,25 @@ fun AppNavHost(container: AppContainer) {
             EditorScreen(
                 viewModel = viewModel,
                 onBack = { navController.popBackStack() },
+                onOpenTracker = { navController.navigate(Routes.track(patternId)) },
+            )
+        }
+        composable(
+            route = Routes.TRACK,
+            arguments = listOf(navArgument(Routes.ARG_ID) { type = NavType.LongType }),
+        ) { entry ->
+            val patternId = entry.arguments?.getLong(Routes.ARG_ID) ?: return@composable
+            val viewModel: TrackViewModel = viewModel(
+                factory = simpleFactory {
+                    TrackViewModel(container.patternRepository, container.trackingStore, patternId)
+                },
+            )
+            TrackScreen(
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() },
+                onEdit = {
+                    navController.navigate(Routes.editor(patternId)) { popUpTo(Routes.LIBRARY) }
+                },
             )
         }
         composable(

@@ -1,4 +1,4 @@
-package com.example.stitchgrid.ui.editor
+package com.example.stitchgrid.ui.grid
 
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -27,16 +27,38 @@ class Viewport {
 
     /** Fits the whole grid into the canvas and centers it. */
     fun fit(gridWidth: Int, gridHeight: Int) {
-        val cw = canvasSize.width.toFloat()
-        val ch = canvasSize.height.toFloat()
-        if (cw <= 0f || ch <= 0f) return
-        val fitted = (min(cw / gridWidth, ch / gridHeight) * FIT_MARGIN).coerceIn(1f, MAX_CELL_PX)
+        val fitted = fitCellPx(gridWidth, gridHeight) ?: return
         minCellPx = max(1f, fitted * 0.5f)
         cellPx = fitted
-        offset = Offset((cw - gridWidth * fitted) / 2f, (ch - gridHeight * fitted) / 2f)
+        offset = Offset(
+            (canvasSize.width - gridWidth * fitted) / 2f,
+            (canvasSize.height - gridHeight * fitted) / 2f,
+        )
     }
 
-    /** Applies a two-finger gesture: zoom around [centroid], then pan by [pan]. */
+    /**
+     * Zooms to at least [targetCellPx] (but never less than a full fit) and centers the cell at
+     * ([cellX], [cellY]).
+     */
+    fun focusOn(gridWidth: Int, gridHeight: Int, cellX: Int, cellY: Int, targetCellPx: Float) {
+        val fitted = fitCellPx(gridWidth, gridHeight) ?: return
+        minCellPx = max(1f, fitted * 0.5f)
+        cellPx = max(fitted, targetCellPx).coerceAtMost(MAX_CELL_PX)
+        offset = Offset(
+            canvasSize.width / 2f - (cellX + 0.5f) * cellPx,
+            canvasSize.height / 2f - (cellY + 0.5f) * cellPx,
+        )
+        clampOffset(gridWidth, gridHeight)
+    }
+
+    /** Scrolls up or down so that [row] is in the middle of the canvas. */
+    fun centerRow(gridWidth: Int, gridHeight: Int, row: Int) {
+        if (canvasSize.height <= 0) return
+        offset = Offset(offset.x, canvasSize.height / 2f - (row + 0.5f) * cellPx)
+        clampOffset(gridWidth, gridHeight)
+    }
+
+    /** Applies a gesture: zoom around [centroid], then pan by [pan]. */
     fun transform(centroid: Offset, pan: Offset, zoom: Float, gridWidth: Int, gridHeight: Int) {
         val newCell = (cellPx * zoom).coerceIn(minCellPx, MAX_CELL_PX)
         val factor = newCell / cellPx
@@ -48,6 +70,13 @@ class Viewport {
     fun cellX(px: Float): Int = floor((px - offset.x) / cellPx).toInt()
 
     fun cellY(py: Float): Int = floor((py - offset.y) / cellPx).toInt()
+
+    private fun fitCellPx(gridWidth: Int, gridHeight: Int): Float? {
+        val cw = canvasSize.width.toFloat()
+        val ch = canvasSize.height.toFloat()
+        if (cw <= 0f || ch <= 0f) return null
+        return (min(cw / gridWidth, ch / gridHeight) * FIT_MARGIN).coerceIn(1f, MAX_CELL_PX)
+    }
 
     /** Keeps the grid from being dragged completely out of view. */
     private fun clampOffset(gridWidth: Int, gridHeight: Int) {

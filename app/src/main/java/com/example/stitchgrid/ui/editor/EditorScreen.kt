@@ -16,6 +16,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,12 +33,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.stitchgrid.R
+import com.example.stitchgrid.ui.grid.Viewport
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditorScreen(
     viewModel: EditorViewModel,
     onBack: () -> Unit,
+    onOpenTracker: () -> Unit,
 ) {
     val loadState by viewModel.state.collectAsStateWithLifecycle()
     val threadColors by viewModel.threadColors.collectAsStateWithLifecycle()
@@ -61,6 +64,9 @@ fun EditorScreen(
         topBar = {
             TopAppBar(
                 title = { Text(text = ready?.name.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                actions = {
+                    TextButton(onClick = onOpenTracker) { Text(stringResource(R.string.action_track)) }
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(

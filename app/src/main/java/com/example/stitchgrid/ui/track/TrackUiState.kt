@@ -1,0 +1,43 @@
+package com.example.stitchgrid.ui.track
+
+import com.example.stitchgrid.domain.PaletteColor
+import com.example.stitchgrid.domain.editor.GridPoint
+import com.example.stitchgrid.domain.tracking.TrackingSettings
+
+/**
+ * Everything the tracker screen draws. [cells] and [progress] are shared arrays (not copies),
+ * so [revision] is what tells a new state apart from the previous one.
+ */
+data class TrackUiState(
+    val name: String,
+    val width: Int,
+    val height: Int,
+    val cells: ShortArray,
+    val palette: List<PaletteColor>,
+    val progress: ByteArray,
+    val doneCount: Int,
+    val stitchCount: Int,
+    val percent: Int,
+    val currentRow: Int,
+    val rowNumber: Int,
+    val movesRight: Boolean,
+    val lastX: Int,
+    val settings: TrackingSettings,
+    val locked: Boolean,
+    val canUndo: Boolean,
+    /** Increases when the screen should scroll to the current row. */
+    val scrollToken: Int,
+    /** Where to zoom in when the screen opens, or null to show the whole grid. */
+    val initialFocus: GridPoint?,
+    val revision: Int,
+)
+
+sealed interface TrackLoadState {
+    data object Loading : TrackLoadState
+    data object NotFound : TrackLoadState
+    data object Failed : TrackLoadState
+    data class Ready(val ui: TrackUiState) : TrackLoadState
+}
+
+/** One-off results shown to the person as a short message. */
+enum class TrackMessage { SAVE_FAILED, NOTHING_TO_MARK }

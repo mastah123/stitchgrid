@@ -40,6 +40,7 @@ fun PatternListItem(
     summary: PatternSummary,
     onOpen: () -> Unit,
     onDetails: () -> Unit,
+    onTrack: () -> Unit,
     onRename: () -> Unit,
     onDuplicate: (copyName: String) -> Unit,
     onDelete: () -> Unit,
@@ -84,6 +85,13 @@ fun PatternListItem(
                     )
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.action_track)) },
+                        onClick = {
+                            menuOpen = false
+                            onTrack()
+                        },
+                    )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.action_details)) },
                         onClick = {

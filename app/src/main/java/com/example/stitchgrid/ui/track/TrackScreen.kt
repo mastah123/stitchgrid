@@ -1,0 +1,156 @@
+package com.example.stitchgrid.ui.track
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.stitchgrid.R
+import com.example.stitchgrid.ui.grid.Viewport
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TrackScreen(
+    viewModel: TrackViewModel,
+    onBack: () -> Unit,
+    onEdit: () -> Unit,
+) {
+    val loadState by viewModel.state.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
+    val view = LocalView.current
+    val viewport = remember { Viewport() }
+
+    LaunchedEffect(viewModel) {
+        viewModel.messages.collect { message ->
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar(message.text(context))
+        }
+    }
+
+    val ready = (loadState as? TrackLoadState.Ready)?.ui
+
+    // Keep the screen on while stitching, and always give it back when leaving.
+    val keepOn = ready?.settings?.keepScreenOn ?: false
+    DisposableEffect(keepOn) {
+        view.keepScreenOn = keepOn
+        onDispose { view.keepScreenOn = false }
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(text = ready?.name.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.action_back),
+                        )
+                    }
+                },
+                actions = {
+                    TextButton(onClick = onEdit) { Text(stringResource(R.string.track_edit)) }
+                },
+            )
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+    ) { padding ->
+        Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+            when (val current = loadState) {
+                TrackLoadState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                TrackLoadState.NotFound -> CenteredMessage(stringResource(R.string.details_not_found))
+                TrackLoadState.Failed -> CenteredMessage(stringResource(R.string.load_error))
+                is TrackLoadState.Ready -> TrackBody(current.ui, viewModel, viewport)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TrackBody(state: TrackUiState, viewModel: TrackViewModel, viewport: Viewport) {
+    Column(modifier = Modifier.fillMaxSize()) {
+        ProgressHeader(state)
+        TrackCanvas(
+            state = state,
+            viewport = viewport,
+            onTap = viewModel::tap,
+            modifier = Modifier.weight(1f),
+        )
+        TrackControls(
+            state = state,
+            onPreviousRow = viewModel::previousRow,
+            onNextRow = viewModel::nextRow,
+            onMarkRow = viewModel::markRowDone,
+            onUndo = viewModel::undo,
+            onLock = viewModel::toggleLock,
+            onHighlight = viewModel::cycleHighlight,
+            onDimDone = viewModel::toggleDimDone,
+            onDirection = viewModel::cycleDirection,
+            onStartFromBottom = viewModel::toggleStartFromBottom,
+            onSymbols = viewModel::toggleSymbols,
+            onKeepAwake = viewModel::toggleKeepScreenOn,
+            onFit = { viewport.fit(state.width, state.height) },
+        )
+    }
+}
+
+@Composable
+private fun ProgressHeader(state: TrackUiState) {
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        if (state.stitchCount == 0) {
+            Text(
+                text = stringResource(R.string.track_no_stitches),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            LinearProgressIndicator(
+                progress = { state.percent / 100f },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text(
+                text = stringResource(R.string.track_progress, state.percent, state.doneCount, state.stitchCount),
+                style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun BoxScope.CenteredMessage(text: String) {
+    Text(
+        text = text,
+        modifier = Modifier.align(Alignment.Center).padding(32.dp),
+        style = MaterialTheme.typography.bodyLarge,
+    )
+}

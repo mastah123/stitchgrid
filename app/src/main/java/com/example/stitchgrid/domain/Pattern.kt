@@ -82,6 +82,35 @@ class Pattern(
         return updated
     }
 
+    /**
+     * A copy with new progress. Progress on cells without a stitch is dropped, so the done
+     * count never exceeds the stitch count.
+     */
+    fun withProgress(progress: ByteArray, updatedAt: Long): Pattern {
+        require(progress.size == this.progress.size) { "Progress size does not match the grid" }
+        val updated = Pattern(
+            id = id,
+            name = name,
+            craftType = craftType,
+            width = width,
+            height = height,
+            palette = palette,
+            cells = cells,
+            partials = partials,
+            backstitches = backstitches,
+            progress = progress.copyOf(),
+            createdAt = createdAt,
+            updatedAt = updatedAt,
+        )
+        val occupied = updated.occupancy()
+        for (i in occupied.indices) {
+            if (!occupied[i] && ProgressBits.isSet(updated.progress, i)) {
+                ProgressBits.set(updated.progress, i, false)
+            }
+        }
+        return updated
+    }
+
     val doneCount: Int get() = ProgressBits.count(progress)
 
     companion object {

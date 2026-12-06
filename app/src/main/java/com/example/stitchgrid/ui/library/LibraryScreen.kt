@@ -41,6 +41,7 @@ fun LibraryScreen(
     viewModel: LibraryViewModel,
     onOpenPattern: (Long) -> Unit,
     onOpenDetails: (Long) -> Unit,
+    onOpenTracker: (Long) -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -88,6 +89,7 @@ fun LibraryScreen(
                         modifier = Modifier.fillMaxSize().padding(padding),
                         onOpen = onOpenPattern,
                         onDetails = onOpenDetails,
+                        onTrack = onOpenTracker,
                         onRename = { renameId = it },
                         onDuplicate = viewModel::duplicate,
                         onDelete = { deleteId = it },
@@ -141,6 +143,7 @@ private fun PatternList(
     modifier: Modifier,
     onOpen: (Long) -> Unit,
     onDetails: (Long) -> Unit,
+    onTrack: (Long) -> Unit,
     onRename: (Long) -> Unit,
     onDuplicate: (Long, String) -> Unit,
     onDelete: (Long) -> Unit,
@@ -156,6 +159,7 @@ private fun PatternList(
                 summary = summary,
                 onOpen = { onOpen(summary.id) },
                 onDetails = { onDetails(summary.id) },
+                onTrack = { onTrack(summary.id) },
                 onRename = { onRename(summary.id) },
                 onDuplicate = { copyName -> onDuplicate(summary.id, copyName) },
                 onDelete = { onDelete(summary.id) },

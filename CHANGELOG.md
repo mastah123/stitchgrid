@@ -7,6 +7,24 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-06
+
+### Added
+- Tracker (view mode), opened from the editor's Track button or the pattern's menu in the library. Tap a stitch to mark it done (the whole cell at once); tap again to unmark. One finger pans, two fingers zoom.
+- Undo for ticks, up to 200 steps.
+- Progress bar with percentage and stitch count; progress is saved automatically after every change.
+- Resume: the tracker reopens at the row and position where you stopped.
+- Row counter with Previous and Next, and Mark row done (ticks the rest of the row, moves to the next row, undoes as one step).
+- Row and column highlight, and dimming of finished stitches (or check marks when dimming is off).
+- Reading direction (left to right, right to left, alternating) shown by an arrow on the row, and an option to count rows from the bottom.
+- Touch lock: blocks accidental taps on the grid while pan, zoom and buttons keep working.
+- Keep screen on while tracking, and a Symbols switch.
+- Tracker settings are remembered; saved positions are removed when a pattern is deleted.
+- Unit tests for tracking logic, reading order and saving progress.
+
+### Changed
+- The grid drawing code is shared between the editor and the tracker.
+
 ## [0.2.0] - 2026-12-04
 
 ### Added

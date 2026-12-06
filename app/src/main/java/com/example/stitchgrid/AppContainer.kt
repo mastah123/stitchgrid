@@ -3,7 +3,9 @@ package com.example.stitchgrid
 import android.content.Context
 import androidx.room.Room
 import com.example.stitchgrid.data.PatternRepository
+import com.example.stitchgrid.data.SharedPrefsTrackingStore
 import com.example.stitchgrid.data.ThreadPalettes
+import com.example.stitchgrid.domain.tracking.TrackingStore
 import com.example.stitchgrid.data.db.StitchGridDatabase
 
 /** Creates and holds the app-wide objects. Kept simple on purpose, no DI framework. */
@@ -14,7 +16,12 @@ class AppContainer(context: Context) {
         StitchGridDatabase.NAME,
     ).build()
 
-    val patternRepository: PatternRepository = PatternRepository(database.patternDao())
+    val trackingStore: TrackingStore = SharedPrefsTrackingStore(context.applicationContext)
+
+    val patternRepository: PatternRepository = PatternRepository(
+        dao = database.patternDao(),
+        onDeleted = { id -> trackingStore.clearPosition(id) },
+    )
 
     val threadPalettes: ThreadPalettes = ThreadPalettes(context.applicationContext)
 }
