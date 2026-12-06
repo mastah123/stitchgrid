@@ -1,0 +1,63 @@
+package com.example.stitchgrid.data
+
+import com.example.stitchgrid.data.db.PatternDao
+import com.example.stitchgrid.domain.CraftType
+import com.example.stitchgrid.domain.Pattern
+import com.example.stitchgrid.domain.PatternRules
+import com.example.stitchgrid.domain.PatternSummary
+import com.example.stitchgrid.domain.ProgressBits
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+/** The single entry point the UI uses to read and change patterns. */
+class PatternRepository(
+    private val dao: PatternDao,
+    private val clock: () -> Long = System::currentTimeMillis,
+) {
+    fun observeSummaries(): Flow<List<PatternSummary>> =
+        dao.observeSummaries().map { rows -> rows.map { it.toDomain() } }
+
+    fun observeSummary(id: Long): Flow<PatternSummary?> =
+        dao.observeSummary(id).map { it?.toDomain() }
+
+    suspend fun getPattern(id: Long): Pattern? = dao.getById(id)?.toDomain()
+
+    /** Creates an empty pattern and returns its id. Throws if the name or size is invalid. */
+    suspend fun create(name: String, craftType: CraftType, width: Int, height: Int): Long {
+        require(PatternRules.isValidName(name)) { "Pattern name must not be blank" }
+        val pattern = Pattern.empty(
+            name = PatternRules.normalizeName(name),
+            craftType = craftType,
+            width = width,
+            height = height,
+            now = clock(),
+        )
+        return dao.insert(pattern.toEntity())
+    }
+
+    /** Returns false when the name is blank or the pattern no longer exists. */
+    suspend fun rename(id: Long, name: String): Boolean {
+        if (!PatternRules.isValidName(name)) return false
+        return dao.rename(id, PatternRules.normalizeName(name), clock()) > 0
+    }
+
+    /**
+     * Copies the design of a pattern under [newName]. Progress starts again from zero.
+     * Returns the new id, or null when the source no longer exists.
+     */
+    suspend fun duplicate(id: Long, newName: String): Long? {
+        val source = dao.getById(id) ?: return null
+        val now = clock()
+        val copy = source.copy(
+            id = 0,
+            name = PatternRules.normalizeName(newName).ifBlank { source.name },
+            createdAt = now,
+            updatedAt = now,
+            progress = ProgressBits.create(source.width * source.height),
+            doneCount = 0,
+        )
+        return dao.insert(copy)
+    }
+
+    suspend fun delete(id: Long) = dao.delete(id)
+}

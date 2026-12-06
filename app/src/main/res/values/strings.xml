@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">StitchGrid</string>
+
+    <!-- Library -->
+    <string name="library_title">My patterns</string>
+    <string name="library_new_pattern">New pattern</string>
+    <string name="library_empty_title">No patterns yet</string>
+    <string name="library_empty_body">Create your first pattern to start designing and tracking your stitches.</string>
+    <string name="library_copy_name">%1$s (copy)</string>
+    <string name="load_error">Couldn’t load your patterns.</string>
+
+    <!-- Pattern info -->
+    <string name="pattern_size_format">%1$d × %2$d</string>
+    <string name="pattern_summary_format">%1$s · %2$s</string>
+    <string name="pattern_progress_percent">%1$d%% done</string>
+    <string name="pattern_no_stitches">No stitches yet</string>
+    <string name="pattern_menu_description">More options for %1$s</string>
+    <string name="pattern_open_action">Open details</string>
+
+    <!-- Actions -->
+    <string name="action_create">Create</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_rename">Rename</string>
+    <string name="action_duplicate">Duplicate</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_back">Back</string>
+
+    <!-- Craft types -->
+    <string name="craft_cross_stitch">Cross stitch</string>
+    <string name="craft_crochet">Crochet</string>
+    <string name="craft_beading">Beading</string>
+    <string name="craft_embroidery">Embroidery</string>
+    <string name="craft_other">Other</string>
+
+    <!-- Dialogs -->
+    <string name="new_pattern_title">New pattern</string>
+    <string name="rename_title">Rename pattern</string>
+    <string name="delete_title">Delete pattern?</string>
+    <string name="delete_message">“%1$s” and its progress will be permanently deleted. This can’t be undone.</string>
+    <string name="field_name">Name</string>
+    <string name="field_width">Width</string>
+    <string name="field_height">Height</string>
+    <string name="field_craft">Craft</string>
+    <string name="field_size_hint">1–%1$d cells</string>
+
+    <!-- Messages -->
+    <string name="message_created">Pattern created</string>
+    <string name="message_renamed">Pattern renamed</string>
+    <string name="message_duplicated">Pattern duplicated</string>
+    <string name="message_deleted">Pattern deleted</string>
+    <string name="message_error">Something went wrong. Please try again.</string>
+
+    <!-- Details -->
+    <string name="details_craft">Craft</string>
+    <string name="details_size">Size</string>
+    <string name="details_stitches">Stitches</string>
+    <string name="details_progress">Progress</string>
+    <string name="details_created">Created</string>
+    <string name="details_updated">Last changed</string>
+    <string name="details_not_found">This pattern no longer exists.</string>
+    <string name="details_editor_note">The pattern editor arrives in the next release.</string>
+</resources>

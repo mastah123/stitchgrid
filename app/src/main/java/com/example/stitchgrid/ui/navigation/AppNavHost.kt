@@ -1,0 +1,55 @@
+package com.example.stitchgrid.ui.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.example.stitchgrid.AppContainer
+import com.example.stitchgrid.ui.details.PatternDetailsScreen
+import com.example.stitchgrid.ui.details.PatternDetailsViewModel
+import com.example.stitchgrid.ui.library.LibraryScreen
+import com.example.stitchgrid.ui.library.LibraryViewModel
+import com.example.stitchgrid.ui.simpleFactory
+
+private object Routes {
+    const val LIBRARY = "library"
+    const val ARG_ID = "id"
+    const val DETAILS = "details/{$ARG_ID}"
+
+    fun details(id: Long) = "details/$id"
+}
+
+@Composable
+fun AppNavHost(container: AppContainer) {
+    val navController = rememberNavController()
+
+    NavHost(navController = navController, startDestination = Routes.LIBRARY) {
+        composable(Routes.LIBRARY) {
+            val viewModel: LibraryViewModel = viewModel(
+                factory = simpleFactory { LibraryViewModel(container.patternRepository) },
+            )
+            LibraryScreen(
+                viewModel = viewModel,
+                onOpenPattern = { id -> navController.navigate(Routes.details(id)) },
+            )
+        }
+        composable(
+            route = Routes.DETAILS,
+            arguments = listOf(navArgument(Routes.ARG_ID) { type = NavType.LongType }),
+        ) { entry ->
+            val patternId = entry.arguments?.getLong(Routes.ARG_ID) ?: return@composable
+            val viewModel: PatternDetailsViewModel = viewModel(
+                factory = simpleFactory {
+                    PatternDetailsViewModel(container.patternRepository, patternId)
+                },
+            )
+            PatternDetailsScreen(
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() },
+            )
+        }
+    }
+}
