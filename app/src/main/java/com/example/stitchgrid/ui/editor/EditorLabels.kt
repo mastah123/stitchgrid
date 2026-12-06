@@ -22,7 +22,6 @@ fun Tool.labelRes(): Int = when (this) {
 }
 
 @StringRes
-@StringRes
 fun PartialKind.labelRes(): Int = when (this) {
     PartialKind.HALF_SLASH -> R.string.partial_half_slash
     PartialKind.HALF_BACKSLASH -> R.string.partial_half_backslash

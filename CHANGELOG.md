@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-06
+
+### Fixed
+- Build error: a duplicated `@StringRes` annotation in `EditorLabels.kt`.
+
 ## [0.5.0] - 2026-12-06
 
 ### Added
