@@ -36,15 +36,51 @@ class Pattern(
     fun colorIndexAt(x: Int, y: Int): Int = cells[y * width + x] - 1
 
     /** Number of cells that need stitching: a full stitch, a partial stitch, or both. */
-    val stitchCount: Int
-        get() {
-            val occupied = BooleanArray(cellCount)
-            for (i in cells.indices) if (cells[i].toInt() != 0) occupied[i] = true
-            for (p in partials) {
-                if (p.x in 0 until width && p.y in 0 until height) occupied[p.y * width + p.x] = true
-            }
-            return occupied.count { it }
+    val stitchCount: Int get() = occupancy().count { it }
+
+    /** One flag per cell, true when the cell has a full or partial stitch. */
+    fun occupancy(): BooleanArray {
+        val occupied = BooleanArray(cellCount)
+        for (i in cells.indices) if (cells[i].toInt() != 0) occupied[i] = true
+        for (p in partials) {
+            if (p.x in 0 until width && p.y in 0 until height) occupied[p.y * width + p.x] = true
         }
+        return occupied
+    }
+
+    /**
+     * A copy with a new design. Progress is kept, except for cells that no longer hold a
+     * stitch, so the done count never exceeds the stitch count.
+     */
+    fun withDesign(
+        palette: List<PaletteColor>,
+        cells: ShortArray,
+        partials: List<PartialStitch>,
+        backstitches: List<Backstitch>,
+        updatedAt: Long,
+    ): Pattern {
+        val updated = Pattern(
+            id = id,
+            name = name,
+            craftType = craftType,
+            width = width,
+            height = height,
+            palette = palette,
+            cells = cells.copyOf(),
+            partials = partials,
+            backstitches = backstitches,
+            progress = progress.copyOf(),
+            createdAt = createdAt,
+            updatedAt = updatedAt,
+        )
+        val occupied = updated.occupancy()
+        for (i in occupied.indices) {
+            if (!occupied[i] && ProgressBits.isSet(updated.progress, i)) {
+                ProgressBits.set(updated.progress, i, false)
+            }
+        }
+        return updated
+    }
 
     val doneCount: Int get() = ProgressBits.count(progress)
 

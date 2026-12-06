@@ -1,0 +1,36 @@
+package com.example.stitchgrid.ui.editor
+
+import com.example.stitchgrid.domain.PaletteColor
+import com.example.stitchgrid.domain.editor.MirrorMode
+import com.example.stitchgrid.domain.editor.Tool
+
+/**
+ * Everything the editor screen draws. [cells] is the editor's live array (shared, not copied),
+ * so [revision] is what tells a new state apart from the previous one.
+ */
+data class EditorUiState(
+    val name: String,
+    val width: Int,
+    val height: Int,
+    val cells: ShortArray,
+    val palette: List<PaletteColor>,
+    val selectedColor: Int,
+    val tool: Tool,
+    val mirror: MirrorMode,
+    val filledShapes: Boolean,
+    val showSymbols: Boolean,
+    val showGrid: Boolean,
+    val canUndo: Boolean,
+    val canRedo: Boolean,
+    val revision: Int,
+)
+
+sealed interface EditorLoadState {
+    data object Loading : EditorLoadState
+    data object NotFound : EditorLoadState
+    data object Failed : EditorLoadState
+    data class Ready(val ui: EditorUiState) : EditorLoadState
+}
+
+/** One-off results shown to the person as a short message. */
+enum class EditorMessage { NEED_COLOR, PALETTE_FULL, COLOR_IN_USE, SAVE_FAILED, THREADS_FAILED }

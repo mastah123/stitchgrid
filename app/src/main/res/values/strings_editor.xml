@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tools -->
+    <string name="tool_pencil">Pencil</string>
+    <string name="tool_eraser">Eraser</string>
+    <string name="tool_fill">Fill</string>
+    <string name="tool_picker">Picker</string>
+    <string name="tool_line">Line</string>
+    <string name="tool_rectangle">Rectangle</string>
+
+    <!-- Options -->
+    <string name="action_undo">Undo</string>
+    <string name="action_redo">Redo</string>
+    <string name="action_fit">Fit</string>
+    <string name="action_add">Add</string>
+    <string name="action_details">Details</string>
+    <string name="option_filled">Filled</string>
+    <string name="option_symbols">Symbols</string>
+    <string name="option_grid">Grid</string>
+    <string name="mirror_label">Mirror: %1$s</string>
+    <string name="mirror_off">Off</string>
+    <string name="mirror_left_right">Left–right</string>
+    <string name="mirror_top_bottom">Top–bottom</string>
+    <string name="mirror_both">Both</string>
+    <string name="editor_canvas_description">Pattern grid, %1$d by %2$d cells. Draw with one finger, pan and zoom with two.</string>
+
+    <!-- Palette -->
+    <string name="palette_empty_hint">Add a color to start drawing</string>
+    <string name="palette_add">Add color</string>
+    <string name="palette_swatch_description">Color %1$d: %2$s</string>
+    <string name="palette_edit_action">Edit color</string>
+
+    <!-- Color dialog -->
+    <string name="color_dialog_add_title">Add color</string>
+    <string name="color_dialog_edit_title">Edit color</string>
+    <string name="color_tab_custom">Custom</string>
+    <string name="color_tab_dmc">DMC</string>
+    <string name="color_hue">Hue</string>
+    <string name="color_saturation">Saturation</string>
+    <string name="color_brightness">Brightness</string>
+    <string name="color_hex">Hex code</string>
+    <string name="color_preview">Color preview #%1$s</string>
+    <string name="color_remove">Remove</string>
+    <string name="color_remove_hint">Only colors that are not used in the pattern can be removed.</string>
+    <string name="dmc_search">Search code or name</string>
+    <string name="dmc_empty">No matching colors</string>
+    <string name="dmc_note">Approximate screen colors. Check your thread card before buying.</string>
+    <string name="thread_row">%1$s %2$s · %3$s</string>
+
+    <!-- Messages -->
+    <string name="message_need_color">Add and select a color first</string>
+    <string name="message_palette_full">The palette is full (%1$d colors)</string>
+    <string name="message_color_in_use">This color is used in the pattern, so it can’t be removed</string>
+    <string name="message_save_failed">Couldn’t save your changes. Please try again.</string>
+    <string name="message_threads_failed">Couldn’t load the DMC colors</string>
+</resources>

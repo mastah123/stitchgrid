@@ -39,6 +39,7 @@ import com.example.stitchgrid.ui.sizeText
 fun PatternListItem(
     summary: PatternSummary,
     onOpen: () -> Unit,
+    onDetails: () -> Unit,
     onRename: () -> Unit,
     onDuplicate: (copyName: String) -> Unit,
     onDelete: () -> Unit,
@@ -83,6 +84,13 @@ fun PatternListItem(
                     )
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.action_details)) },
+                        onClick = {
+                            menuOpen = false
+                            onDetails()
+                        },
+                    )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.action_rename)) },
                         onClick = {

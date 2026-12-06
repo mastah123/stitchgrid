@@ -94,11 +94,6 @@ private fun DetailsContent(summary: PatternSummary) {
         DetailRow(stringResource(R.string.details_progress), summary.progressText())
         DetailRow(stringResource(R.string.details_created), formatDateTime(summary.createdAt))
         DetailRow(stringResource(R.string.details_updated), formatDateTime(summary.updatedAt))
-        Text(
-            text = stringResource(R.string.details_editor_note),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 

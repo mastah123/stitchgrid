@@ -9,6 +9,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.stitchgrid.AppContainer
 import com.example.stitchgrid.ui.details.PatternDetailsScreen
+import com.example.stitchgrid.ui.editor.EditorScreen
+import com.example.stitchgrid.ui.editor.EditorViewModel
 import com.example.stitchgrid.ui.details.PatternDetailsViewModel
 import com.example.stitchgrid.ui.library.LibraryScreen
 import com.example.stitchgrid.ui.library.LibraryViewModel
@@ -18,8 +20,11 @@ private object Routes {
     const val LIBRARY = "library"
     const val ARG_ID = "id"
     const val DETAILS = "details/{$ARG_ID}"
+    const val EDITOR = "editor/{$ARG_ID}"
 
     fun details(id: Long) = "details/$id"
+
+    fun editor(id: Long) = "editor/$id"
 }
 
 @Composable
@@ -33,7 +38,23 @@ fun AppNavHost(container: AppContainer) {
             )
             LibraryScreen(
                 viewModel = viewModel,
-                onOpenPattern = { id -> navController.navigate(Routes.details(id)) },
+                onOpenPattern = { id -> navController.navigate(Routes.editor(id)) },
+                onOpenDetails = { id -> navController.navigate(Routes.details(id)) },
+            )
+        }
+        composable(
+            route = Routes.EDITOR,
+            arguments = listOf(navArgument(Routes.ARG_ID) { type = NavType.LongType }),
+        ) { entry ->
+            val patternId = entry.arguments?.getLong(Routes.ARG_ID) ?: return@composable
+            val viewModel: EditorViewModel = viewModel(
+                factory = simpleFactory {
+                    EditorViewModel(container.patternRepository, container.threadPalettes, patternId)
+                },
+            )
+            EditorScreen(
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() },
             )
         }
         composable(

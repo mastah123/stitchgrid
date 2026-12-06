@@ -1,0 +1,34 @@
+package com.example.stitchgrid.ui.editor
+
+import android.content.Context
+import androidx.annotation.StringRes
+import com.example.stitchgrid.R
+import com.example.stitchgrid.domain.SymbolPool
+import com.example.stitchgrid.domain.editor.MirrorMode
+import com.example.stitchgrid.domain.editor.Tool
+
+@StringRes
+fun Tool.labelRes(): Int = when (this) {
+    Tool.PENCIL -> R.string.tool_pencil
+    Tool.ERASER -> R.string.tool_eraser
+    Tool.FILL -> R.string.tool_fill
+    Tool.EYEDROPPER -> R.string.tool_picker
+    Tool.LINE -> R.string.tool_line
+    Tool.RECTANGLE -> R.string.tool_rectangle
+}
+
+@StringRes
+fun MirrorMode.labelRes(): Int = when (this) {
+    MirrorMode.NONE -> R.string.mirror_off
+    MirrorMode.LEFT_RIGHT -> R.string.mirror_left_right
+    MirrorMode.TOP_BOTTOM -> R.string.mirror_top_bottom
+    MirrorMode.BOTH -> R.string.mirror_both
+}
+
+fun EditorMessage.text(context: Context): String = when (this) {
+    EditorMessage.NEED_COLOR -> context.getString(R.string.message_need_color)
+    EditorMessage.PALETTE_FULL -> context.getString(R.string.message_palette_full, SymbolPool.MAX_COLORS)
+    EditorMessage.COLOR_IN_USE -> context.getString(R.string.message_color_in_use)
+    EditorMessage.SAVE_FAILED -> context.getString(R.string.message_save_failed)
+    EditorMessage.THREADS_FAILED -> context.getString(R.string.message_threads_failed)
+}

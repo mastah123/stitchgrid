@@ -60,5 +60,4 @@
     <string name="details_created">Created</string>
     <string name="details_updated">Last changed</string>
     <string name="details_not_found">This pattern no longer exists.</string>
-    <string name="details_editor_note">The pattern editor arrives in the next release.</string>
 </resources>

@@ -3,6 +3,7 @@ package com.example.stitchgrid.data.db
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -24,6 +25,9 @@ interface PatternDao {
 
     @Insert
     suspend fun insert(entity: PatternEntity): Long
+
+    @Update
+    suspend fun update(entity: PatternEntity)
 
     /** Returns the number of rows changed (0 when the id does not exist). */
     @Query("UPDATE patterns SET name = :name, updatedAt = :updatedAt WHERE id = :id")

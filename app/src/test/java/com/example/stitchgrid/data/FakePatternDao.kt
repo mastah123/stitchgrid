@@ -42,6 +42,10 @@ class FakePatternDao : PatternDao {
         return changed
     }
 
+    override suspend fun update(entity: PatternEntity) {
+        rows.value = rows.value.map { if (it.id == entity.id) entity else it }
+    }
+
     override suspend fun delete(id: Long) {
         rows.value = rows.value.filterNot { it.id == id }
     }

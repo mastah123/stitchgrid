@@ -40,6 +40,7 @@ import com.example.stitchgrid.domain.PatternSummary
 fun LibraryScreen(
     viewModel: LibraryViewModel,
     onOpenPattern: (Long) -> Unit,
+    onOpenDetails: (Long) -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -86,6 +87,7 @@ fun LibraryScreen(
                         patterns = current.patterns,
                         modifier = Modifier.fillMaxSize().padding(padding),
                         onOpen = onOpenPattern,
+                        onDetails = onOpenDetails,
                         onRename = { renameId = it },
                         onDuplicate = viewModel::duplicate,
                         onDelete = { deleteId = it },
@@ -138,6 +140,7 @@ private fun PatternList(
     patterns: List<PatternSummary>,
     modifier: Modifier,
     onOpen: (Long) -> Unit,
+    onDetails: (Long) -> Unit,
     onRename: (Long) -> Unit,
     onDuplicate: (Long, String) -> Unit,
     onDelete: (Long) -> Unit,
@@ -152,6 +155,7 @@ private fun PatternList(
             PatternListItem(
                 summary = summary,
                 onOpen = { onOpen(summary.id) },
+                onDetails = { onDetails(summary.id) },
                 onRename = { onRename(summary.id) },
                 onDuplicate = { copyName -> onDuplicate(summary.id, copyName) },
                 onDelete = { onDelete(summary.id) },

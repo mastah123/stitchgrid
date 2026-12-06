@@ -2,18 +2,19 @@
 
 Design pixel patterns and track your progress, one stitch at a time. Built for cross stitch, crochet, beading, embroidery and any other craft that works from a grid.
 
-**Version 0.1.0** · Android 8.0+ · Kotlin + Jetpack Compose · works fully offline
+**Version 0.2.0** · Android 8.0+ · Kotlin + Jetpack Compose · works fully offline
 
 ## Status
 
-StitchGrid is in early development. The foundation is in place; the editor and tracker are coming in the next releases.
+StitchGrid is in early development. The library and the grid editor work; tracking mode is the next release.
 
 | Area | Status |
 | --- | --- |
 | Pattern library (create, rename, duplicate, delete) | Available |
 | Local storage with a data model ready for half stitches and backstitch | Available |
 | Light and dark themes | Available |
-| Grid editor | Planned (0.2.0) |
+| Grid editor: pencil, eraser, fill, picker, line, rectangle, mirror, undo/redo, zoom and pan | Available |
+| Color palette: custom colors, DMC starter list, symbol per color | Available |
 | View mode with tick-off tracking | Planned (0.3.0) |
 | Selection tools, resize, half stitches, backstitch | Planned (0.4.0) |
 | Import a pattern from an image | Planned (0.5.0) |
@@ -37,6 +38,10 @@ StitchGrid is in early development. The foundation is in place; the editor and t
 - Image import with automatic size and color detection, and manual control
 - Export to PNG and PDF, color counts, and a versioned backup file
 
+## Thread colors
+
+The DMC list in `app/src/main/assets/threads/dmc.json` is a starter set with approximate screen colors. Check it against your thread card, and add or fix entries in that file (no code change needed).
+
 ## Privacy
 
 StitchGrid asks for no permissions. Your patterns stay on your device.
@@ -52,9 +57,9 @@ StitchGrid asks for no permissions. Your patterns stay on your device.
 
 ```
 app/src/main/java/com/example/stitchgrid/
-  domain/   Pattern model, validation rules, progress bits
+  domain/   Pattern model, editor logic (tools, undo history), colors
   data/     Room database, codecs, repository
-  ui/       Theme, navigation, library and details screens
+  ui/       Theme, navigation, library, details and editor screens
 app/src/test/                     Unit tests
 docs/TESTING.md                   Manual test checklist
 .github/workflows/build.yml       CI build

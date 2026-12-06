@@ -8,6 +8,42 @@ gradle testDebugUnitTest
 
 Unit tests cover the data model, the cell and JSON codecs, validation rules, progress bits, entity mapping, and repository logic (using an in-memory fake of the database).
 
+## Manual checklist (0.2.0, editor)
+
+Test on a real device, in light and dark mode. Create a new pattern for these checks.
+
+### Opening and colors
+- [ ] Tapping a pattern opens the editor with the whole grid centered.
+- [ ] With no colors, the palette shows "Add a color to start drawing", and touching the grid shows "Add and select a color first".
+- [ ] "Add color" → Custom: the sliders and the hex field stay in sync, and "Add" adds the color and selects it.
+- [ ] A hex code that is not 6 valid characters shows an error and does not change the color.
+- [ ] "Add color" → DMC: the list loads, searching "blue" or "310" filters it, and tapping a row adds that color.
+- [ ] Adding the same color twice does not create a duplicate.
+- [ ] Long press a color: Edit color opens. Saving a changed color updates the grid. A color that is used cannot be removed (message). A color that is unused can be removed.
+- [ ] The Symbols switch shows a different symbol on each color, readable on light and dark colors.
+
+### Drawing
+- [ ] Pencil: tap draws one cell, dragging draws a continuous line, even when dragging fast.
+- [ ] Eraser clears cells. Fill fills a closed area only. Picker selects the color under the finger and returns to the previous tool.
+- [ ] Line and Rectangle: a preview follows the finger and the result is drawn on release. The Filled switch appears only for Rectangle.
+- [ ] Mirror cycles Off, Left–right, Top–bottom, Both, shows the axis, and paints the mirrored cells.
+- [ ] Touching outside the grid does nothing.
+
+### View
+- [ ] Two fingers pan and zoom. Starting a two-finger gesture does not leave a stray dot.
+- [ ] Fit returns to the whole grid. The grid cannot be dragged completely out of view.
+- [ ] Grid switch hides the thin lines. A stronger line appears every 10 cells.
+
+### Undo, redo and saving
+- [ ] Each stroke is one undo step. Undo and Redo buttons enable and disable correctly.
+- [ ] Close the app completely and reopen the pattern: the drawing and colors are still there.
+- [ ] Leave the editor right after drawing and reopen it: the last stroke is saved.
+- [ ] The library card shows the new stitch count, and "0% done" progress.
+- [ ] Rotate the device in the editor: nothing is lost.
+
+### Large grid
+- [ ] A 250 × 250 pattern pans and zooms smoothly, fills in under a second, and undoes the fill.
+
 ## Manual checklist (0.1.0)
 
 Test on a real device or emulator, in both light and dark mode.
@@ -46,7 +82,7 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Deleting the last pattern shows the empty state again.
 
 ### Details
-- [ ] Tapping a card opens its details (craft, size, stitches, progress, created, last changed).
+- [ ] Menu → Details shows craft, size, stitches, progress, created and last changed.
 - [ ] The back arrow and the system back gesture both return to the library.
 
 ### Persistence and state

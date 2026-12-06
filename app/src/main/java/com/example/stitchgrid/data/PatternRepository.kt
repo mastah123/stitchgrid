@@ -1,7 +1,10 @@
 package com.example.stitchgrid.data
 
 import com.example.stitchgrid.data.db.PatternDao
+import com.example.stitchgrid.domain.Backstitch
 import com.example.stitchgrid.domain.CraftType
+import com.example.stitchgrid.domain.PaletteColor
+import com.example.stitchgrid.domain.PartialStitch
 import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.PatternRules
 import com.example.stitchgrid.domain.PatternSummary
@@ -57,6 +60,23 @@ class PatternRepository(
             doneCount = 0,
         )
         return dao.insert(copy)
+    }
+
+    /**
+     * Saves the editable design of a pattern. Progress is kept, except for cells that no longer
+     * hold a stitch. Returns false when the pattern no longer exists.
+     */
+    suspend fun saveDesign(
+        id: Long,
+        palette: List<PaletteColor>,
+        cells: ShortArray,
+        partials: List<PartialStitch>,
+        backstitches: List<Backstitch>,
+    ): Boolean {
+        val current = dao.getById(id)?.toDomain() ?: return false
+        val updated = current.withDesign(palette, cells, partials, backstitches, clock())
+        dao.update(updated.toEntity())
+        return true
     }
 
     suspend fun delete(id: Long) = dao.delete(id)
