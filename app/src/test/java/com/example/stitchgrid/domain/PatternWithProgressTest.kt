@@ -39,6 +39,6 @@ class PatternWithProgressTest {
 
     @Test(expected = IllegalArgumentException::class)
     fun `wrong size is rejected`() {
-        base().withProgress(ByteArray(1), 50)
+        base().withProgress(ByteArray(2), 50)
     }
 }

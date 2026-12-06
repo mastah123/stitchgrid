@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-06
+
+### Fixed
+- A unit test used a progress array of the correct size for a 3 × 2 grid as its "wrong size" example, so it failed. It now uses a genuinely wrong size. No app code changed.
+
 ## [0.4.0] - 2026-12-06
 
 ### Added
