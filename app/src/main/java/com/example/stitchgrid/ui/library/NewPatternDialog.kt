@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -27,11 +26,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.stitchgrid.R
 import com.example.stitchgrid.domain.CraftType
 import com.example.stitchgrid.domain.PatternRules
+import com.example.stitchgrid.ui.SizeField
 import com.example.stitchgrid.ui.labelRes
 
 @Composable
@@ -120,24 +119,5 @@ fun NewPatternDialog(
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
-    )
-}
-
-@Composable
-private fun SizeField(
-    value: String,
-    labelRes: Int,
-    onValueChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = { onValueChange(it.filter(Char::isDigit).take(3)) },
-        label = { Text(stringResource(labelRes)) },
-        supportingText = { Text(stringResource(R.string.field_size_hint, PatternRules.MAX_SIZE)) },
-        isError = PatternRules.parseSize(value) == null,
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        modifier = modifier,
     )
 }

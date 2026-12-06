@@ -7,6 +7,22 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-06
+
+### Added
+- Select tool: drag to select an area, then Copy, Cut, Paste, Delete, Flip (horizontal or vertical), Rotate a quarter turn, or move it one cell at a time with the arrow buttons. Select all and Deselect. Every action is one undo step; pasted and moved cells keep what is under their empty cells.
+- Resize grid (More menu): new width and height up to 250, keeping the left, center or right side and the top, center or bottom. Progress moves with the stitches. Cells outside the new size are removed and the undo history starts again.
+- Replace color (More menu): turns every stitch of one color into another color, as one undo step.
+- Row and column numbers on the grid, in the editor (Numbers switch) and in the tracker. They thin out when zoomed out and follow "rows from bottom" in the tracker.
+- Unit tests for selection actions, resizing and color replacing.
+
+### Changed
+- The width and height field is shared between the new pattern and resize dialogs.
+
+### Known limitations
+- Half stitches and backstitch editing move to 0.5.0, and every later planned release moves up by one.
+- Selection actions, resize and color replace work on full stitches; half stitches and backstitches are carried by resize only.
+
 ## [0.3.0] - 2026-12-06
 
 ### Added

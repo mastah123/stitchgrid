@@ -1,6 +1,7 @@
 package com.example.stitchgrid.data
 
 import com.example.stitchgrid.data.db.PatternDao
+import com.example.stitchgrid.domain.Anchor
 import com.example.stitchgrid.domain.Backstitch
 import com.example.stitchgrid.domain.CraftType
 import com.example.stitchgrid.domain.PaletteColor
@@ -9,6 +10,7 @@ import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.PatternRules
 import com.example.stitchgrid.domain.PatternSummary
 import com.example.stitchgrid.domain.ProgressBits
+import com.example.stitchgrid.domain.resized
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -77,6 +79,18 @@ class PatternRepository(
         val current = dao.getById(id)?.toDomain() ?: return false
         val updated = current.withDesign(palette, cells, partials, backstitches, clock())
         dao.update(updated.toEntity())
+        return true
+    }
+
+    /**
+     * Changes the grid size, keeping content relative to the anchors (see [resized]). Throws if
+     * the size is outside the allowed range. Returns false when the pattern no longer exists.
+     */
+    suspend fun resize(id: Long, newWidth: Int, newHeight: Int, anchorX: Anchor, anchorY: Anchor): Boolean {
+        require(newWidth in PatternRules.MIN_SIZE..PatternRules.MAX_SIZE) { "Invalid width: $newWidth" }
+        require(newHeight in PatternRules.MIN_SIZE..PatternRules.MAX_SIZE) { "Invalid height: $newHeight" }
+        val current = dao.getById(id)?.toDomain() ?: return false
+        dao.update(current.resized(newWidth, newHeight, anchorX, anchorY, clock()).toEntity())
         return true
     }
 

@@ -33,6 +33,8 @@ class GridColors(
     val outline: Color,
     val accent: Color,
     val dim: Color,
+    val text: Color,
+    val label: Color,
 )
 
 @Composable
@@ -46,6 +48,8 @@ fun rememberGridColors(): GridColors {
             outline = scheme.outline,
             accent = scheme.primary,
             dim = scheme.background.copy(alpha = 0.6f),
+            text = scheme.onSurface,
+            label = scheme.surface.copy(alpha = 0.85f),
         )
     }
 }

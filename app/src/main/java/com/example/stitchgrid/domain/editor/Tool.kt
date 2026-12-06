@@ -1,7 +1,7 @@
 package com.example.stitchgrid.domain.editor
 
 /** The drawing tools of the editor. */
-enum class Tool { PENCIL, ERASER, FILL, EYEDROPPER, LINE, RECTANGLE }
+enum class Tool { PENCIL, ERASER, FILL, EYEDROPPER, LINE, RECTANGLE, SELECT }
 
 /** Symmetry applied while drawing. */
 enum class MirrorMode {

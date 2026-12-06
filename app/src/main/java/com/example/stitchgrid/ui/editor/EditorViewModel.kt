@@ -4,9 +4,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.stitchgrid.data.PatternRepository
 import com.example.stitchgrid.data.ThreadPalettes
+import com.example.stitchgrid.domain.Anchor
+import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.ThreadColor
 import com.example.stitchgrid.domain.editor.MirrorMode
 import com.example.stitchgrid.domain.editor.PatternEditor
+import com.example.stitchgrid.domain.editor.SelectionController
+import com.example.stitchgrid.domain.editor.SelectionResult
 import com.example.stitchgrid.domain.editor.Tool
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
@@ -16,6 +20,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -35,6 +40,11 @@ class EditorViewModel(
     private var filledShapes = false
     private var showSymbols = false
     private var showGrid = true
+    private var showNumbers = true
+    private var selection: SelectionController? = null
+
+    /** True while the grid is being resized; edits are ignored until the new grid is loaded. */
+    private var busy = false
 
     private val _state = MutableStateFlow<EditorLoadState>(EditorLoadState.Loading)
     val state: StateFlow<EditorLoadState> = _state.asStateFlow()
@@ -54,7 +64,7 @@ class EditorViewModel(
                 if (pattern == null) {
                     _state.value = EditorLoadState.NotFound
                 } else {
-                    editor = PatternEditor(pattern)
+                    install(pattern)
                     name = pattern.name
                     selectedColor = if (pattern.palette.isEmpty()) -1 else 0
                     publish()
@@ -70,6 +80,7 @@ class EditorViewModel(
     // Tools and options
 
     fun selectTool(newTool: Tool) {
+        if (newTool != Tool.SELECT) selection?.deselect()
         if (newTool == Tool.EYEDROPPER && tool != Tool.EYEDROPPER) toolBeforePicker = tool
         tool = newTool
         publish()
@@ -101,10 +112,20 @@ class EditorViewModel(
         publish()
     }
 
+    fun toggleNumbers() {
+        showNumbers = !showNumbers
+        publish()
+    }
+
     // Drawing
 
     fun beginStroke(x: Int, y: Int) {
-        val e = editor ?: return
+        val e = active() ?: return
+        if (tool == Tool.SELECT) {
+            selection?.begin(x, y)
+            publish()
+            return
+        }
         when (tool) {
             Tool.EYEDROPPER -> {
                 val picked = e.colorIndexAt(x, y)
@@ -127,26 +148,40 @@ class EditorViewModel(
     }
 
     fun moveStroke(x: Int, y: Int) {
-        val e = editor ?: return
+        val e = active() ?: return
+        if (tool == Tool.SELECT) {
+            if (selection?.drag(x, y) == true) publish()
+            return
+        }
         val before = e.revision
         e.continueStroke(x, y)
         if (e.revision != before) publish()
     }
 
     fun endStroke() {
-        val e = editor ?: return
+        val e = active() ?: return
+        if (tool == Tool.SELECT) {
+            selection?.end()
+            publish()
+            return
+        }
         if (e.endStroke()) requestSave()
         publish()
     }
 
     fun cancelStroke() {
-        val e = editor ?: return
+        val e = active() ?: return
+        if (tool == Tool.SELECT) {
+            selection?.deselect()
+            publish()
+            return
+        }
         e.cancelStroke()
         publish()
     }
 
     fun undo() {
-        val e = editor ?: return
+        val e = active() ?: return
         if (e.undo()) {
             requestSave()
             publish()
@@ -154,7 +189,7 @@ class EditorViewModel(
     }
 
     fun redo() {
-        val e = editor ?: return
+        val e = active() ?: return
         if (e.redo()) {
             requestSave()
             publish()
@@ -164,7 +199,7 @@ class EditorViewModel(
     // Palette
 
     fun addColor(argb: Int, colorName: String?, brand: String?, code: String?) {
-        val e = editor ?: return
+        val e = active() ?: return
         val index = e.addColor(argb, colorName, brand, code)
         if (index < 0) {
             messageChannel.trySend(EditorMessage.PALETTE_FULL)
@@ -178,7 +213,7 @@ class EditorViewModel(
 
     /** Changes the color. A changed color is no longer the named thread color, so those details are cleared. */
     fun updateColor(index: Int, argb: Int) {
-        val e = editor ?: return
+        val e = active() ?: return
         val current = e.palette.getOrNull(index) ?: return
         if (current.argb == argb) return
         e.updateColor(index, argb, name = null, brand = null, code = null)
@@ -187,11 +222,12 @@ class EditorViewModel(
     }
 
     fun removeColor(index: Int) {
-        val e = editor ?: return
+        val e = active() ?: return
         if (!e.removeColor(index)) {
             messageChannel.trySend(EditorMessage.COLOR_IN_USE)
             return
         }
+        selection?.clipboard = null // it refers to the old color numbers
         selectedColor = when {
             e.palette.isEmpty() -> -1
             selectedColor == index -> 0
@@ -215,7 +251,92 @@ class EditorViewModel(
         }
     }
 
+    // Selection
+
+    fun copySelection() = runSelection { it.copy() }
+
+    fun cutSelection() = runSelection { it.cut() }
+
+    fun deleteSelection() = runSelection { it.delete() }
+
+    fun pasteClipboard() = runSelection { it.paste() }
+
+    fun flipSelectionHorizontally() = runSelection { it.flipHorizontally() }
+
+    fun flipSelectionVertically() = runSelection { it.flipVertically() }
+
+    fun rotateSelection() = runSelection { it.rotate() }
+
+    fun moveSelection(dx: Int, dy: Int) = runSelection { it.move(dx, dy) }
+
+    fun selectAll() = runSelection { it.selectAll(); SelectionResult.NOTHING_CHANGED }
+
+    fun deselect() = runSelection { it.deselect(); SelectionResult.NOTHING_CHANGED }
+
+    private fun runSelection(action: (SelectionController) -> SelectionResult) {
+        val e = active() ?: return
+        val controller = selection ?: return
+        val before = e.revision
+        val result = action(controller)
+        if (e.revision != before) requestSave()
+        if (result == SelectionResult.DOES_NOT_FIT) messageChannel.trySend(EditorMessage.ROTATE_NO_FIT)
+        publish()
+    }
+
+    // Whole-pattern changes
+
+    fun replaceColor(from: Int, to: Int) {
+        val e = active() ?: return
+        if (e.replaceColor(from, to) == 0) {
+            messageChannel.trySend(EditorMessage.NOTHING_TO_REPLACE)
+            return
+        }
+        selectedColor = to
+        requestSave()
+        publish()
+    }
+
+    /**
+     * Saves the current design, changes the grid size and reloads the editor from storage.
+     * Undo history starts again because it refers to the old grid.
+     */
+    fun resize(newWidth: Int, newHeight: Int, anchorX: Anchor, anchorY: Anchor) {
+        val e = active() ?: return
+        val snapshot = e.snapshot()
+        busy = true
+        viewModelScope.launch {
+            try {
+                // NonCancellable so leaving the screen cannot stop between the two steps.
+                val updated = withContext(NonCancellable) {
+                    saveMutex.withLock {
+                        repository.saveDesign(patternId, snapshot.palette, snapshot.cells, snapshot.partials, snapshot.backstitches)
+                        repository.resize(patternId, newWidth, newHeight, anchorX, anchorY)
+                    }
+                    repository.getPattern(patternId)
+                }
+                if (updated != null) install(updated)
+            } catch (ex: CancellationException) {
+                throw ex
+            } catch (ex: Exception) {
+                messageChannel.trySend(EditorMessage.RESIZE_FAILED)
+            } finally {
+                busy = false
+                publish()
+            }
+        }
+    }
+
     // Internals
+
+    private fun active(): PatternEditor? = if (busy) null else editor
+
+    /** Starts editing [pattern]. A copied area stays available when the grid is replaced. */
+    private fun install(pattern: Pattern) {
+        val next = PatternEditor(pattern)
+        editor = next
+        selection = SelectionController(next, selection?.clipboard)
+        if (selectedColor !in pattern.palette.indices) selectedColor = if (pattern.palette.isEmpty()) -1 else 0
+    }
 
     private fun publish() {
         val e = editor ?: return
@@ -232,6 +353,9 @@ class EditorViewModel(
                 filledShapes = filledShapes,
                 showSymbols = showSymbols,
                 showGrid = showGrid,
+                showNumbers = showNumbers,
+                selection = selection?.selection,
+                hasClipboard = selection?.hasClipboard == true,
                 canUndo = e.canUndo,
                 canRedo = e.canRedo,
                 revision = e.revision,

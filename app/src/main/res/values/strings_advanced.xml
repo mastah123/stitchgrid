@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Select tool -->
+    <string name="tool_select">Select</string>
+    <string name="selection_hint">Drag on the grid to select an area.</string>
+    <string name="selection_size">%1$d × %2$d selected</string>
+    <string name="sel_copy">Copy</string>
+    <string name="sel_cut">Cut</string>
+    <string name="sel_delete">Delete</string>
+    <string name="sel_paste">Paste</string>
+    <string name="sel_flip_h">Flip ↔</string>
+    <string name="sel_flip_v">Flip ↕</string>
+    <string name="sel_rotate">Rotate</string>
+    <string name="sel_all">Select all</string>
+    <string name="sel_none">Deselect</string>
+    <string name="sel_move_up">Move ↑</string>
+    <string name="sel_move_down">Move ↓</string>
+    <string name="sel_move_left">Move ←</string>
+    <string name="sel_move_right">Move →</string>
+    <string name="option_numbers">Numbers</string>
+
+    <!-- Menu -->
+    <string name="menu_more">More</string>
+    <string name="menu_resize">Resize grid…</string>
+    <string name="menu_replace_color">Replace color…</string>
+
+    <!-- Resize dialog -->
+    <string name="resize_title">Resize grid</string>
+    <string name="resize_current">Now %1$d × %2$d cells</string>
+    <string name="resize_keep_horizontal">Keep horizontally</string>
+    <string name="resize_keep_vertical">Keep vertically</string>
+    <string name="anchor_left">Left</string>
+    <string name="anchor_center">Center</string>
+    <string name="anchor_right">Right</string>
+    <string name="anchor_top">Top</string>
+    <string name="anchor_bottom">Bottom</string>
+    <string name="resize_shrink_warning">Stitches outside the new size are removed. Undo history is cleared.</string>
+    <string name="action_resize">Resize</string>
+
+    <!-- Replace color dialog -->
+    <string name="replace_title">Replace color</string>
+    <string name="replace_from">Replace</string>
+    <string name="replace_to">With</string>
+    <string name="replace_hint">Every stitch of the first color becomes the second color. The first color stays in the palette until you remove it.</string>
+    <string name="action_replace">Replace</string>
+
+    <!-- Messages -->
+    <string name="message_rotate_no_fit">The rotated area does not fit in the grid</string>
+    <string name="message_replace_nothing">Nothing to replace</string>
+    <string name="message_resize_failed">Could not resize the pattern</string>
+</resources>

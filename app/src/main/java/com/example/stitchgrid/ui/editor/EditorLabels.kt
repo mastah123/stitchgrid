@@ -15,6 +15,7 @@ fun Tool.labelRes(): Int = when (this) {
     Tool.EYEDROPPER -> R.string.tool_picker
     Tool.LINE -> R.string.tool_line
     Tool.RECTANGLE -> R.string.tool_rectangle
+    Tool.SELECT -> R.string.tool_select
 }
 
 @StringRes
@@ -31,4 +32,7 @@ fun EditorMessage.text(context: Context): String = when (this) {
     EditorMessage.COLOR_IN_USE -> context.getString(R.string.message_color_in_use)
     EditorMessage.SAVE_FAILED -> context.getString(R.string.message_save_failed)
     EditorMessage.THREADS_FAILED -> context.getString(R.string.message_threads_failed)
+    EditorMessage.ROTATE_NO_FIT -> context.getString(R.string.message_rotate_no_fit)
+    EditorMessage.NOTHING_TO_REPLACE -> context.getString(R.string.message_replace_nothing)
+    EditorMessage.RESIZE_FAILED -> context.getString(R.string.message_resize_failed)
 }

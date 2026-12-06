@@ -17,11 +17,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.example.stitchgrid.R
 import com.example.stitchgrid.ui.grid.Viewport
+import com.example.stitchgrid.ui.grid.drawGridNumbers
 import com.example.stitchgrid.ui.grid.drawPatternGrid
 import com.example.stitchgrid.ui.grid.rememberGridColors
 import com.example.stitchgrid.ui.grid.rememberPaletteVisuals
@@ -40,6 +42,7 @@ fun TrackCanvas(
 ) {
     val colors = rememberGridColors()
     val visuals = rememberPaletteVisuals(state.palette, state.settings.showSymbols, viewport.cellPx)
+    val measurer = rememberTextMeasurer()
     val focus = state.initialFocus
 
     LaunchedEffect(viewport.canvasSize, state.width, state.height) {
@@ -109,5 +112,6 @@ fun TrackCanvas(
     ) {
         drawPatternGrid(viewport, state.width, state.height, state.cells, visuals, showGrid = true, colors = colors)
         drawTrackingOverlay(viewport, state, visuals, colors)
+        drawGridNumbers(viewport, state.width, state.height, measurer, colors, state.settings.startFromBottom)
     }
 }

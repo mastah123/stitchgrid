@@ -14,6 +14,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.onSizeChanged
@@ -22,7 +25,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.example.stitchgrid.R
 import com.example.stitchgrid.domain.editor.MirrorMode
+import com.example.stitchgrid.domain.editor.Tool
 import com.example.stitchgrid.ui.grid.Viewport
+import com.example.stitchgrid.ui.grid.drawGridNumbers
 import com.example.stitchgrid.ui.grid.drawPatternGrid
 import com.example.stitchgrid.ui.grid.rememberGridColors
 import com.example.stitchgrid.ui.grid.rememberPaletteVisuals
@@ -42,6 +47,7 @@ fun GridCanvas(
 ) {
     val colors = rememberGridColors()
     val visuals = rememberPaletteVisuals(state.palette, state.showSymbols, viewport.cellPx)
+    val measurer = rememberTextMeasurer()
 
     LaunchedEffect(viewport.canvasSize, state.width, state.height) {
         viewport.fit(state.width, state.height)
@@ -109,5 +115,14 @@ fun GridCanvas(
             val my = oy + state.height * cell / 2f
             drawLine(colors.accent, Offset(ox, my), Offset(ox + state.width * cell, my), strokeWidth = 2f)
         }
+
+        val selection = state.selection
+        if (state.tool == Tool.SELECT && selection != null) {
+            val topLeft = Offset(ox + selection.x0 * cell, oy + selection.y0 * cell)
+            val size = Size(selection.width * cell, selection.height * cell)
+            drawRect(colors.accent.copy(alpha = 0.2f), topLeft, size)
+            drawRect(colors.accent, topLeft, size, style = Stroke(width = 3f))
+        }
+        if (state.showNumbers) drawGridNumbers(viewport, state.width, state.height, measurer, colors)
     }
 }

@@ -75,7 +75,7 @@ class PatternEditor(pattern: Pattern) {
         filled: Boolean,
     ): Boolean {
         cancelStroke()
-        if (!inBounds(x, y) || tool == Tool.EYEDROPPER) return false
+        if (!inBounds(x, y) || tool == Tool.EYEDROPPER || tool == Tool.SELECT) return false
         if (tool != Tool.ERASER && colorIndex !in palette.indices) return false
 
         val value: Short = if (tool == Tool.ERASER) 0 else (colorIndex + 1).toShort()
@@ -85,7 +85,7 @@ class PatternEditor(pattern: Pattern) {
             Tool.FILL -> for (i in FloodFill.region(cells, width, height, x, y, value)) setCell(s, i)
             Tool.PENCIL, Tool.ERASER -> paint(s, listOf(GridPoint(x, y)))
             Tool.LINE, Tool.RECTANGLE -> redrawShape(s, x, y)
-            Tool.EYEDROPPER -> Unit
+            Tool.EYEDROPPER, Tool.SELECT -> Unit
         }
         return true
     }
@@ -107,7 +107,7 @@ class PatternEditor(pattern: Pattern) {
                 if (cx == s.lastX && cy == s.lastY) return
                 redrawShape(s, cx, cy)
             }
-            Tool.FILL, Tool.EYEDROPPER -> Unit
+            Tool.FILL, Tool.EYEDROPPER, Tool.SELECT -> Unit
         }
     }
 
@@ -129,6 +129,31 @@ class PatternEditor(pattern: Pattern) {
         val s = stroke ?: return
         stroke = null
         restore(s)
+    }
+
+    /**
+     * Applies [changes] (cell index -> new value) as one undo step. Returns false when nothing
+     * would change. Used by selection actions and color replacing.
+     */
+    fun commit(changes: Map<Int, Short>): Boolean {
+        cancelStroke()
+        val indices = changes.keys.filter { it in cells.indices && cells[it] != changes[it] }.sorted().toIntArray()
+        if (indices.isEmpty()) return false
+        val before = ShortArray(indices.size) { cells[indices[it]] }
+        val after = ShortArray(indices.size) { changes.getValue(indices[it]) }
+        applyValues(indices, after)
+        history.push(Edit(indices, before, after))
+        return true
+    }
+
+    /** Changes every full stitch of color [from] to color [to]. Returns how many cells changed. */
+    fun replaceColor(from: Int, to: Int): Int {
+        if (from == to || from !in palette.indices || to !in palette.indices) return 0
+        val fromValue = (from + 1).toShort()
+        val toValue = (to + 1).toShort()
+        val changes = HashMap<Int, Short>()
+        for (i in cells.indices) if (cells[i] == fromValue) changes[i] = toValue
+        return if (commit(changes)) changes.size else 0
     }
 
     fun undo(): Boolean {

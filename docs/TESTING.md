@@ -8,6 +8,34 @@ gradle testDebugUnitTest
 
 Unit tests cover the data model, the cell and JSON codecs, validation rules, progress bits, entity mapping, and repository logic (using an in-memory fake of the database).
 
+## Manual checklist (0.4.0, advanced editing)
+
+Test on a real device with a pattern that has at least two colors.
+
+### Select tool
+- Choose Select and drag on the grid: a highlighted rectangle and its size appear. Two fingers still pan and zoom (a second finger clears the half-made selection).
+- Copy, then Paste: the copy lands at the selection's top-left corner and becomes the selection. Paste stays disabled until something is copied.
+- Cut and Delete remove the stitches. Undo brings them back, one step each.
+- Flip ↔ and Flip ↕ mirror the stitches inside the selection. Rotate turns it a quarter turn; a long strip that cannot fit shows a message.
+- Move ←↑↓→ moves the stitches by one cell with the selection and stops at the edge.
+- Switching to another tool hides the selection.
+
+### Resize
+- More → Resize grid shows the current size. Invalid sizes (0, over 250) disable Resize.
+- Grow to the right with Left kept: stitches stay put. Keep Right or Center: they shift. Same for Top, Center, Bottom.
+- Shrink: a warning is shown; stitches outside are gone; undo history is empty afterwards.
+- Tick some stitches in the tracker, resize, reopen the tracker: progress sits on the same stitches.
+- Close and reopen the app: the new size and design are kept.
+
+### Replace color
+- More → Replace color (needs two colors) shows two rows of colors. Replace is disabled when both are the same.
+- After replacing, the first color has no stitches and can be removed from the palette. Undo restores them.
+- Replacing a color that has no stitches shows "Nothing to replace".
+
+### Numbers
+- Numbers switch shows or hides row and column numbers in the editor. At low zoom the numbers show every 5th, 10th or more; zoomed in, every cell.
+- The tracker shows numbers; with Rows from bottom the row numbers count up from the bottom.
+
 ## Manual checklist (0.3.0, tracker)
 
 Test on a real device. Use a pattern with a few colors and at least 10 rows.

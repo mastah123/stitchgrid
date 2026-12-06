@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -50,6 +53,23 @@ fun EditorScreen(
 
     var showAdd by rememberSaveable { mutableStateOf(false) }
     var editIndex by rememberSaveable { mutableStateOf<Int?>(null) }
+    var showResize by rememberSaveable { mutableStateOf(false) }
+    var showReplace by rememberSaveable { mutableStateOf(false) }
+    var menuOpen by remember { mutableStateOf(false) }
+    val selectionActions = remember(viewModel) {
+        SelectionActions(
+            onCopy = viewModel::copySelection,
+            onCut = viewModel::cutSelection,
+            onDelete = viewModel::deleteSelection,
+            onPaste = viewModel::pasteClipboard,
+            onFlipHorizontal = viewModel::flipSelectionHorizontally,
+            onFlipVertical = viewModel::flipSelectionVertically,
+            onRotate = viewModel::rotateSelection,
+            onMove = viewModel::moveSelection,
+            onSelectAll = viewModel::selectAll,
+            onDeselect = viewModel::deselect,
+        )
+    }
 
     LaunchedEffect(viewModel) {
         viewModel.messages.collect { message ->
@@ -66,6 +86,28 @@ fun EditorScreen(
                 title = { Text(text = ready?.name.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 actions = {
                     TextButton(onClick = onOpenTracker) { Text(stringResource(R.string.action_track)) }
+                    if (ready != null) {
+                        IconButton(onClick = { menuOpen = true }) {
+                            Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.menu_more))
+                        }
+                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.menu_resize)) },
+                                onClick = {
+                                    menuOpen = false
+                                    showResize = true
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.menu_replace_color)) },
+                                enabled = ready.palette.size > 1,
+                                onClick = {
+                                    menuOpen = false
+                                    showReplace = true
+                                },
+                            )
+                        }
+                    }
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
@@ -90,6 +132,7 @@ fun EditorScreen(
                     viewport = viewport,
                     onAddColor = { showAdd = true },
                     onEditColor = { editIndex = it },
+                    selectionActions = selectionActions,
                 )
             }
         }
@@ -111,6 +154,29 @@ fun EditorScreen(
             },
             onSaveEdit = {},
             onRemove = {},
+        )
+    }
+
+    if (showResize && ready != null) {
+        ResizeDialog(
+            currentWidth = ready.width,
+            currentHeight = ready.height,
+            onDismiss = { showResize = false },
+            onResize = { w, h, ax, ay ->
+                showResize = false
+                viewModel.resize(w, h, ax, ay)
+            },
+        )
+    }
+    if (showReplace && ready != null && ready.palette.size > 1) {
+        ReplaceColorDialog(
+            palette = ready.palette,
+            initialFrom = ready.selectedColor,
+            onDismiss = { showReplace = false },
+            onReplace = { from, to ->
+                showReplace = false
+                viewModel.replaceColor(from, to)
+            },
         )
     }
 
@@ -143,6 +209,7 @@ private fun EditorBody(
     viewport: Viewport,
     onAddColor: () -> Unit,
     onEditColor: (Int) -> Unit,
+    selectionActions: SelectionActions,
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
         GridCanvas(
@@ -163,6 +230,8 @@ private fun EditorBody(
             onFilled = viewModel::toggleFilledShapes,
             onSymbols = viewModel::toggleSymbols,
             onGrid = viewModel::toggleGrid,
+            onNumbers = viewModel::toggleNumbers,
+            selectionActions = selectionActions,
             onFit = { viewport.fit(state.width, state.height) },
         )
         PaletteBar(

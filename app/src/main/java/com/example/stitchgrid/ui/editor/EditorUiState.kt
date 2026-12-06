@@ -2,6 +2,7 @@ package com.example.stitchgrid.ui.editor
 
 import com.example.stitchgrid.domain.PaletteColor
 import com.example.stitchgrid.domain.editor.MirrorMode
+import com.example.stitchgrid.domain.editor.Selection
 import com.example.stitchgrid.domain.editor.Tool
 
 /**
@@ -20,6 +21,9 @@ data class EditorUiState(
     val filledShapes: Boolean,
     val showSymbols: Boolean,
     val showGrid: Boolean,
+    val showNumbers: Boolean,
+    val selection: Selection?,
+    val hasClipboard: Boolean,
     val canUndo: Boolean,
     val canRedo: Boolean,
     val revision: Int,
@@ -33,4 +37,4 @@ sealed interface EditorLoadState {
 }
 
 /** One-off results shown to the person as a short message. */
-enum class EditorMessage { NEED_COLOR, PALETTE_FULL, COLOR_IN_USE, SAVE_FAILED, THREADS_FAILED }
+enum class EditorMessage { NEED_COLOR, PALETTE_FULL, COLOR_IN_USE, SAVE_FAILED, THREADS_FAILED, ROTATE_NO_FIT, NOTHING_TO_REPLACE, RESIZE_FAILED }

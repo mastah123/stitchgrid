@@ -29,6 +29,8 @@ fun EditorToolbar(
     onFilled: () -> Unit,
     onSymbols: () -> Unit,
     onGrid: () -> Unit,
+    onNumbers: () -> Unit,
+    selectionActions: SelectionActions,
     onFit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -46,6 +48,10 @@ fun EditorToolbar(
             }
         }
         Spacer(modifier = Modifier.height(4.dp))
+        if (state.tool == Tool.SELECT) {
+            SelectionBar(state, selectionActions)
+            Spacer(modifier = Modifier.height(4.dp))
+        }
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -77,6 +83,11 @@ fun EditorToolbar(
                 selected = state.showSymbols,
                 onClick = onSymbols,
                 label = { Text(stringResource(R.string.option_symbols)) },
+            )
+            FilterChip(
+                selected = state.showNumbers,
+                onClick = onNumbers,
+                label = { Text(stringResource(R.string.option_numbers)) },
             )
             FilterChip(
                 selected = state.showGrid,
