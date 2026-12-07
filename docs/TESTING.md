@@ -8,6 +8,32 @@ gradle testDebugUnitTest
 
 Unit tests cover the data model, the cell and JSON codecs, validation rules, progress bits, entity mapping, and repository logic (using an in-memory fake of the database).
 
+## Manual checklist (0.6.0, image import)
+
+Test on a real device with a few pictures: a photo, a logo with a plain background, and a PNG with transparency.
+
+### Opening
+- Library → Import image opens the system picker without asking for any permission. Pick a picture.
+- Cancelling the picker shows the "Choose picture" button. A file that is not a picture shows an error and a way to choose another.
+- A photo taken in portrait shows upright (rotation applied).
+
+### Crop and preview
+- Drag on the picture: the chosen part stays bright, the rest dims, and the preview updates. A tiny drag is ignored. Use whole picture resets it.
+- The preview shows size and color count. It matches what the editor shows after creating.
+
+### Options
+- Automatic size: long side up to 64. Turning it off shows a slider (8 to 250); the preview follows.
+- Automatic colors: up to 16. The slider goes 2 to 54; fewer colors give fewer palette entries.
+- Match DMC threads on: palette colors have DMC codes (check in the editor's color dialog). Off: plain colors.
+- Dithering on: smooth areas become a mix of two colors instead of flat bands.
+- Remove background on a logo with a plain background: the background is empty; raise the tolerance if some remains. If everything is removed, a message explains and Create is disabled.
+- A PNG with transparency: transparent areas are empty even with Remove background off.
+
+### Creating
+- Create pattern needs a name. The pattern opens in the editor; the library lists it with the right size and stitch count.
+- Rotate the phone on the import screen: the picture and settings stay.
+- Back from the import screen returns to the library without creating anything.
+
 ## Manual checklist (0.5.0, half stitches and backstitch)
 
 Test on a real device with at least two colors.

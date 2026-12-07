@@ -1,6 +1,7 @@
 package com.example.stitchgrid.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -8,10 +9,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.stitchgrid.AppContainer
+import com.example.stitchgrid.R
 import com.example.stitchgrid.ui.details.PatternDetailsScreen
 import com.example.stitchgrid.ui.editor.EditorScreen
 import com.example.stitchgrid.ui.editor.EditorViewModel
 import com.example.stitchgrid.ui.details.PatternDetailsViewModel
+import com.example.stitchgrid.ui.importer.ImportScreen
+import com.example.stitchgrid.ui.importer.ImportViewModel
 import com.example.stitchgrid.ui.library.LibraryScreen
 import com.example.stitchgrid.ui.library.LibraryViewModel
 import com.example.stitchgrid.ui.simpleFactory
@@ -20,6 +24,7 @@ import com.example.stitchgrid.ui.track.TrackViewModel
 
 private object Routes {
     const val LIBRARY = "library"
+    const val IMPORT = "import"
     const val ARG_ID = "id"
     const val DETAILS = "details/{$ARG_ID}"
     const val EDITOR = "editor/{$ARG_ID}"
@@ -46,6 +51,7 @@ fun AppNavHost(container: AppContainer) {
                 onOpenPattern = { id -> navController.navigate(Routes.editor(id)) },
                 onOpenDetails = { id -> navController.navigate(Routes.details(id)) },
                 onOpenTracker = { id -> navController.navigate(Routes.track(id)) },
+                onImportImage = { navController.navigate(Routes.IMPORT) },
             )
         }
         composable(
@@ -62,6 +68,21 @@ fun AppNavHost(container: AppContainer) {
                 viewModel = viewModel,
                 onBack = { navController.popBackStack() },
                 onOpenTracker = { navController.navigate(Routes.track(patternId)) },
+            )
+        }
+        composable(Routes.IMPORT) {
+            val defaultName = stringResource(R.string.import_default_name)
+            val viewModel: ImportViewModel = viewModel(
+                factory = simpleFactory {
+                    ImportViewModel(container.patternRepository, container.threadPalettes, container.imageLoader, defaultName)
+                },
+            )
+            ImportScreen(
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() },
+                onCreated = { id ->
+                    navController.navigate(Routes.editor(id)) { popUpTo(Routes.LIBRARY) }
+                },
             )
         }
         composable(

@@ -1,0 +1,199 @@
+package com.example.stitchgrid.ui.importer
+
+import android.net.Uri
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.stitchgrid.data.ImageFileLoader
+import com.example.stitchgrid.data.PatternRepository
+import com.example.stitchgrid.data.ThreadPalettes
+import com.example.stitchgrid.domain.CraftType
+import com.example.stitchgrid.domain.PatternRules
+import com.example.stitchgrid.domain.ThreadColor
+import com.example.stitchgrid.domain.imaging.CropRect
+import com.example.stitchgrid.domain.imaging.ImageImporter
+import com.example.stitchgrid.domain.imaging.ImportOptions
+import com.example.stitchgrid.domain.SymbolPool
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+class ImportViewModel(
+    private val repository: PatternRepository,
+    private val threadPalettes: ThreadPalettes,
+    private val loader: ImageFileLoader,
+    private val defaultName: String,
+) : ViewModel() {
+
+    private val _state = MutableStateFlow<ImportUiState>(ImportUiState.Idle)
+    val state: StateFlow<ImportUiState> = _state.asStateFlow()
+
+    private val messageChannel = Channel<ImportMessage>(Channel.BUFFERED)
+    val messages: Flow<ImportMessage> = messageChannel.receiveAsFlow()
+
+    private val createdChannel = Channel<Long>(Channel.BUFFERED)
+
+    /** The id of a pattern that was just created. */
+    val created: Flow<Long> = createdChannel.receiveAsFlow()
+
+    private var threads: List<ThreadColor> = emptyList()
+    private var recomputeJob: Job? = null
+
+    init {
+        viewModelScope.launch {
+            try {
+                threads = threadPalettes.dmc()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                threads = emptyList()
+            }
+            if (threads.isNotEmpty() && ready() != null) {
+                change(refresh = true) { it.copy(threadsAvailable = true, matchThreads = true) }
+            }
+        }
+    }
+
+    // Loading
+
+    fun load(uri: Uri) {
+        _state.value = ImportUiState.Loading
+        viewModelScope.launch {
+            try {
+                val image = loader.load(uri)
+                _state.value = ImportUiState.Ready(
+                    ImportReady(
+                        image = image,
+                        crop = CropRect.full(image.width, image.height),
+                        autoSize = true,
+                        longSide = ImageImporter.AUTO_LONG_SIDE,
+                        autoColors = true,
+                        colorCount = ImageImporter.AUTO_COLORS,
+                        matchThreads = threads.isNotEmpty(),
+                        threadsAvailable = threads.isNotEmpty(),
+                        dither = false,
+                        removeBackground = false,
+                        tolerance = ImportOptions.DEFAULT_TOLERANCE.toInt(),
+                        name = defaultName,
+                        craft = CraftType.CROSS_STITCH,
+                        result = null,
+                        busy = true,
+                        creating = false,
+                    ),
+                )
+                recompute(immediately = true)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.value = ImportUiState.Failed
+            }
+        }
+    }
+
+    /** The picker was closed without a choice. Keeps a picture that is already open. */
+    fun pickCancelled() {
+        if (_state.value is ImportUiState.Loading || _state.value is ImportUiState.Failed) {
+            _state.value = ImportUiState.Idle
+        }
+    }
+
+    // Options
+
+    fun setCrop(rect: CropRect) = change(refresh = true) { it.copy(crop = rect) }
+
+    fun resetCrop() = change(refresh = true) { it.copy(crop = CropRect.full(it.image.width, it.image.height)) }
+
+    fun setAutoSize(auto: Boolean) = change(refresh = true) { it.copy(autoSize = auto) }
+
+    fun setLongSide(value: Int) =
+        change(refresh = true) { it.copy(autoSize = false, longSide = value.coerceIn(MIN_SIDE, PatternRules.MAX_SIZE)) }
+
+    fun setAutoColors(auto: Boolean) = change(refresh = true) { it.copy(autoColors = auto) }
+
+    fun setColorCount(value: Int) =
+        change(refresh = true) { it.copy(autoColors = false, colorCount = value.coerceIn(MIN_COLORS, SymbolPool.MAX_COLORS)) }
+
+    fun setMatchThreads(on: Boolean) = change(refresh = true) { it.copy(matchThreads = on && threads.isNotEmpty()) }
+
+    fun setDither(on: Boolean) = change(refresh = true) { it.copy(dither = on) }
+
+    fun setRemoveBackground(on: Boolean) = change(refresh = true) { it.copy(removeBackground = on) }
+
+    fun setTolerance(value: Int) = change(refresh = true) { it.copy(tolerance = value.coerceIn(1, MAX_TOLERANCE)) }
+
+    fun setName(value: String) = change(refresh = false) { it.copy(name = value.take(PatternRules.MAX_NAME_LENGTH)) }
+
+    fun setCraft(craft: CraftType) = change(refresh = false) { it.copy(craft = craft) }
+
+    // Creating
+
+    fun create() {
+        val current = ready() ?: return
+        val result = current.result ?: return
+        if (current.creating || !PatternRules.isValidName(current.name) || result.palette.isEmpty()) return
+        change(refresh = false) { it.copy(creating = true) }
+        viewModelScope.launch {
+            try {
+                val id = repository.createFromImport(
+                    current.name, current.craft, result.width, result.height, result.palette, result.cells,
+                )
+                createdChannel.send(id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                messageChannel.trySend(ImportMessage.CREATE_FAILED)
+            } finally {
+                change(refresh = false) { it.copy(creating = false) }
+            }
+        }
+    }
+
+    // Internals
+
+    private fun ready(): ImportReady? = (_state.value as? ImportUiState.Ready)?.ui
+
+    private fun change(refresh: Boolean, update: (ImportReady) -> ImportReady) {
+        val current = ready() ?: return
+        _state.value = ImportUiState.Ready(update(current).let { if (refresh) it.copy(busy = true) else it })
+        if (refresh) recompute(immediately = false)
+    }
+
+    /** Rebuilds the preview in the background. A newer change cancels the one still running. */
+    private fun recompute(immediately: Boolean) {
+        recomputeJob?.cancel()
+        recomputeJob = viewModelScope.launch {
+            if (!immediately) delay(DEBOUNCE_MS)
+            val snapshot = ready() ?: return@launch
+            val options = ImportOptions(
+                longSide = if (snapshot.autoSize) null else snapshot.longSide,
+                colorCount = if (snapshot.autoColors) null else snapshot.colorCount,
+                threads = if (snapshot.matchThreads) threads else null,
+                dither = snapshot.dither,
+                removeBackground = snapshot.removeBackground,
+                backgroundTolerance = snapshot.tolerance.toDouble(),
+            )
+            val result = withContext(Dispatchers.Default) {
+                val cropped = snapshot.image.cropped(snapshot.crop)
+                ImageImporter.import(cropped, options)
+            }
+            val latest = ready() ?: return@launch
+            _state.value = ImportUiState.Ready(latest.copy(result = result, busy = false))
+        }
+    }
+
+    companion object {
+        const val MIN_SIDE = 8
+        const val MIN_COLORS = 2
+        const val MAX_TOLERANCE = 60
+        private const val DEBOUNCE_MS = 150L
+
+    }
+}

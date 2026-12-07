@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_import_image">Import image</string>
+    <string name="import_title">Import image</string>
+    <string name="import_choose_hint">Choose a picture from your device. It is read on your device only and is not uploaded or stored.</string>
+    <string name="import_choose">Choose picture</string>
+    <string name="import_choose_other">Choose another picture</string>
+    <string name="import_failed">That picture could not be opened.</string>
+    <string name="import_crop_hint">Drag on the picture to choose the part to use.</string>
+    <string name="import_crop_description">Picture, %1$d by %2$d pixels. Drag to choose the part to use.</string>
+    <string name="import_crop_reset">Use whole picture</string>
+    <string name="import_preview_title">Preview</string>
+    <string name="import_preview_description">Pattern preview, %1$d by %2$d cells, %3$d colors</string>
+    <string name="import_preview_info">%1$d × %2$d cells · %3$d colors</string>
+    <string name="import_empty_result">Nothing left to stitch. Turn off Remove background or lower its tolerance.</string>
+    <string name="import_size_auto">Automatic size</string>
+    <string name="import_size_label">Longest side: %1$d cells</string>
+    <string name="import_colors_auto">Automatic colors</string>
+    <string name="import_colors_label">Colors: %1$d</string>
+    <string name="import_match_threads">Match DMC threads</string>
+    <string name="import_dither">Dithering</string>
+    <string name="import_remove_bg">Remove background</string>
+    <string name="import_bg_tolerance">Background tolerance: %1$d</string>
+    <string name="import_default_name">Imported pattern</string>
+    <string name="action_create_pattern">Create pattern</string>
+    <string name="message_import_create_failed">Could not create the pattern</string>
+</resources>

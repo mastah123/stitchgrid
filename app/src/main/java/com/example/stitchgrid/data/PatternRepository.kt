@@ -41,6 +41,25 @@ class PatternRepository(
         return dao.insert(pattern.toEntity())
     }
 
+    /**
+     * Creates a pattern from an imported design (see ImageImporter) and returns its id. Throws if
+     * the name is blank or the size, palette or cells are invalid.
+     */
+    suspend fun createFromImport(
+        name: String,
+        craftType: CraftType,
+        width: Int,
+        height: Int,
+        palette: List<PaletteColor>,
+        cells: ShortArray,
+    ): Long {
+        require(PatternRules.isValidName(name)) { "Pattern name must not be blank" }
+        val now = clock()
+        val pattern = Pattern.empty(PatternRules.normalizeName(name), craftType, width, height, now)
+            .withDesign(palette, cells, emptyList(), emptyList(), now)
+        return dao.insert(pattern.toEntity())
+    }
+
     /** Returns false when the name is blank or the pattern no longer exists. */
     suspend fun rename(id: Long, name: String): Boolean {
         if (!PatternRules.isValidName(name)) return false

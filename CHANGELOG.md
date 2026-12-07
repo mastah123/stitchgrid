@@ -7,6 +7,23 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-07
+
+### Added
+- Import image (library top bar): choose a picture with the system photo picker (no storage permission; the picture is read on the device only and is not stored), drag on it to crop, and see a live preview of the pattern.
+- Automatic size (longest side up to 64 cells, never enlarging a small picture) and automatic colors (up to 16), each with a manual slider: size up to 250, colors 2 to 54.
+- Match DMC threads: colors are snapped to the nearest DMC thread (compared in L*a*b*), and the pattern keeps the thread code and name.
+- Dithering (Floyd–Steinberg) switch.
+- Remove background: clears the edge color and everything connected to it within a tolerance; fully or mostly transparent pixels are always left empty.
+- Name and craft type for the new pattern; it opens in the editor when created.
+- Camera rotation (EXIF) is applied, and very large pictures are shrunk while reading.
+- Unit tests for cropping, scaling, color picking, matching, dithering, background removal and saving an imported pattern.
+
+### Known limitations
+- The crop is a free rectangle; there is no fixed aspect ratio or zoom inside the crop view.
+- Photos of backgrounds with gradients may need a higher tolerance than the default.
+- DMC color values are still approximate (see 0.1.0).
+
 ## [0.5.1] - 2026-12-06
 
 ### Fixed

@@ -2,6 +2,7 @@ package com.example.stitchgrid
 
 import android.content.Context
 import androidx.room.Room
+import com.example.stitchgrid.data.ImageFileLoader
 import com.example.stitchgrid.data.PatternRepository
 import com.example.stitchgrid.data.SharedPrefsTrackingStore
 import com.example.stitchgrid.data.ThreadPalettes
@@ -24,4 +25,6 @@ class AppContainer(context: Context) {
     )
 
     val threadPalettes: ThreadPalettes = ThreadPalettes(context.applicationContext)
+
+    val imageLoader: ImageFileLoader = ImageFileLoader(context.applicationContext)
 }
