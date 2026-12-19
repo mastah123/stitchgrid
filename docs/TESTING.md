@@ -8,6 +8,17 @@ gradle testDebugUnitTest
 
 Unit tests cover the data model, the cell and JSON codecs, validation rules, progress bits, entity mapping, and repository logic (using an in-memory fake of the database).
 
+## Manual checklist (1.0.0, privacy and quality)
+
+- Library → ⋮ → Privacy policy opens a scrollable page with headings; back returns to the library.
+- Settings → Apps → StitchGrid → Permissions shows no permissions.
+- With airplane mode on, every feature works the same (nothing needs the network).
+- TalkBack on: the library, editor toolbar, palette (colors are announced and selected state is read), tracker controls, export and backup screens can all be used. Buttons announce a name, not just "button".
+- Font size at the largest setting and display size at the largest: no text is cut off in the library, dialogs, editor toolbar or tracker controls; dialogs scroll.
+- Light and dark theme (system setting): every screen is readable; the grid, symbols and highlights stand out in both.
+- Rotate on every screen: no state is lost (search text, selected tool, tracker position).
+- Set the device language to another language: the app still opens (it falls back to English text); dates follow the device language.
+
 ## Manual checklist (0.9.0, timer and stats)
 
 Install 0.8.0 first with a partly ticked pattern, then update to 0.9.0.

@@ -19,6 +19,7 @@ import com.example.stitchgrid.ui.backup.BackupViewModel
 import com.example.stitchgrid.ui.export.ExportScreen
 import com.example.stitchgrid.ui.export.ExportViewModel
 import com.example.stitchgrid.ui.importer.ImportScreen
+import com.example.stitchgrid.ui.privacy.PrivacyScreen
 import com.example.stitchgrid.ui.importer.ImportViewModel
 import com.example.stitchgrid.ui.library.LibraryScreen
 import com.example.stitchgrid.ui.library.LibraryViewModel
@@ -30,6 +31,7 @@ private object Routes {
     const val LIBRARY = "library"
     const val IMPORT = "import"
     const val BACKUP = "backup"
+    const val PRIVACY = "privacy"
     const val ARG_ID = "id"
     const val EXPORT = "export/{$ARG_ID}"
     const val DETAILS = "details/{$ARG_ID}"
@@ -62,6 +64,7 @@ fun AppNavHost(container: AppContainer) {
                 onImportImage = { navController.navigate(Routes.IMPORT) },
                 onExport = { id -> navController.navigate(Routes.export(id)) },
                 onOpenBackup = { navController.navigate(Routes.BACKUP) },
+                onOpenPrivacy = { navController.navigate(Routes.PRIVACY) },
                 loadThumbnail = container.thumbnailLoader::load,
             )
         }
@@ -81,6 +84,9 @@ fun AppNavHost(container: AppContainer) {
                 onOpenTracker = { navController.navigate(Routes.track(patternId)) },
                 onOpenExport = { navController.navigate(Routes.export(patternId)) },
             )
+        }
+        composable(Routes.PRIVACY) {
+            PrivacyScreen(onBack = { navController.popBackStack() })
         }
         composable(Routes.BACKUP) {
             val viewModel: BackupViewModel = viewModel(

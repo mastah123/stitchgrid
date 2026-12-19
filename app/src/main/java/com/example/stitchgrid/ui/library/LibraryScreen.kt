@@ -53,6 +53,7 @@ fun LibraryScreen(
     onImportImage: () -> Unit,
     onExport: (Long) -> Unit,
     onOpenBackup: () -> Unit,
+    onOpenPrivacy: () -> Unit,
     loadThumbnail: suspend (PatternSummary) -> ImageBitmap?,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -94,6 +95,13 @@ fun LibraryScreen(
                                 onClick = {
                                     menuOpen = false
                                     onOpenBackup()
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.menu_privacy)) },
+                                onClick = {
+                                    menuOpen = false
+                                    onOpenPrivacy()
                                 },
                             )
                         }

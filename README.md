@@ -2,11 +2,11 @@
 
 Design pixel patterns and track your progress, one stitch at a time. Built for cross stitch, crochet, beading, embroidery and any other craft that works from a grid.
 
-**Version 0.9.0** · Android 8.0+ · Kotlin + Jetpack Compose · works fully offline
+**Version 1.0.0** · Android 8.0+ · Kotlin + Jetpack Compose · works fully offline
 
 ## Status
 
-StitchGrid is in early development. The library and the grid editor work; tracking mode is the next release.
+All planned features are implemented. The code has been written without access to an Android build environment, so report anything that does not work as described in `docs/TESTING.md`.
 
 | Area | Status |
 | --- | --- |
@@ -22,6 +22,7 @@ StitchGrid is in early development. The library and the grid editor work; tracki
 | Export (PNG, PDF, shopping list) and backup file | Done (0.7.0) |
 | Thumbnails, folders and search in the library | Done (0.8.0) |
 | Stitching timer and stats | Done (0.9.0) |
+| Privacy policy screen, accessibility and localization review | Done (1.0.0) |
 
 ## Screenshots
 
@@ -31,7 +32,7 @@ StitchGrid is in early development. The library and the grid editor work; tracki
 | --- | --- | --- |
 | _screenshot here_ | _screenshot here_ | _screenshot here_ |
 
-## Features (planned)
+## Features
 
 - Square grids up to 250 × 250 cells
 - Free color picker plus thread palettes (DMC first), with a symbol per color for black and white printing
@@ -46,7 +47,7 @@ The DMC list in `app/src/main/assets/threads/dmc.json` is a starter set with app
 
 ## Privacy
 
-StitchGrid asks for no permissions. Your patterns stay on your device.
+StitchGrid asks for no permissions and has no internet access. Your patterns stay on your device. See [docs/PRIVACY.md](docs/PRIVACY.md); the same text is in the app (Library → ⋮ → Privacy policy).
 
 ## Tech stack
 

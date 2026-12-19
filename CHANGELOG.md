@@ -7,6 +7,18 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-19
+
+### Added
+- Privacy policy screen (Library → ⋮ → Privacy policy) and `docs/PRIVACY.md` with the same text. It states that the app has no permissions, no network access, no accounts, ads or analytics, that data stays on the device, and where exported files go.
+- Accessibility and localization checklist in `docs/TESTING.md`.
+
+### Changed
+- README status updated: all planned features are implemented.
+
+### Review notes
+- All visible text is in string resources (the only literal is the "#" prefix of the hex color field). Grids, previews and the crop view have screen reader descriptions; list thumbnails are decorative.
+
 ## [0.9.0] - 2026-12-19
 
 ### Added
