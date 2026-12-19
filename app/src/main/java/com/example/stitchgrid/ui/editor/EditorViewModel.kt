@@ -14,6 +14,7 @@ import com.example.stitchgrid.domain.editor.SelectionController
 import com.example.stitchgrid.domain.editor.SelectionResult
 import com.example.stitchgrid.domain.editor.Tool
 import com.example.stitchgrid.ui.grid.GridTouch
+import com.example.stitchgrid.domain.editor.Brush
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
@@ -44,6 +45,7 @@ class EditorViewModel(
     private var showGrid = true
     private var showNumbers = true
     private var partialKind = PartialKind.HALF_SLASH
+    private var brushSize = 1
     private var backstitchStart: GridTouch? = null
     private var backstitchMoved = false
     private var selection: SelectionController? = null
@@ -117,6 +119,11 @@ class EditorViewModel(
         publish()
     }
 
+    fun setBrushSize(size: Int) {
+        brushSize = Brush.clamp(size)
+        publish()
+    }
+
     fun selectPartialKind(kind: PartialKind) {
         partialKind = kind
         publish()
@@ -160,7 +167,7 @@ class EditorViewModel(
             backstitchMoved = false
             e.beginBackstitch(touch.cornerX, touch.cornerY, selectedColor, mirror)
         } else {
-            e.beginStroke(tool, x, y, selectedColor, mirror, filledShapes, partialKind)
+            e.beginStroke(tool, x, y, selectedColor, mirror, filledShapes, partialKind, brushSize)
         }
         if (e.revision != before) publish()
     }
@@ -396,6 +403,7 @@ class EditorViewModel(
                 canUndo = e.canUndo,
                 canRedo = e.canRedo,
                 revision = e.revision,
+                brushSize = brushSize,
             ),
         )
     }

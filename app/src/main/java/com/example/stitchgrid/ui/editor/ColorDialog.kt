@@ -8,25 +8,26 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -46,23 +47,30 @@ import com.example.stitchgrid.domain.ThreadColor
 
 private const val DEFAULT_NEW_COLOR = -0x2CD0D1 // 0xFFD32F2F
 
+private const val TAB_PICKER = 0
+private const val TAB_PALETTE = 1
+private const val TAB_RECENT = 2
+
 /**
- * Adds a color (custom, or from the DMC list) when [initial] is null, otherwise edits or removes
- * that color. Removing only works for colors the pattern does not use; the caller checks that.
+ * Adds a color when [initial] is null: pick one, choose a DMC thread (Palette tab) or reuse a color
+ * of this pattern (Recent tab). Otherwise edits or removes [initial]. Removing only works for colors
+ * the pattern does not use; the caller checks that.
  */
 @Composable
 fun ColorDialog(
     initial: PaletteColor?,
     threadColors: List<ThreadColor>,
+    recent: List<PaletteColor>,
     onDismiss: () -> Unit,
     onLoadThreads: () -> Unit,
     onAddCustom: (argb: Int) -> Unit,
     onAddThread: (ThreadColor) -> Unit,
+    onSelectRecent: (Int) -> Unit,
     onSaveEdit: (argb: Int) -> Unit,
     onRemove: () -> Unit,
 ) {
     val isAdding = initial == null
-    var showThreads by rememberSaveable { mutableStateOf(false) }
+    var tab by rememberSaveable { mutableIntStateOf(TAB_PICKER) }
     var touched by rememberSaveable { mutableStateOf(false) }
 
     val startArgb = initial?.argb ?: DEFAULT_NEW_COLOR
@@ -75,8 +83,8 @@ fun ColorDialog(
     // Keep the stored color exactly as it was until the person actually changes it.
     val resultArgb = if (!touched && initial != null) initial.argb else ColorMath.hsvToArgb(hue, saturation, brightness)
 
-    LaunchedEffect(showThreads) {
-        if (showThreads) onLoadThreads()
+    LaunchedEffect(tab) {
+        if (tab == TAB_PALETTE) onLoadThreads()
     }
 
     AlertDialog(
@@ -87,23 +95,16 @@ fun ColorDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (isAdding) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(
-                            selected = !showThreads,
-                            onClick = { showThreads = false },
-                            label = { Text(stringResource(R.string.color_tab_custom)) },
-                        )
-                        FilterChip(
-                            selected = showThreads,
-                            onClick = { showThreads = true },
-                            label = { Text(stringResource(R.string.color_tab_dmc)) },
-                        )
+                    TabRow(selectedTabIndex = tab) {
+                        Tab(selected = tab == TAB_PICKER, onClick = { tab = TAB_PICKER }, text = { Text(stringResource(R.string.color_tab_picker)) })
+                        Tab(selected = tab == TAB_PALETTE, onClick = { tab = TAB_PALETTE }, text = { Text(stringResource(R.string.color_tab_palette)) })
+                        Tab(selected = tab == TAB_RECENT, onClick = { tab = TAB_RECENT }, text = { Text(stringResource(R.string.color_tab_recent)) })
                     }
                 }
-                if (showThreads) {
-                    ThreadList(threadColors = threadColors, onPick = onAddThread)
-                } else {
-                    CustomColorPicker(
+                when (if (isAdding) tab else TAB_PICKER) {
+                    TAB_PALETTE -> ThreadList(threadColors = threadColors, onPick = onAddThread)
+                    TAB_RECENT -> RecentColors(recent = recent, onPick = onSelectRecent)
+                    else -> ColorPickerPanel(
                         argb = resultArgb,
                         hue = hue,
                         saturation = saturation,
@@ -115,13 +116,9 @@ fun ColorDialog(
                             touched = true
                             hex = ColorMath.toHex(ColorMath.hsvToArgb(hue, saturation, brightness))
                         },
-                        onSaturation = {
-                            saturation = it
-                            touched = true
-                            hex = ColorMath.toHex(ColorMath.hsvToArgb(hue, saturation, brightness))
-                        },
-                        onBrightness = {
-                            brightness = it
+                        onSaturationBrightness = { s, b ->
+                            saturation = s
+                            brightness = b
                             touched = true
                             hex = ColorMath.toHex(ColorMath.hsvToArgb(hue, saturation, brightness))
                         },
@@ -141,7 +138,7 @@ fun ColorDialog(
             }
         },
         confirmButton = {
-            if (!showThreads) {
+            if (!isAdding || tab == TAB_PICKER) {
                 TextButton(
                     onClick = { if (isAdding) onAddCustom(resultArgb) else onSaveEdit(resultArgb) },
                 ) {
@@ -154,71 +151,48 @@ fun ColorDialog(
                 if (!isAdding) {
                     TextButton(onClick = onRemove) { Text(stringResource(R.string.color_remove)) }
                 }
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+                TextButton(onClick = onDismiss) {
+                    Text(stringResource(if (isAdding) R.string.action_close else R.string.action_cancel))
+                }
             }
         },
     )
 }
 
+/** The colors already in this pattern, to pick one again. */
 @Composable
-private fun CustomColorPicker(
-    argb: Int,
-    hue: Float,
-    saturation: Float,
-    brightness: Float,
-    hex: String,
-    showRemoveHint: Boolean,
-    onHue: (Float) -> Unit,
-    onSaturation: (Float) -> Unit,
-    onBrightness: (Float) -> Unit,
-    onHex: (String) -> Unit,
-) {
-    val previewDescription = stringResource(R.string.color_preview, ColorMath.toHex(argb))
-    Column(
-        modifier = Modifier.verticalScroll(rememberScrollState()),
+private fun RecentColors(recent: List<PaletteColor>, onPick: (Int) -> Unit) {
+    if (recent.isEmpty()) {
+        Text(
+            text = stringResource(R.string.color_recent_empty),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(vertical = 16.dp),
+        )
+        return
+    }
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(52.dp),
+        modifier = Modifier.heightIn(max = 280.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(Color(argb))
-                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
-                .semantics { contentDescription = previewDescription },
-        )
-        SliderRow(stringResource(R.string.color_hue), hue, 0f..360f, onHue)
-        SliderRow(stringResource(R.string.color_saturation), saturation, 0f..1f, onSaturation)
-        SliderRow(stringResource(R.string.color_brightness), brightness, 0f..1f, onBrightness)
-        OutlinedTextField(
-            value = hex,
-            onValueChange = onHex,
-            label = { Text(stringResource(R.string.color_hex)) },
-            prefix = { Text("#") },
-            singleLine = true,
-            isError = ColorMath.parseHex(hex) == null,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        if (showRemoveHint) {
-            Text(
-                text = stringResource(R.string.color_remove_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+        itemsIndexed(recent) { index, color ->
+            val label = if (color.code != null) {
+                "${color.brand.orEmpty()} ${color.code}".trim()
+            } else {
+                "#" + ColorMath.toHex(color.argb)
+            }
+            val description = stringResource(R.string.palette_swatch_description, index + 1, label)
+            Box(
+                modifier = Modifier
+                    .size(52.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Color(color.argb))
+                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+                    .clickable { onPick(index) }
+                    .semantics { contentDescription = description },
             )
         }
-    }
-}
-
-@Composable
-private fun SliderRow(
-    label: String,
-    value: Float,
-    range: ClosedFloatingPointRange<Float>,
-    onChange: (Float) -> Unit,
-) {
-    Column {
-        Text(text = label, style = MaterialTheme.typography.labelLarge)
-        Slider(value = value, onValueChange = onChange, valueRange = range)
     }
 }
 

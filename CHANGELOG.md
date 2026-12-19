@@ -7,6 +7,21 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-19
+
+### Changed
+- New editor layout. Top bar: back, undo, redo and a three-dot menu (Track, Export, Resize, Replace color, Mirror, show Symbols / Numbers / Grid, Fit). Below it a color strip of the pattern's colors that scrolls sideways and can be hidden with the arrow. Then the grid with its row and column numbers. At the bottom, icon-only buttons: pencil, eraser, picker, color, line and area.
+- Each tool button has an options bar above the toolbar. Pencil: brush size, Fill, Half / quarter stitch. Eraser: brush size. Line: Line, Rectangle (with Filled) and Backstitch. Area: the selection actions. The button shows the tool in use.
+- The Color button opens a new color dialog with three tabs: Picker (drag in a square for saturation and brightness, a hue slider, RGB values and a hex field), Palette (DMC threads) and Recent (colors already in the pattern). Long press a color in the strip to edit or remove it, as before.
+
+### Added
+- Brush sizes 1×1, 2×2 and 3×3 for the pencil and the eraser. Mirror works with them; one stroke is one undo step.
+- Icons for all tools, undo, redo and the strip arrow (vector drawables, no new dependency).
+- Unit tests for the brush.
+
+### Removed
+- The two rows of text chips above the palette. Everything they did is in the new menu, options bars or color dialog.
+
 ## [1.0.0] - 2026-12-19
 
 ### Added

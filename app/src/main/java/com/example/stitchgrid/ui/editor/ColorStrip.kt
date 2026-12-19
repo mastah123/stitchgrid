@@ -3,21 +3,18 @@ package com.example.stitchgrid.ui.editor
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,7 +23,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -35,55 +34,68 @@ import com.example.stitchgrid.R
 import com.example.stitchgrid.domain.ColorMath
 import com.example.stitchgrid.domain.PaletteColor
 
-/** The pattern's colors. Tap to select, long press to edit. */
+/**
+ * The pattern's colors as a row of circles that scrolls sideways. Tap to select, long press to
+ * edit. The arrow underneath hides or shows the row.
+ */
 @Composable
-fun PaletteBar(
+fun ColorStrip(
     palette: List<PaletteColor>,
     selectedIndex: Int,
     showSymbols: Boolean,
+    expanded: Boolean,
+    onToggle: () -> Unit,
     onSelect: (Int) -> Unit,
-    onAdd: () -> Unit,
     onEdit: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (palette.isEmpty()) {
-            Text(
-                text = stringResource(R.string.palette_empty_hint),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
-            )
-        } else {
-            LazyRow(
-                modifier = Modifier.weight(1f),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                itemsIndexed(palette) { index, color ->
-                    Swatch(
-                        color = color,
-                        number = index + 1,
-                        selected = index == selectedIndex,
-                        showSymbol = showSymbols,
-                        onClick = { onSelect(index) },
-                        onLongClick = { onEdit(index) },
-                    )
+    Column(modifier = modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant)) {
+        if (expanded) {
+            if (palette.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.palette_empty_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
+                )
+            } else {
+                LazyRow(
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    itemsIndexed(palette) { index, color ->
+                        ColorCircle(
+                            color = color,
+                            number = index + 1,
+                            selected = index == selectedIndex,
+                            showSymbol = showSymbols,
+                            onClick = { onSelect(index) },
+                            onLongClick = { onEdit(index) },
+                        )
+                    }
                 }
             }
         }
-        Spacer(modifier = Modifier.width(8.dp))
-        FilledTonalIconButton(onClick = onAdd) {
-            Icon(Icons.Default.Add, contentDescription = stringResource(R.string.palette_add))
+        val toggleLabel = stringResource(if (expanded) R.string.strip_hide else R.string.strip_show)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(32.dp)
+                .clickable(role = Role.Button, onClick = onToggle)
+                .semantics { contentDescription = toggleLabel },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painter = painterResource(if (expanded) R.drawable.ic_expand_less else R.drawable.ic_expand_more),
+                contentDescription = null,
+            )
         }
     }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun Swatch(
+private fun ColorCircle(
     color: PaletteColor,
     number: Int,
     selected: Boolean,
@@ -91,7 +103,6 @@ private fun Swatch(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(8.dp)
     val label = if (color.code != null) {
         "${color.brand.orEmpty()} ${color.code}".trim()
     } else {
@@ -101,12 +112,12 @@ private fun Swatch(
     Box(
         modifier = Modifier
             .size(48.dp)
-            .clip(shape)
+            .clip(CircleShape)
             .background(Color(color.argb))
             .border(
-                width = if (selected) 3.dp else 1.dp,
+                width = if (selected) 4.dp else 1.dp,
                 color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-                shape = shape,
+                shape = CircleShape,
             )
             .combinedClickable(
                 onLongClickLabel = stringResource(R.string.palette_edit_action),

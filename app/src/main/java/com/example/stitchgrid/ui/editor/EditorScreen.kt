@@ -5,22 +5,12 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,13 +22,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.stitchgrid.R
 import com.example.stitchgrid.ui.grid.Viewport
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditorScreen(
     viewModel: EditorViewModel,
@@ -56,7 +44,7 @@ fun EditorScreen(
     var editIndex by rememberSaveable { mutableStateOf<Int?>(null) }
     var showResize by rememberSaveable { mutableStateOf(false) }
     var showReplace by rememberSaveable { mutableStateOf(false) }
-    var menuOpen by remember { mutableStateOf(false) }
+    var stripExpanded by rememberSaveable { mutableStateOf(true) }
     val selectionActions = remember(viewModel) {
         SelectionActions(
             onCopy = viewModel::copySelection,
@@ -80,52 +68,30 @@ fun EditorScreen(
     }
 
     val ready = (loadState as? EditorLoadState.Ready)?.ui
+    val menuActions = EditorMenuActions(
+            onTrack = onOpenTracker,
+            onExport = onOpenExport,
+            onResize = { showResize = true },
+            onReplaceColor = { showReplace = true },
+            onMirror = viewModel::cycleMirror,
+            onSymbols = viewModel::toggleSymbols,
+            onNumbers = viewModel::toggleNumbers,
+            onGrid = viewModel::toggleGrid,
+            onFit = { ready?.let { viewport.fit(it.width, it.height) } },
+    )
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(text = ready?.name.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                actions = {
-                    TextButton(onClick = onOpenTracker) { Text(stringResource(R.string.action_track)) }
-                    if (ready != null) {
-                        IconButton(onClick = { menuOpen = true }) {
-                            Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.menu_more))
-                        }
-                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.menu_export)) },
-                                onClick = {
-                                    menuOpen = false
-                                    onOpenExport()
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.menu_resize)) },
-                                onClick = {
-                                    menuOpen = false
-                                    showResize = true
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.menu_replace_color)) },
-                                enabled = ready.palette.size > 1,
-                                onClick = {
-                                    menuOpen = false
-                                    showReplace = true
-                                },
-                            )
-                        }
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.action_back),
-                        )
-                    }
-                },
-            )
+            EditorTopBar(
+                canUndo = ready?.canUndo == true,
+                canRedo = ready?.canRedo == true,
+                menuEnabled = ready != null,
+                onBack = onBack,
+                onUndo = viewModel::undo,
+                onRedo = viewModel::redo,
+            ) { dismiss ->
+                if (ready != null) EditorMenuItems(ready, menuActions, dismiss)
+            }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
@@ -138,6 +104,8 @@ fun EditorScreen(
                     state = current.ui,
                     viewModel = viewModel,
                     viewport = viewport,
+                    stripExpanded = stripExpanded,
+                    onToggleStrip = { stripExpanded = !stripExpanded },
                     onAddColor = { showAdd = true },
                     onEditColor = { editIndex = it },
                     selectionActions = selectionActions,
@@ -150,6 +118,7 @@ fun EditorScreen(
         ColorDialog(
             initial = null,
             threadColors = threadColors,
+            recent = ready.palette,
             onDismiss = { showAdd = false },
             onLoadThreads = viewModel::loadThreadColors,
             onAddCustom = { argb ->
@@ -159,6 +128,10 @@ fun EditorScreen(
             onAddThread = { thread ->
                 showAdd = false
                 viewModel.addColor(thread.argb, thread.name, thread.brand, thread.code)
+            },
+            onSelectRecent = { index ->
+                showAdd = false
+                viewModel.selectColor(index)
             },
             onSaveEdit = {},
             onRemove = {},
@@ -194,10 +167,12 @@ fun EditorScreen(
         ColorDialog(
             initial = editing,
             threadColors = emptyList(),
+            recent = emptyList(),
             onDismiss = { editIndex = null },
             onLoadThreads = {},
             onAddCustom = {},
             onAddThread = {},
+            onSelectRecent = {},
             onSaveEdit = { argb ->
                 editIndex = null
                 viewModel.updateColor(index, argb)
@@ -215,11 +190,22 @@ private fun EditorBody(
     state: EditorUiState,
     viewModel: EditorViewModel,
     viewport: Viewport,
+    stripExpanded: Boolean,
+    onToggleStrip: () -> Unit,
     onAddColor: () -> Unit,
     onEditColor: (Int) -> Unit,
     selectionActions: SelectionActions,
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
+        ColorStrip(
+            palette = state.palette,
+            selectedIndex = state.selectedColor,
+            showSymbols = state.showSymbols,
+            expanded = stripExpanded,
+            onToggle = onToggleStrip,
+            onSelect = viewModel::selectColor,
+            onEdit = onEditColor,
+        )
         GridCanvas(
             state = state,
             viewport = viewport,
@@ -229,28 +215,16 @@ private fun EditorBody(
             onStrokeCancel = viewModel::cancelStroke,
             modifier = Modifier.weight(1f),
         )
-        EditorToolbar(
+        ToolOptions(
             state = state,
             onTool = viewModel::selectTool,
+            onBrushSize = viewModel::setBrushSize,
             onPartialKind = viewModel::selectPartialKind,
-            onUndo = viewModel::undo,
-            onRedo = viewModel::redo,
-            onMirror = viewModel::cycleMirror,
             onFilled = viewModel::toggleFilledShapes,
-            onSymbols = viewModel::toggleSymbols,
-            onGrid = viewModel::toggleGrid,
-            onNumbers = viewModel::toggleNumbers,
             selectionActions = selectionActions,
-            onFit = { viewport.fit(state.width, state.height) },
+            modifier = Modifier.padding(bottom = 8.dp),
         )
-        PaletteBar(
-            palette = state.palette,
-            selectedIndex = state.selectedColor,
-            showSymbols = state.showSymbols,
-            onSelect = viewModel::selectColor,
-            onAdd = onAddColor,
-            onEdit = onEditColor,
-        )
+        EditorBottomBar(state = state, onTool = viewModel::selectTool, onColor = onAddColor)
     }
 }
 

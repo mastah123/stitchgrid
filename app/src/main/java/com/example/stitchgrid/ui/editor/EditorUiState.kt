@@ -33,6 +33,8 @@ data class EditorUiState(
     val canUndo: Boolean,
     val canRedo: Boolean,
     val revision: Int,
+    /** Size of the pencil and eraser brush, 1 to 3 cells. */
+    val brushSize: Int = 1,
 )
 
 sealed interface EditorLoadState {

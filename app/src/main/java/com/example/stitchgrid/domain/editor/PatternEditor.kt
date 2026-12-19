@@ -59,6 +59,7 @@ class PatternEditor(pattern: Pattern) {
         val kind: PartialKind,
         val startPartials: List<PartialStitch>,
         val startBackstitches: List<Backstitch>,
+        val brush: Int = 1,
     ) {
         val oldValues = HashMap<Int, Short>()
         var lastX = anchorX
@@ -83,13 +84,14 @@ class PatternEditor(pattern: Pattern) {
         mirror: MirrorMode,
         filled: Boolean,
         kind: PartialKind = PartialKind.HALF_SLASH,
+        brush: Int = 1,
     ): Boolean {
         cancelStroke()
         if (!inBounds(x, y) || tool == Tool.EYEDROPPER || tool == Tool.SELECT || tool == Tool.BACKSTITCH) return false
         if (tool != Tool.ERASER && colorIndex !in palette.indices) return false
 
         val value: Short = if (tool == Tool.ERASER) 0 else (colorIndex + 1).toShort()
-        val s = Stroke(tool, value, mirror, filled, x, y, kind, partials, backstitches)
+        val s = Stroke(tool, value, mirror, filled, x, y, kind, partials, backstitches, Brush.clamp(brush))
         stroke = s
         when (tool) {
             Tool.FILL -> for (i in FloodFill.region(cells, width, height, x, y, value)) setCell(s, i)
@@ -324,7 +326,8 @@ class PatternEditor(pattern: Pattern) {
             paintPartials(s, points)
             return
         }
-        for (p in Mirror.expand(points, width, height, s.mirror)) {
+        val shaped = if (s.tool == Tool.PENCIL || s.tool == Tool.ERASER) Brush.expand(points, s.brush) else points
+        for (p in Mirror.expand(shaped, width, height, s.mirror)) {
             if (!inBounds(p.x, p.y)) continue
             setCell(s, p.y * width + p.x)
             if (s.tool == Tool.ERASER) erasePartials(p.x, p.y)

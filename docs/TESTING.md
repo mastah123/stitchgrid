@@ -8,6 +8,20 @@ gradle testDebugUnitTest
 
 Unit tests cover the data model, the cell and JSON codecs, validation rules, progress bits, entity mapping, and repository logic (using an in-memory fake of the database).
 
+## Manual checklist (1.1.0, editor layout)
+
+- Top bar shows back, undo, redo and a three-dot menu. Undo and redo are greyed out when unavailable and work.
+- Menu: Track, Export, Resize, Replace color (greyed with fewer than 2 colors), Mirror (cycles; label changes), Symbols / Numbers / Grid (tick shows when on), Fit. Row and column numbers are on by default.
+- Color strip: circles for every color; tap selects (ring), long press edits or removes. Scrolls sideways with many colors. The arrow hides and shows it.
+- Bottom bar has icons only, in this order: pencil, eraser, picker, color, line, area. The active one is highlighted. Buttons with a small corner triangle have options.
+- Pencil: options show 1×1, 2×2, 3×3, Fill and Half / quarter. Brush sizes paint squares (3×3 at a corner only paints inside the grid). Fill fills an area. Half / quarter shows its kinds above.
+- Eraser: 1×1, 2×2, 3×3 erase squares, including half stitches in those cells. One stroke undoes in one step.
+- Picker: tap a stitch to take its color; the tool goes back to what you used before.
+- Line group: Line, Rectangle (Filled switch appears), Backstitch (hint appears).
+- Area: the selection actions work as before (select, copy, cut, paste, flip, rotate, move).
+- Color button: shows the current color. Tabs: Picker (drag in the square, slide the hue, type a hex code; the RGB numbers follow; Add adds it), Palette (search and pick a DMC thread), Recent (tap a color of the pattern to select it).
+- TalkBack: every icon button announces a name and the active tool is announced as selected.
+
 ## Manual checklist (1.0.0, privacy and quality)
 
 - Library → ⋮ → Privacy policy opens a scrollable page with headings; back returns to the library.

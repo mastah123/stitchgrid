@@ -1,0 +1,65 @@
+package com.example.stitchgrid.ui.editor
+
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import com.example.stitchgrid.R
+
+/** Back, undo, redo and a three-dot menu. The menu items come from [menuContent]. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun EditorTopBar(
+    canUndo: Boolean,
+    canRedo: Boolean,
+    menuEnabled: Boolean,
+    onBack: () -> Unit,
+    onUndo: () -> Unit,
+    onRedo: () -> Unit,
+    menuContent: @Composable ColumnScope.(dismiss: () -> Unit) -> Unit,
+) {
+    var menuOpen by remember { mutableStateOf(false) }
+    TopAppBar(
+        title = {
+            Row {
+                IconButton(onClick = onUndo, enabled = canUndo) {
+                    Icon(painterResource(R.drawable.ic_undo), contentDescription = stringResource(R.string.action_undo))
+                }
+                IconButton(onClick = onRedo, enabled = canRedo) {
+                    Icon(painterResource(R.drawable.ic_redo), contentDescription = stringResource(R.string.action_redo))
+                }
+            }
+        },
+        navigationIcon = {
+            IconButton(onClick = onBack) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.action_back),
+                )
+            }
+        },
+        actions = {
+            IconButton(onClick = { menuOpen = true }, enabled = menuEnabled) {
+                Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.menu_more))
+            }
+            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                menuContent(this) { menuOpen = false }
+            }
+        },
+        modifier = Modifier,
+    )
+}
