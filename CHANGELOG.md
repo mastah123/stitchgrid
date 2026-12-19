@@ -1,237 +1,341 @@
 # Changelog
 
-All notable changes to this project are documented in this file.
+Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [Semantic Versioning](https://semver.org/).
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project follows [Semantic Versioning](https://semver.org/).
-
-## [Unreleased]
-
-## [1.4.0] - 2026-12-19
+## [0.30.0] - 2026-12-20
 
 ### Added
-- Create canvas screen: name, craft, "Import image", the craft's standard size, presets from 8 × 8 to 250 × 250, custom size, and (Perler beads only) circular and hexagonal canvases.
-- Import type choice: "Import pixel art" or "Import normal image".
-- Pixel-art import finds the grid of a scaled-up picture automatically (`PixelGridDetector`) and uses one cell per block, with every color kept and the Pixel art craft preselected.
-- `ImportOptions.gridSize` for a fixed number of columns and rows.
+- Download progress: the Build pop-up shows a bar with percent and size (for example "12.4 MB of 40.1 MB · 31%") and a Cancel button. The build notification shows the same bar and a Cancel action.
+- Setting "Artifacts to download" (Builds and downloads): Signed only (default), Debug only or Both. An artifact counts as debug when its name contains "debug". If the choice matches nothing, ZipSync downloads what exists and says so. With Both, signed files are listed first, and debug files are labelled "Debug".
+- Cancelling a download keeps the build result and shows "Download now" to try again.
+
+## [0.29.0] - 2026-12-19
+
+### Added
+- A repository with no commits yet now starts on "master" instead of GitHub's "main", so the first commit and push go to master. An empty clone that was on "main" is moved to "master". Repositories that already have commits keep their own branch.
+
+## [0.28.5] - 2026-12-19
+
+### Fixed
+- The New folder pop-up now says "Folder already exists." (or "Enter a name." / "That name can't be used.") instead of a generic failure. The message clears when you open another folder.
+
+## [0.28.4] - 2026-12-14
+
+### Fixed
+- Adding a project with an existing clone that is on an old branch name (for example "main" after the branch was renamed to "master" on GitHub) no longer fails with "This clone is on branch ...". ZipSync moves the clone to the project's branch when no commits or files would be lost, and an empty clone is simply pointed at the branch. Otherwise it still refuses and says why.
+
+## [0.28.3] - 2026-12-14
 
 ### Changed
-- The "New pattern" button opens the Create canvas screen instead of a dialog.
-- The library's "Import image" button moved into the Create canvas screen.
+- Shorter wording across the whole app: hints, empty states, confirmations and status messages (for example "Allow file access in Settings.", "Add a token in Settings.", "Pulled the latest commits.", "Preview only"). No behavior changes.
+
+## [0.28.2] - 2026-12-14
+
+### Changed
+- Settings wording is shorter. Pages no longer repeat their title on the card, and the descriptions for permissions, token, builds and downloads, app lock and backup are trimmed. "Ask for fingerprint or screen lock" is now "App lock", "Back up projects" is "Export projects" and "Restore from a backup" is "Import projects".
+
+## [0.28.1] - 2026-12-14
+
+### Changed
+- Pop-ups now match the rest of the app: the repository picker has a rounded search field and rows with the default branch (and a lock for private repositories); the folder picker has the DIRECTORY card, an "Up one folder" row, folder rows with arrows and a "New folder here" row; the release, link and repository-link dialogs use the same rounded fields and toggle rows.
+
+## [0.28.0] - 2026-12-14
+
+### Changed
+- Add/Edit project: rows for Name and Repository, the same DIRECTORY card as the Active tab (with a Choose button), and an Import settings row. The Name row is back, so a project can be renamed; picking a repository only replaces the name when it is empty or still the old repository's name.
+- Import settings are tidy: groups of rows in the Settings card style (Project type, Import, Commit message, Ask before deleting, and Windows releases for Windows projects). Switches are toggle rows; text and number values open small dialogs.
+- Every titled section (token, permissions, builds and downloads, app lock, backup, first-run setup) now sits on the same rounded card as Settings and the Active tab.
+
+## [0.27.0] - 2026-12-13
+
+### Changed
+- Settings now use rounded cards with rows that have an icon, a label and an arrow. Permissions, GitHub token and Builds and downloads each open on their own page, so Remove token can't be tapped by accident from the main list.
+- The Theme row shows System, Light or Dark and opens a small menu; System is back. The sun/moon button in the header still switches between Light and Dark.
+- Add/Edit project uses the same rows: Repository, Folder and Import settings. The Name, Repository URL and Branch fields are gone; the name and default branch come from the repository you pick. "Enter a link instead" in the repository list covers repositories that are not listed.
+- Messages (snackbars) disappear after 2 seconds, or sooner when you leave the screen.
+ - 2026-12-13
+
+### Added
+- Releases and tags for Windows projects: after each push ZipSync asks "Create a release?" with a suggested next tag (v1.2.3). Yes creates the tag on the pushed commit through the GitHub API, which starts the workflow; the workflow builds and publishes the release. Existing tags are never moved or overwritten, and a pre-release switch adds `-beta`.
+- Optional pruning in the same dialog: "Delete older versions (keep newest N)" lists what would go, says it cannot be undone and only happens when switched on. Only `vX.Y.Z` tags and their releases are touched, and the new tag is always kept.
+- Project settings for Windows projects: "Ask about a release after each push", "Never ask" in the dialog, and "Keep the newest releases and tags" (default 10).
+
+### Changed
+- The Tauri workflow template marks tags with a suffix (such as `-beta`) as pre-releases. Copy it again from project settings to get this.
+
+## [0.25.0] - 2026-12-13
+
+### Added
+- Project type (project settings): Auto, Android or Windows. Auto reads `.github/workflows`; a Tauri or `windows-latest` workflow without Gradle counts as Windows.
+- Windows desktop builds: the build keeps `.exe` and `.msi` files from the artifact. The Build pop-up shows them with Share, Save to Downloads and Delete, and there is no install prompt or APK version lookup for them.
+- "Copy Tauri workflow" button (project settings, Windows type): a ready `windows.yml` that builds on pushes to master and on `v*` tags, and publishes tag builds as a GitHub Release.
 
 ### Removed
-- The New pattern dialog.
+- The commit list share button in the branch bar (and the text export behind it).
 
-## [1.3.0] - 2026-12-19
-
-### Added
-- "Perler beads" craft (default 29 × 29, the size of the large square pegboard).
-- Board shape: when Perler beads is chosen in New pattern, a "Board shape" choice appears: Square, Circle or Hexagon. A circle is set by its diameter. A hexagon is set by its width and its height follows from the shape.
-- Cells outside a circle or hexagon are drawn as background and can not be edited: every tool, fill, brush, mirror, selection and paste stays on the board. They never count as stitches, so progress and the shopping list only cover the board.
-- The shape is kept when you resize (stitches that end up outside the new outline are removed), duplicate, back up and restore, and shows in thumbnails, the tracker and exported pictures.
-- Unit tests for the shapes, editing and filling inside them, resizing, backups and saving.
-
-### Changed
-- The database is upgraded to version 4 (a shape column). Existing patterns are square. Older backups without a shape restore as square.
-
-### Known limits
-- Circle and hexagon boards are a square grid of pegs cut to an outline. Staggered (honeycomb) layouts are not supported.
-- Image import always makes square boards, even for Perler beads.
-- In exported PDF and PNG charts the grid lines still show over the whole rectangle; only stitches outside the shape are left out.
-
-## [1.2.0] - 2026-12-19
+## [0.24.0] - 2026-12-09
 
 ### Added
-- "Pixel art" as a craft type when creating or importing a pattern.
+- Commit message templates: a per-project "Message template" (project settings) with {message}, {project} and {date}, plus preset chips. It is applied to typed and default messages, never to a message from COMMIT_MESSAGE.txt.
+- Build history screen (Build 3-dot menu > Build history): every finished build with result, time, duration, size, version and the first error line. It is saved on the phone, so it opens instantly, and updates when a build finishes. Builds from before this version are not listed.
+- Import from link (Import 3-dot menu): download a zip from an https link into the normal review. Links must open the zip directly without sign-in.
+- Mute notifications per project (tab menu, next to Pin): no notification, sound or vibration when that project's builds finish.
 
-### Changed
-- Each craft now shows only the functions it uses:
-  - Half / quarter stitches and Backstitch: cross stitch only.
-  - Tracking (Track in the editor and library menus, progress bar, time, speed and stitch count in details): every craft except pixel art.
-  - Show symbols: every craft except pixel art.
-  - Everything else (drawing tools, brush sizes, selection, resize, replace color, export, backup) is the same for all crafts.
-- Existing patterns keep their data. A non-cross-stitch pattern that already has half stitches or backstitches still shows and exports them, but the tools to add more are hidden.
-- The color strip at the top of the editor is thinner: smaller circles, less padding and a slimmer arrow.
-- Unit tests for the craft functions.
-
-## [1.1.0] - 2026-12-19
-
-### Changed
-- New editor layout. Top bar: back, undo, redo and a three-dot menu (Track, Export, Resize, Replace color, Mirror, show Symbols / Numbers / Grid, Fit). Below it a color strip of the pattern's colors that scrolls sideways and can be hidden with the arrow. Then the grid with its row and column numbers. At the bottom, icon-only buttons: pencil, eraser, picker, color, line and area.
-- Each tool button has an options bar above the toolbar. Pencil: brush size, Fill, Half / quarter stitch. Eraser: brush size. Line: Line, Rectangle (with Filled) and Backstitch. Area: the selection actions. The button shows the tool in use.
-- The Color button opens a new color dialog with three tabs: Picker (drag in a square for saturation and brightness, a hue slider, RGB values and a hex field), Palette (DMC threads) and Recent (colors already in the pattern). Long press a color in the strip to edit or remove it, as before.
+## [0.23.0] - 2026-12-09
 
 ### Added
-- Brush sizes 1×1, 2×2 and 3×3 for the pencil and the eraser. Mirror works with them; one stroke is one undo step.
-- Icons for all tools, undo, redo and the strip arrow (vector drawables, no new dependency).
-- Unit tests for the brush.
+- Branch picker: a "Current branch" bar under the commit list. Its arrow lists GitHub's branches; picking one switches the clone and shows that branch's history. Switching is refused while files are uncommitted, commits are unpushed or an import is open. Branches are never created, merged or deleted.
+
+### Changed
+- The share button for the commit list moved from the search row into the branch bar.
 
 ### Removed
-- The two rows of text chips above the palette. Everything they did is in the new menu, options bars or color dialog.
+- History search.
 
-## [1.0.0] - 2026-12-19
+## [0.22.1] - 2026-12-09
 
-### Added
-- Privacy policy screen (Library → ⋮ → Privacy policy) and `docs/PRIVACY.md` with the same text. It states that the app has no permissions, no network access, no accounts, ads or analytics, that data stays on the device, and where exported files go.
-- Accessibility and localization checklist in `docs/TESTING.md`.
+### Fixed
+- Build error in Settings: the Vibration and sound row used an icon that is not in the bundled icon set; it now uses the Info icon.
 
-### Changed
-- README status updated: all planned features are implemented.
-
-### Review notes
-- All visible text is in string resources (the only literal is the "#" prefix of the hex color field). Grids, previews and the crop view have screen reader descriptions; list thumbnails are decorative.
-
-## [0.9.0] - 2026-12-19
+## [0.22.0] - 2026-12-09
 
 ### Added
-- Stitching timer: the tracker counts the time you spend stitching and shows it under the progress bar. It counts only while the tracker is on screen, stops after 3 minutes without a tap, undo or row change ("paused"), and continues on the next one. Time is saved every 15 seconds and when you leave.
-- Pattern details now show time stitched, speed (stitches per hour) and an estimate of the time left. Speed appears after 5 minutes of tracked time and at least one done stitch.
-- Tracked time is included in backup files; older backups restore with no time.
+- History search: a field above the commit list filters by message, author or short id.
+- Share the commit list as a text file (button beside the search field). Build logs can still be shared from the log screen and the failure view.
+- Vibration and sound feedback (Settings > Builds and downloads): a short buzz after a push, a buzz and tone when a build finishes, longer on failure.
+- Import file checks: a warning for files over 25 MB and for new binary files such as apk, jar, zip, keystore or database files.
+- Get started checklist on the Projects screen (token, permissions, first project, first import); Hide it any time, and it goes away once everything is done.
+- Diff viewer: Wrap switch, Changes only view and a Next change button.
+- A launcher shortcut (long-press the app icon) that opens the project used last.
 
 ### Changed
-- The database is upgraded to version 3 (a new time column). Existing patterns are kept and start at zero time. Duplicates start at zero time.
-- Unit tests for the timer, the speed and time-left calculation, saving time, and time in backups.
+- Shortcut handling prefers the project passed by ZipSync itself over the shortcut id.
+- Share-target shortcuts are now limited to 3 projects, to make room for the last-project shortcut.
 
-### Known limits
-- Stitches ticked before this version have no time, so the first speed estimates can be optimistic.
-- Panning or zooming alone does not count as activity.
-
-## [0.8.0] - 2026-12-19
+## [0.21.0] - 2026-12-09
 
 ### Added
-- Library thumbnails: each pattern shows a small picture of its design.
-- Library search: type to find patterns by name or folder; every word must match.
-- Folders: "Move to folder…" in the pattern menu puts a pattern in an existing or new folder. Folder chips filter the list (All, No folder, each folder). A folder disappears when its last pattern leaves it. Duplicates stay in the same folder.
-- Folders are included in backup files. Older backups without folders still restore.
+- Recheck when the network returns (Settings > Builds and downloads, on by default):
+  - builds whose watch stopped because of a connection problem resume, which also covers a download that was cut off;
+  - a commit or import whose push failed only because the connection dropped is pushed again, and its build is watched;
+  - the history of every open tab and the clone status in Details are refreshed.
+  Builds that stopped for another reason, such as a rejected token, stay stopped.
 
 ### Changed
-- The database is upgraded to version 2 (a new folder column). Existing patterns are kept and start without a folder.
-- Unit tests for search and folder filtering, thumbnail drawing, moving patterns, and folders in backups.
+- When you push a new commit while the last build's APK was never installed, that APK is deleted when the new build starts, and the new build's pop-up says "Replaced the skipped build x.y.z". An APK you installed or chose to keep is never deleted this way.
 
-### Not yet
-- Stitching timer and stats (planned for 0.9.0).
+## [0.20.0] - 2026-12-09
+
+### Added
+- APK cards have a 3-dot menu with Share APK and Save to Downloads.
+- Settings > Builds and downloads: Keep recent builds (latest only, 3 or 5 per project). Older builds are deleted after the next download.
+- The Build banner and Details show how long the build took, and the Build 3-dot menu has Open run on GitHub.
+- The failed-build notification shows the first error line and has a Copy error button that copies the same text as the Build pop-up.
+
+## [0.19.1] - 2026-12-09
+
+### Fixed
+- The 0.19.0 build failed to compile because `AppRoot.kt` was missing the import for the commit details screen.
+
+## [0.19.0] - 2026-12-09
+
+### Added
+- Version check in the import review: warns when `version.properties` is not changed or its VERSION_CODE is not higher, or when `CHANGELOG.md` has no new entry. It only applies to projects that already have those files, and it counts as a warning, so it needs the "I checked these warnings" tick and stops Auto mode.
+- Pull latest: an icon button in Details > Local clone fetches and fast-forwards from GitHub, and says plainly when it cannot (uncommitted files, unpushed commits, or both sides changed).
+- Commit details: tap a commit in the history and choose Details to see its files, with colored labels and line counts. Tap a file to open or close its diff.
+- Auto re-run: when a build fails because of a network or service problem (not a code error), the failed jobs are re-run once by themselves. Settings > Builds and downloads has a switch for it, on by default.
+
+## [0.18.0] - 2026-12-08
+
+### Changed
+- The light theme uses the colors of the reference screenshot: background `#F9F9FF`, a stronger blue highlight `#DBE2F9` for selected items, main blue `#445E91` and dark gray-blue `#575E71`. Selected states, tabs, buttons and labels are easier to see. The dark theme is unchanged.
+
+## [0.17.0] - 2026-12-08
+
+### Changed
+- The app is renamed from ZipShip to ZipSync: the app name, titles, texts, README and docs.
+- The package ID changes from `com.zipship.app` to `com.zipsync.app`. Android treats it as a new app, so it installs next to ZipShip rather than updating it. Settings, projects and the token are not carried over: use Backup > Export in ZipShip and Import in ZipSync (the token is never in a backup, so add it again), then uninstall ZipShip.
+- New app icon: two circular arrows around a zip pull, in the periwinkle accent on near-black, with a themed-icon version and a matching notification icon.
+- The Build pop-up, the Details latest-build card and the Wi-Fi waiting note now show the build size. Before the APK is downloaded it is GitHub's size for the zipped artifact ("about 12.4 MB"); after the download it is the real APK size.
+
+## [0.16.0] - 2026-12-08
+
+### Changed
+- The import review is compact and colored like the history. Each changed file is a thin row with a colored Added, Changed or Deleted label, the path in small type, and +lines in green and −lines in red.
+- The summary line colors its parts: added and +lines in green, changed in amber, deleted and −lines in red.
+- Tighter gaps and smaller type for the summary, the COMMIT_MESSAGE.txt note, the commit message box and the warnings; the step circles are slightly smaller.
+
+## [0.15.0] - 2026-12-08
+
+### Changed
+- Every card in Settings follows the Permissions style: an icon, a title, a muted description and one action at the right. This covers GitHub token, Downloads, App lock and Backup, and the token guide and notes use the same small type.
+- The theme is switched with a sun or moon button at the right of the Settings header. One tap switches between light and dark. The Appearance card and the System option are gone; until your first tap the app still follows the phone's current mode.
+
+## [0.14.0] - 2026-12-08
+
+### Changed
+- After the history updates, the list scrolls so the latest commit is at the top.
+- Import review: Commit & Push is at the right of the zip name, and a long name wraps onto several lines. Cancel import is gone: sliding the pop-up down while a zip is in review cancels the import.
+- Project tabs are reordered by long-pressing and dragging. Move tab left and right are removed from the tab menu.
+- The open-on-GitHub arrow in the Build steps is thicker, and the Open build button in the Details latest-build card uses the same arrow.
+- Details labels (Commit, Version, Branch and the others) are larger and bold.
+
+## [0.13.0] - 2026-12-08
+
+### Added
+- A sort button beside + in Projects: Name A to Z or Recently used. Pinned projects stay on top, and the choice is remembered.
+
+### Changed
+- The commit history is saved on the phone. It shows instantly, even after restarting the app, and then updates quietly. When the app opens it also loads the history of every tab in Active.
+- The Active screen no longer has a title bar, so the tabs sit at the top.
+- Details is redesigned as rounded cards with icons. Open build, Refresh and Edit are icon buttons at the right of their card's label, and values are shown under small labels.
+- The Build 3-dot menu now opens right below the dots.
+
+## [0.12.0] - 2026-12-08
+
+### Added
+- Settings > Appearance: choose System, Light or Dark. System follows the phone.
+- The Build pop-up has a vertical 3-dot menu with Download again, Check latest commit and Clear downloads.
+
+### Changed
+- Project tabs look like a code editor's: a build status icon and the project name, with a line under the active tab exactly as wide as its icon and name, and a divider below the row.
+- The Details and Build buttons are rounded rectangles.
+- The app now uses its own colors (near-black surfaces with a soft periwinkle accent, and a matching light version) instead of wallpaper colors.
+- The status and navigation bar icons follow the chosen theme.
+
+### Removed
+- The fixed button bar at the bottom of the Build pop-up (its actions moved into the 3-dot menu).
+
+## [0.11.0] - 2026-12-08
+
+### Changed
+- The commit history is remembered per project: it shows instantly when you return and refreshes in the background after a push, undo or import, or when you pull down on the list.
+- Details shows the latest build first.
+- The Build pop-up is redesigned: a status banner with commit, version and time; the workflow runs as steps with icons; an APK card with size, version, Install and Delete APK; earlier builds in a collapsed row; and Download again, Check latest commit and Clear downloads fixed at the bottom.
+- Darker, higher-contrast colors in dark mode and crisper contrast in light mode, still based on your wallpaper.
+- Compact layout everywhere: smaller buttons, tighter gaps and padding.
+- After you tap Install and come back from Android's installer, ZipShip asks whether to delete the APK.
+
+### Removed
+- The QUERY_ALL_PACKAGES permission, which Google Play Protect may have disliked. "Already installed" and the installed version are now shown only for ZipShip itself.
+
+## [0.10.0] - 2026-12-08
+
+### Changed
+- New project screen, styled after GitSync: a scrollable commit history on top, then Details and Build buttons, the Import row, the repository and the folder. The Details, Import, Build and History tabs are gone.
+- History rows show the short commit id, author, relative time ("11 minutes ago") and lines added and removed. Tap a row for Push, Check build or Undo.
+- **Details** and **Build** open as pop-ups from the bottom. The Build button shows the build status icon.
+- **Import** replaces the zip card. Its left icon shows three bars when idle, a spinner while a zip is checked, synced or scanned, and a green check when it is ready to commit. Tapping it opens the review pop-up. The three dots switch Manual and Auto commit, turn Preview only on or off (the old dry run), or choose another zip. Choosing Auto while a zip is ready starts the countdown.
+- The review pop-up keeps Commit & Push and Cancel import fixed at the bottom; only the commit message and the changed files scroll.
+- The repository row has a Copy button and an AUTH chip showing whether the token can reach the repository; tap it to check again.
+- The directory row shows the project folder with an Open button for the Files app.
+
+## [0.9.0] - 2026-12-07
+
+### Added
+- "How to get a token" guide in setup and Settings: links to create a GitHub account and the token page, expiration advice (30, 60 or 90 days), step by step instructions and a copyable permission list (Contents and Workflows: read and write, Actions: read).
+- ZipShip shows the days left before the token expires, and warns on the Projects screen a week before.
+- Details shows the latest build's version name and code, commit, time, and whether the installed app is up to date. The version is remembered after the APK is deleted.
+- Install apps appears as a permission.
+
+### Changed
+- All permissions (All files access, Install apps, Notifications) are grouped in one Permissions section, with a hint on what to switch on.
+- The + in Active is gone; adding a project stays in Projects.
+- Cleaner project header (repo and branch on one chip), flat titled sections instead of boxes, and icons on action buttons.
+- The "GitHub denied the request" message now names the permissions to check.
+
+## [0.8.0] - 2026-12-07
+
+### Added
+- After an app from a downloaded APK is installed, ZipShip asks whether to delete the APK. The "Ready to install" pop-up also has a Delete APK button. If the app is already installed, the Build tab shows "Already installed" and a Delete APK button.
+- "Clear downloads" in the Build tab deletes the project's downloaded APKs, including saved earlier builds. Build results and commit history are kept.
+- When the zip contains COMMIT_MESSAGE.txt, the review shows "Commit message detected" and asks whether to commit and push now with it.
+
+### Changed
+- The project header card (name, repo and branch chips, Import zip button) now lives inside the Import tab.
+- "Download again" is available for every passed build, also after the APK was deleted.
+- New permission: QUERY_ALL_PACKAGES, used only to check whether the app in a downloaded APK is installed.
 
 ## [0.7.0] - 2026-12-07
 
+### Changed
+- Bottom navigation is now Projects, Active and Settings. **Projects** lists every saved repo (tap to open it as a tab; a row menu has Open, Edit and Remove). **Active** shows the open project tabs.
+- Tapping the already-active project tab opens a dropdown: Pin/Unpin, Move left, Move right, Close tab, Edit project.
+- Each project now has Details, Import, Build and History tabs. History moved from the bottom bar into the project.
+- The "Saved projects" section and the old project menu are gone.
+
 ### Added
-- Export screen (pattern menu in the library, and More in the editor): save a PNG picture (with or without symbols and grid), a PDF chart (legend pages, then the chart split into numbered pages), a shopping list as text (full, half/quarter stitches and backstitch length per thread), or a single-pattern `.stitchgrid` backup. Files are saved where you choose, with the system file picker; no storage permission.
-- Backup and restore screen (library menu): back up all patterns and progress to one versioned `.stitchgrid` file, and restore from one. Restoring only adds patterns; existing ones are never changed. Files from a newer app version, other files and damaged files are rejected with a clear message.
-- Backup reminder: optional in-app banner in the library (never, weekly or monthly; default monthly) when no backup has been made for that long. It is not a notification and needs no permission.
-- Unit tests for the shopping list, chart paging, backup format (round trip, validation, errors), reminder timing and restoring into the library.
+- Details tab: local clone state with Refresh, a summary of the project settings with an Edit button, and the latest build status.
+
+## [0.6.1] - 2026-12-07
+
+### Fixed
+- Build error in the Import tab (wrong argument passed to the commit mode chips).
 
 ## [0.6.0] - 2026-12-07
 
+### Changed
+- New project screen: a header with repo, branch and status chips and one main **Import zip** button.
+- Each project has **Import** and **Build** tabs. Clone details, History, Pin, Move, Edit, Close tab and Remove moved into the project menu.
+- Build results show status chips with icons.
+- Imports show a step tracker: Check zip, Sync, Scan, Review, Push.
+- Bottom navigation: Projects, History and Settings. History shows the open project's commits.
+- Messages appear as snackbars instead of inline text.
+
 ### Added
-- Import image (library top bar): choose a picture with the system photo picker (no storage permission; the picture is read on the device only and is not stored), drag on it to crop, and see a live preview of the pattern.
-- Automatic size (longest side up to 64 cells, never enlarging a small picture) and automatic colors (up to 16), each with a manual slider: size up to 250, colors 2 to 54.
-- Match DMC threads: colors are snapped to the nearest DMC thread (compared in L*a*b*), and the pattern keeps the thread code and name.
-- Dithering (Floyd–Steinberg) switch.
-- Remove background: clears the edge color and everything connected to it within a tolerance; fully or mostly transparent pixels are always left empty.
-- Name and craft type for the new pattern; it opens in the editor when created.
-- Camera rotation (EXIF) is applied, and very large pictures are shrunk while reading.
-- Unit tests for cropping, scaling, color picking, matching, dithering, background removal and saving an imported pattern.
-
-### Known limitations
-- The crop is a free rectangle; there is no fixed aspect ratio or zoom inside the crop view.
-- Photos of backgrounds with gradients may need a higher tolerance than the default.
-- DMC color values are still approximate (see 0.1.0).
-
-## [0.5.1] - 2026-12-06
-
-### Fixed
-- Build error: a duplicated `@StringRes` annotation in `EditorLabels.kt`.
+- Friendly empty states for no projects, no zip, no build, no commits and no open project.
 
 ## [0.5.0] - 2026-12-06
 
-### Added
-- Half / quarter tool: place a half stitch (╱ or ╲) or a quarter stitch (one of the four corners). Tap or drag across cells. Works with the mirror setting, which flips the stitch direction to match.
-- Backstitch tool: drag between grid corners to draw a line; tap a line to remove it. Works with the mirror setting.
-- The eraser also removes half/quarter stitches in the cells it touches.
-- Half/quarter stitches and backstitches are shown in the editor and in the tracker, and are saved with the pattern. A cell with only a half or quarter stitch counts as one stitch to tick in the tracker.
-- Undo and redo cover these stitches; Replace color recolors them too.
-- Unit tests for the new stitch types, mirroring, undo and erasing.
+### Changed
+- Commits are now made as your GitHub username with its private no-reply email.
+- Rechecking a build whose APK is already on the phone no longer downloads it again; a "Download again" button is available.
+- Loading states use placeholder cards and labeled progress bars throughout.
 
-### Known limitations
-- Backstitch lines are not ticked off in the tracker and do not count toward progress.
-- Select, copy, move, flip and rotate affect full stitches only; half/quarter stitches and backstitches stay where they are.
-- Stitch symbols are not drawn on half/quarter stitches.
+### Added
+- A note about `COMMIT_MESSAGE.txt` under the Auto option, in the review screen and in project settings.
 
 ## [0.4.1] - 2026-12-06
 
 ### Fixed
-- A unit test used a progress array of the correct size for a 3 × 2 grid as its "wrong size" example, so it failed. It now uses a genuinely wrong size. No app code changed.
+- `.gitignore` excluded every folder named `build`, so the `build` source packages were missing from GitHub and the app didn't compile.
 
 ## [0.4.0] - 2026-12-06
 
 ### Added
-- Select tool: drag to select an area, then Copy, Cut, Paste, Delete, Flip (horizontal or vertical), Rotate a quarter turn, or move it one cell at a time with the arrow buttons. Select all and Deselect. Every action is one undo step; pasted and moved cells keep what is under their empty cells.
-- Resize grid (More menu): new width and height up to 250, keeping the left, center or right side and the top, center or bottom. Progress moves with the stitches. Cells outside the new size are removed and the undo history starts again.
-- Replace color (More menu): turns every stitch of one color into another color, as one undo step.
-- Row and column numbers on the grid, in the editor (Numbers switch) and in the tracker. They thin out when zoomed out and follow "rows from bottom" in the tracker.
-- Unit tests for selection actions, resizing and color replacing.
-
-### Changed
-- The width and height field is shared between the new pattern and resize dialogs.
-
-### Known limitations
-- Half stitches and backstitch editing move to 0.5.0, and every later planned release moves up by one.
-- Selection actions, resize and color replace work on full stitches; half stitches and backstitches are carried by resize only.
+- Commit history with build results, and undo through a revert commit.
+- Project auto-detection for shared zips.
+- Pin and reorder project tabs.
+- The last 3 downloaded builds are kept and can be installed again.
+- Optional app lock with fingerprint or screen lock.
+- Export and import of project settings, without the token.
+- Dry run that previews an import without applying it.
 
 ## [0.3.0] - 2026-12-06
 
 ### Added
-- Tracker (view mode), opened from the editor's Track button or the pattern's menu in the library. Tap a stitch to mark it done (the whole cell at once); tap again to unmark. One finger pans, two fingers zoom.
-- Undo for ticks, up to 200 steps.
-- Progress bar with percentage and stitch count; progress is saved automatically after every change.
-- Resume: the tracker reopens at the row and position where you stopped.
-- Row counter with Previous and Next, and Mark row done (ticks the rest of the row, moves to the next row, undoes as one step).
-- Row and column highlight, and dimming of finished stitches (or check marks when dimming is off).
-- Reading direction (left to right, right to left, alternating) shown by an arrow on the row, and an option to count rows from the bottom.
-- Touch lock: blocks accidental taps on the grid while pan, zoom and buttons keep working.
-- Keep screen on while tracking, and a Symbols switch.
-- Tracker settings are remembered; saved positions are removed when a pattern is deleted.
-- Unit tests for tracking logic, reading order and saving progress.
+- Background watching of all workflow runs for a pushed commit, with notifications.
+- Failed job and step, error lines, full log view, copy, share, "Copy error for Claude" and re-run.
+- Artifact download and unpacking, APK install pop-up, Wi-Fi-only default with a mobile data setting.
+- Tab status dots for building, passed, failed and uncommitted changes.
 
-### Changed
-- The grid drawing code is shared between the editor and the tracker.
-
-## [0.2.0] - 2026-12-04
+## [0.2.0] - 2026-12-06
 
 ### Added
-- Grid editor, opened by tapping a pattern in the library. One finger draws, two fingers pan and zoom.
-- Tools: pencil, eraser, fill, color picker, line and rectangle (outline or filled), with a live preview for line and rectangle.
-- Mirror drawing: left–right, top–bottom or both, with the mirror axis shown on the grid.
-- Undo and redo, capped at 100 steps and a total size limit so large grids stay light on memory.
-- Color palette: add custom colors (hue, saturation, brightness, hex code) or pick from a starter DMC list; edit a color by long pressing it; remove colors that are not used.
-- A unique symbol for each color, with a Symbols switch to show them on the grid. Up to 54 colors per pattern.
-- Grid lines with a stronger line every 10 cells, and a Grid switch.
-- Automatic saving after every change. Progress is kept, except on cells that no longer have a stitch.
-- Details screen is now reached from the pattern's menu.
-- Unit tests for shapes, fill, mirror, history, the editor, colors, the thread palette file and saving.
+- Zip input from the share menu, direct project share targets, "Open with" and a file picker.
+- Zip validation, wrapper folder removal and `COMMIT_MESSAGE.txt` support.
+- Clean extraction with keep list and protection of ignored files.
+- Manual review with change summary and diffs; Auto mode with a 5-second cancel.
+- Pull before import, commit and push without force, retry and confirmed discard.
+- Warnings for mass deletion, possible secrets and workflow changes.
+- Per-project import settings and zip deletion after a successful push.
 
-### Changed
-- Tapping a pattern in the library now opens the editor instead of the details screen.
-
-### Notes
-- The DMC list is a starter set with approximate screen colors. Check it against your thread card.
-- Row and column numbers, selection tools, resizing, color replace, half stitches and backstitch editing are planned for 0.4.0.
-
-## [0.1.0] - 2026-12-02
+## [0.1.0] - 2026-12-06
 
 ### Added
-- Android project setup: Kotlin, Jetpack Compose, Material 3, Room, minimum Android 8.0 (API 26).
-- Pattern library screen with an empty state, a create dialog (name, size 1–250, craft type with default sizes), and rename, duplicate and delete actions with a confirmation for delete.
-- Pattern details screen showing craft, size, stitch count, progress and dates.
-- Local storage for patterns. The data model already supports a color palette with symbols, half and quarter stitches, backstitch lines, and per-cell progress.
-- Light and dark themes that follow the system setting.
-- Unit tests for the data model, codecs, validation and repository.
-- GitHub Actions workflow that runs tests, builds a debug APK, and builds a signed release APK when signing secrets are present.
-- README, MIT license and a manual testing checklist.
-
-### Notes
-- Duplicating a pattern copies its design and starts progress again from zero.
-- The app asks for no permissions and keeps all data on the device.
-
-[Unreleased]: #unreleased
-[0.2.0]: #020---2026-12-04
-[0.1.0]: #010---2026-12-02
+- First-run setup for file access, GitHub token and first repository.
+- GitHub token check, encrypted storage and removal.
+- Multiple projects with persistent tabs.
+- Repository picker, folder picker, cloning with progress and cancel, reuse of existing clones.
+- Local clone status.
+- GitHub Actions workflow producing a signed APK.
