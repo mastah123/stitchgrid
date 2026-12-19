@@ -89,6 +89,7 @@ class PatternRepository(
             updatedAt = now,
             progress = ProgressBits.create(source.width * source.height),
             doneCount = 0,
+            trackedMillis = 0,
         )
         return dao.insert(copy)
     }
@@ -135,6 +136,10 @@ class PatternRepository(
     /** Puts a pattern in [folder] (blank for no folder). Returns false when the pattern no longer exists. */
     suspend fun setFolder(id: Long, folder: String): Boolean =
         dao.setFolder(id, PatternRules.normalizeFolder(folder)) > 0
+
+    /** Adds [millis] of tracked time. Returns false when there is nothing to add or the pattern is gone. */
+    suspend fun addTrackedTime(id: Long, millis: Long): Boolean =
+        millis > 0 && dao.addTrackedTime(id, millis) > 0
 
     suspend fun delete(id: Long) {
         dao.delete(id)

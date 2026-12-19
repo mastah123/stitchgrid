@@ -56,6 +56,7 @@ object BackupFormat {
         val createdAt: Long,
         val updatedAt: Long,
         val folder: String = "",
+        val trackedMillis: Long = 0,
     )
 
     private val json = Json {
@@ -83,6 +84,7 @@ object BackupFormat {
                     createdAt = p.createdAt,
                     updatedAt = p.updatedAt,
                     folder = p.folder,
+                    trackedMillis = p.trackedMillis,
                 )
             },
         )
@@ -149,6 +151,7 @@ object BackupFormat {
             createdAt = p.createdAt,
             updatedAt = p.updatedAt,
             folder = PatternRules.normalizeFolder(p.folder),
+            trackedMillis = p.trackedMillis.coerceAtLeast(0),
         )
         return base.withProgress(decoder.decode(p.progress), p.updatedAt)
     }

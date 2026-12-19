@@ -32,7 +32,10 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.stitchgrid.ui.durationText
+import kotlinx.coroutines.delay
 import com.example.stitchgrid.R
 import com.example.stitchgrid.ui.grid.Viewport
 
@@ -57,6 +60,18 @@ fun TrackScreen(
     }
 
     val ready = (loadState as? TrackLoadState.Ready)?.ui
+
+    // Count stitching time only while this screen is showing.
+    LifecycleStartEffect(viewModel) {
+        viewModel.onVisible()
+        onStopOrDispose { viewModel.onHidden() }
+    }
+    LaunchedEffect(viewModel) {
+        while (true) {
+            delay(TIMER_TICK_MS)
+            viewModel.tick()
+        }
+    }
 
     // Keep the screen on while stitching, and always give it back when leaving.
     val keepOn = ready?.settings?.keepScreenOn ?: false
@@ -143,8 +158,20 @@ private fun ProgressHeader(state: TrackUiState) {
                 modifier = Modifier.padding(top = 4.dp),
             )
         }
+        val time = durationText(state.trackedMillis)
+        Text(
+            text = if (state.timerRunning) {
+                stringResource(R.string.track_time, time)
+            } else {
+                stringResource(R.string.track_time_paused, time)
+            },
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
+
+private const val TIMER_TICK_MS = 15_000L
 
 @Composable
 private fun BoxScope.CenteredMessage(text: String) {

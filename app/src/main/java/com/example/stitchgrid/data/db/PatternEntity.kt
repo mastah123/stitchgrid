@@ -26,4 +26,5 @@ data class PatternEntity(
     val stitchCount: Int,
     val doneCount: Int,
     @ColumnInfo(defaultValue = "''") val folder: String = "",
+    @ColumnInfo(defaultValue = "0") val trackedMillis: Long = 0,
 )

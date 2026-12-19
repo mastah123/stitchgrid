@@ -24,6 +24,7 @@ fun Pattern.toEntity(): PatternEntity = PatternEntity(
     stitchCount = stitchCount,
     doneCount = doneCount,
     folder = folder,
+    trackedMillis = trackedMillis,
 )
 
 fun PatternEntity.toDomain(): Pattern = Pattern(
@@ -40,6 +41,7 @@ fun PatternEntity.toDomain(): Pattern = Pattern(
     createdAt = createdAt,
     updatedAt = updatedAt,
     folder = folder,
+    trackedMillis = trackedMillis,
 )
 
 fun PatternSummaryRow.toDomain(): PatternSummary = PatternSummary(
@@ -53,4 +55,5 @@ fun PatternSummaryRow.toDomain(): PatternSummary = PatternSummary(
     stitchCount = stitchCount,
     doneCount = doneCount,
     folder = folder,
+    trackedMillis = trackedMillis,
 )

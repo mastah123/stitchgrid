@@ -51,5 +51,6 @@ fun Pattern.resized(
         createdAt = createdAt,
         updatedAt = updatedAt,
         folder = folder,
+        trackedMillis = trackedMillis,
     )
 }

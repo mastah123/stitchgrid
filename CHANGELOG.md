@@ -7,6 +7,21 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-19
+
+### Added
+- Stitching timer: the tracker counts the time you spend stitching and shows it under the progress bar. It counts only while the tracker is on screen, stops after 3 minutes without a tap, undo or row change ("paused"), and continues on the next one. Time is saved every 15 seconds and when you leave.
+- Pattern details now show time stitched, speed (stitches per hour) and an estimate of the time left. Speed appears after 5 minutes of tracked time and at least one done stitch.
+- Tracked time is included in backup files; older backups restore with no time.
+
+### Changed
+- The database is upgraded to version 3 (a new time column). Existing patterns are kept and start at zero time. Duplicates start at zero time.
+- Unit tests for the timer, the speed and time-left calculation, saving time, and time in backups.
+
+### Known limits
+- Stitches ticked before this version have no time, so the first speed estimates can be optimistic.
+- Panning or zooming alone does not count as activity.
+
 ## [0.8.0] - 2026-12-19
 
 ### Added

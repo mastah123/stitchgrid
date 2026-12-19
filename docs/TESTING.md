@@ -8,6 +8,17 @@ gradle testDebugUnitTest
 
 Unit tests cover the data model, the cell and JSON codecs, validation rules, progress bits, entity mapping, and repository logic (using an in-memory fake of the database).
 
+## Manual checklist (0.9.0, timer and stats)
+
+Install 0.8.0 first with a partly ticked pattern, then update to 0.9.0.
+
+- After updating, patterns are intact. Details show "Time stitched: Under 1 min" and a note about speed.
+- Open the tracker: "Time: …" shows under the progress. Tap some stitches for a few minutes; the time grows (updates every 15 seconds).
+- Stop touching for 3 minutes: the line changes to "paused". Tap a stitch: it counts again.
+- Press Home or lock the phone, wait, come back: the away time is not counted.
+- Leave the tracker and open Details: the time matches. After 5+ minutes with ticked stitches, speed and estimated time left appear.
+- Duplicate the pattern: the copy starts at zero. Back up, delete, restore: the time comes back.
+
 ## Manual checklist (0.8.0, library)
 
 Install 0.7.0 first, create a few patterns, then update to 0.8.0 to test the upgrade.

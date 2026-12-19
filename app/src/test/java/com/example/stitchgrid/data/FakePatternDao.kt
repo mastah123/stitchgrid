@@ -65,6 +65,19 @@ class FakePatternDao : PatternDao {
         return changed
     }
 
+    override suspend fun addTrackedTime(id: Long, millis: Long): Int {
+        var changed = 0
+        rows.value = rows.value.map {
+            if (it.id == id) {
+                changed++
+                it.copy(trackedMillis = it.trackedMillis + millis)
+            } else {
+                it
+            }
+        }
+        return changed
+    }
+
     private fun PatternEntity.toRow() = PatternSummaryRow(
         id = id,
         name = name,
@@ -76,5 +89,6 @@ class FakePatternDao : PatternDao {
         stitchCount = stitchCount,
         doneCount = doneCount,
         folder = folder,
+        trackedMillis = trackedMillis,
     )
 }

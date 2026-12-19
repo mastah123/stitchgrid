@@ -6,6 +6,7 @@ import com.example.stitchgrid.data.PatternRepository
 import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.editor.GridPoint
 import com.example.stitchgrid.domain.tracking.ReadingOrder
+import com.example.stitchgrid.domain.tracking.StitchTimer
 import com.example.stitchgrid.domain.tracking.TrackPosition
 import com.example.stitchgrid.domain.tracking.TrackingSession
 import com.example.stitchgrid.domain.tracking.TrackingSettings
@@ -26,6 +27,7 @@ class TrackViewModel(
     private val repository: PatternRepository,
     private val store: TrackingStore,
     private val patternId: Long,
+    private val clock: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
 
     private var pattern: Pattern? = null
@@ -34,6 +36,8 @@ class TrackViewModel(
     private var locked = false
     private var scrollToken = 0
     private var initialFocus: GridPoint? = null
+    private val timer = StitchTimer()
+    private var savedMillis = 0L
 
     private val _state = MutableStateFlow<TrackLoadState>(TrackLoadState.Loading)
     val state: StateFlow<TrackLoadState> = _state.asStateFlow()
@@ -52,6 +56,7 @@ class TrackViewModel(
                 } else {
                     val position = store.loadPosition(patternId)
                     pattern = loaded
+                    savedMillis = loaded.trackedMillis
                     session = TrackingSession(loaded, position)
                     initialFocus = position?.let { saved ->
                         val x = if (saved.lastX in 0 until loaded.width) saved.lastX else loaded.width / 2
@@ -74,6 +79,7 @@ class TrackViewModel(
         val s = session ?: return
         if (locked) return
         if (s.toggle(x, y)) {
+            timer.onActivity(clock())
             requestSave()
             publish()
         }
@@ -83,6 +89,7 @@ class TrackViewModel(
         val s = session ?: return
         val rowBefore = s.currentRow
         if (s.undo()) {
+            timer.onActivity(clock())
             if (s.currentRow != rowBefore) scrollToken++
             requestSave()
             publish()
@@ -98,6 +105,7 @@ class TrackViewModel(
     private fun moveRow(forward: Boolean) {
         val s = session ?: return
         val fromBottom = settings.startFromBottom
+        timer.onActivity(clock())
         s.setRow(
             if (forward) {
                 ReadingOrder.nextRow(s.currentRow, s.height, fromBottom)
@@ -118,9 +126,29 @@ class TrackViewModel(
             messageChannel.trySend(TrackMessage.NOTHING_TO_MARK)
             return
         }
+        timer.onActivity(clock())
         scrollToken++
         requestSave()
         publish()
+    }
+
+    // Timer
+
+    /** The tracker came on screen: start counting stitching time. */
+    fun onVisible() {
+        timer.onVisible(clock())
+        publish()
+    }
+
+    /** The tracker left the screen: stop counting and save the time. */
+    fun onHidden() {
+        timer.onHidden(clock())
+        flushTime()
+    }
+
+    /** Called every few seconds while on screen: saves the time counted so far and refreshes the display. */
+    fun tick() {
+        flushTime()
     }
 
     // Options
@@ -153,6 +181,7 @@ class TrackViewModel(
     private fun publish() {
         val s = session ?: return
         val p = pattern ?: return
+        val now = clock()
         val rowNumber = ReadingOrder.rowNumber(s.currentRow, s.height, settings.startFromBottom)
         _state.value = TrackLoadState.Ready(
             TrackUiState(
@@ -177,8 +206,28 @@ class TrackViewModel(
                 scrollToken = scrollToken,
                 initialFocus = initialFocus,
                 revision = s.revision,
+                trackedMillis = savedMillis + timer.pendingMs(now),
+                timerRunning = timer.isCounting(now),
             ),
         )
+    }
+
+    /** Moves counted time into the saved total and writes it to the database. */
+    private fun flushTime() {
+        val millis = timer.takePending(clock())
+        if (millis > 0) {
+            savedMillis += millis
+            viewModelScope.launch(NonCancellable) {
+                saveMutex.withLock {
+                    try {
+                        repository.addTrackedTime(patternId, millis)
+                    } catch (ex: Exception) {
+                        messageChannel.trySend(TrackMessage.SAVE_FAILED)
+                    }
+                }
+            }
+        }
+        publish()
     }
 
     private fun persistPosition() {

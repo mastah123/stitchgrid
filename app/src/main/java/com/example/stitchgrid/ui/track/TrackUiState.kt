@@ -34,6 +34,10 @@ data class TrackUiState(
     /** Where to zoom in when the screen opens, or null to show the whole grid. */
     val initialFocus: GridPoint?,
     val revision: Int,
+    /** Total time spent stitching, including time not yet saved. */
+    val trackedMillis: Long = 0,
+    /** False while the timer is stopped because nothing has been tapped for a while. */
+    val timerRunning: Boolean = false,
 )
 
 sealed interface TrackLoadState {

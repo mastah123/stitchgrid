@@ -24,6 +24,8 @@ class Pattern(
     val updatedAt: Long,
     /** Library folder, or an empty text when the pattern is not in a folder. */
     val folder: String = "",
+    /** Time spent in the tracker, in milliseconds. */
+    val trackedMillis: Long = 0,
 ) {
     init {
         require(width in PatternRules.MIN_SIZE..PatternRules.MAX_SIZE) { "Invalid width: $width" }
@@ -75,6 +77,7 @@ class Pattern(
             createdAt = createdAt,
             updatedAt = updatedAt,
             folder = folder,
+            trackedMillis = trackedMillis,
         )
         val occupied = updated.occupancy()
         for (i in occupied.indices) {
@@ -105,6 +108,7 @@ class Pattern(
             createdAt = createdAt,
             updatedAt = updatedAt,
             folder = folder,
+            trackedMillis = trackedMillis,
         )
         val occupied = updated.occupancy()
         for (i in occupied.indices) {

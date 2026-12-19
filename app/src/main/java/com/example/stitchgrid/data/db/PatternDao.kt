@@ -9,13 +9,13 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface PatternDao {
     @Query(
-        "SELECT id, name, craftType, width, height, createdAt, updatedAt, stitchCount, doneCount, folder " +
+        "SELECT id, name, craftType, width, height, createdAt, updatedAt, stitchCount, doneCount, folder, trackedMillis " +
             "FROM patterns ORDER BY updatedAt DESC, id DESC",
     )
     fun observeSummaries(): Flow<List<PatternSummaryRow>>
 
     @Query(
-        "SELECT id, name, craftType, width, height, createdAt, updatedAt, stitchCount, doneCount, folder " +
+        "SELECT id, name, craftType, width, height, createdAt, updatedAt, stitchCount, doneCount, folder, trackedMillis " +
             "FROM patterns WHERE id = :id",
     )
     fun observeSummary(id: Long): Flow<PatternSummaryRow?>
@@ -39,6 +39,10 @@ interface PatternDao {
     /** Moves a pattern to a folder (empty text for no folder). Returns the number of rows changed. */
     @Query("UPDATE patterns SET folder = :folder WHERE id = :id")
     suspend fun setFolder(id: Long, folder: String): Int
+
+    /** Adds tracked time to a pattern without touching anything else. Returns the number of rows changed. */
+    @Query("UPDATE patterns SET trackedMillis = trackedMillis + :millis WHERE id = :id")
+    suspend fun addTrackedTime(id: Long, millis: Long): Int
 
     @Query("DELETE FROM patterns WHERE id = :id")
     suspend fun delete(id: Long)
