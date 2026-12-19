@@ -22,6 +22,8 @@ class Pattern(
     val progress: ByteArray,
     val createdAt: Long,
     val updatedAt: Long,
+    /** Library folder, or an empty text when the pattern is not in a folder. */
+    val folder: String = "",
 ) {
     init {
         require(width in PatternRules.MIN_SIZE..PatternRules.MAX_SIZE) { "Invalid width: $width" }
@@ -72,6 +74,7 @@ class Pattern(
             progress = progress.copyOf(),
             createdAt = createdAt,
             updatedAt = updatedAt,
+            folder = folder,
         )
         val occupied = updated.occupancy()
         for (i in occupied.indices) {
@@ -101,6 +104,7 @@ class Pattern(
             progress = progress.copyOf(),
             createdAt = createdAt,
             updatedAt = updatedAt,
+            folder = folder,
         )
         val occupied = updated.occupancy()
         for (i in occupied.indices) {

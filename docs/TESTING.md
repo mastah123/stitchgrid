@@ -8,6 +8,19 @@ gradle testDebugUnitTest
 
 Unit tests cover the data model, the cell and JSON codecs, validation rules, progress bits, entity mapping, and repository logic (using an in-memory fake of the database).
 
+## Manual checklist (0.8.0, library)
+
+Install 0.7.0 first, create a few patterns, then update to 0.8.0 to test the upgrade.
+
+- After updating, all patterns are still there, with progress, and have no folder.
+- Each pattern shows a thumbnail matching its colors; after editing a pattern and going back, the thumbnail updates. An empty pattern shows a plain grey picture.
+- Search: type part of a name (any case); only matches stay. Two words must both match. The clear button empties the box. No match shows a message.
+- Menu → Move to folder…: choose "New folder name", type a name, Save. The pattern shows "Folder: …" and chips appear (All, No folder, the folder).
+- Chips filter the list and combine with search. Move the last pattern out of a folder: its chip disappears and the list shows everything.
+- Duplicate a pattern in a folder: the copy is in the same folder.
+- Back up all, delete everything, restore: folders come back.
+- Rotate the phone: search text and the selected chip are kept.
+
 ## Manual checklist (0.7.0, export and backup)
 
 Use a pattern with several colors, a half stitch and a backstitch, and some ticked progress.

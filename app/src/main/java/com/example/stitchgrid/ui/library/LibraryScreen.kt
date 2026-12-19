@@ -40,6 +40,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.stitchgrid.R
 import com.example.stitchgrid.domain.PatternSummary
+import com.example.stitchgrid.domain.library.LibraryFilter
+import androidx.compose.ui.graphics.ImageBitmap
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,6 +53,7 @@ fun LibraryScreen(
     onImportImage: () -> Unit,
     onExport: (Long) -> Unit,
     onOpenBackup: () -> Unit,
+    loadThumbnail: suspend (PatternSummary) -> ImageBitmap?,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -64,6 +67,9 @@ fun LibraryScreen(
     var showCreate by rememberSaveable { mutableStateOf(false) }
     var renameId by rememberSaveable { mutableStateOf<Long?>(null) }
     var deleteId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var moveId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var folderFilter by rememberSaveable { mutableStateOf<String?>(null) }
 
     LaunchedEffect(viewModel) {
         viewModel.messages.collect { message ->
@@ -122,17 +128,39 @@ fun LibraryScreen(
                 if (current.patterns.isEmpty()) {
                     EmptyLibrary(modifier = Modifier.fillMaxSize().padding(padding))
                 } else {
-                    PatternList(
-                        patterns = current.patterns,
-                        modifier = Modifier.fillMaxSize().padding(padding),
-                        onOpen = onOpenPattern,
-                        onDetails = onOpenDetails,
-                        onTrack = onOpenTracker,
-                        onExport = onExport,
-                        onRename = { renameId = it },
-                        onDuplicate = viewModel::duplicate,
-                        onDelete = { deleteId = it },
-                    )
+                    val folders = LibraryFilter.folders(current.patterns)
+                    val activeFolder = LibraryFilter.validFolder(folderFilter, current.patterns)
+                    val shown = remember(current.patterns, query, activeFolder) {
+                        LibraryFilter.apply(current.patterns, query, activeFolder)
+                    }
+                    Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+                        LibraryFilterBar(
+                            query = query,
+                            onQueryChange = { query = it },
+                            folders = folders,
+                            selectedFolder = activeFolder,
+                            onSelectFolder = { folderFilter = it },
+                        )
+                        if (shown.isEmpty()) {
+                            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                Text(stringResource(R.string.library_no_match))
+                            }
+                        } else {
+                            PatternList(
+                                patterns = shown,
+                                modifier = Modifier.fillMaxSize(),
+                                loadThumbnail = loadThumbnail,
+                                onOpen = onOpenPattern,
+                                onDetails = onOpenDetails,
+                                onTrack = onOpenTracker,
+                                onExport = onExport,
+                                onMove = { moveId = it },
+                                onRename = { renameId = it },
+                                onDuplicate = viewModel::duplicate,
+                                onDelete = { deleteId = it },
+                            )
+                        }
+                    }
                 }
         }
     }
@@ -147,6 +175,20 @@ fun LibraryScreen(
                 viewModel.createPattern(name, craftType, width, height)
             },
         )
+    }
+
+    moveId?.let { id ->
+        patterns.firstOrNull { it.id == id }?.let { target ->
+            MoveToFolderDialog(
+                currentFolder = target.folder,
+                folders = LibraryFilter.folders(patterns),
+                onDismiss = { moveId = null },
+                onConfirm = { folder ->
+                    moveId = null
+                    viewModel.moveToFolder(id, folder)
+                },
+            )
+        }
     }
 
     renameId?.let { id ->
@@ -184,6 +226,8 @@ private fun PatternList(
     onDetails: (Long) -> Unit,
     onTrack: (Long) -> Unit,
     onExport: (Long) -> Unit,
+    onMove: (Long) -> Unit,
+    loadThumbnail: suspend (PatternSummary) -> ImageBitmap?,
     onRename: (Long) -> Unit,
     onDuplicate: (Long, String) -> Unit,
     onDelete: (Long) -> Unit,
@@ -201,6 +245,8 @@ private fun PatternList(
                 onDetails = { onDetails(summary.id) },
                 onTrack = { onTrack(summary.id) },
                 onExport = { onExport(summary.id) },
+                onMove = { onMove(summary.id) },
+                loadThumbnail = loadThumbnail,
                 onRename = { onRename(summary.id) },
                 onDuplicate = { copyName -> onDuplicate(summary.id, copyName) },
                 onDelete = { onDelete(summary.id) },
@@ -215,5 +261,6 @@ private fun LibraryMessage.textRes(): Int = when (this) {
     LibraryMessage.RENAMED -> R.string.message_renamed
     LibraryMessage.DUPLICATED -> R.string.message_duplicated
     LibraryMessage.DELETED -> R.string.message_deleted
+    LibraryMessage.MOVED -> R.string.message_moved
     LibraryMessage.ERROR -> R.string.message_error
 }

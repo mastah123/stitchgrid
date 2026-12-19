@@ -27,7 +27,7 @@ sealed interface LibraryUiState {
 }
 
 /** One-off results shown to the person as a short message. */
-enum class LibraryMessage { CREATED, RENAMED, DUPLICATED, DELETED, ERROR }
+enum class LibraryMessage { CREATED, RENAMED, DUPLICATED, DELETED, MOVED, ERROR }
 
 class LibraryViewModel(
     private val repository: PatternRepository,
@@ -78,6 +78,9 @@ class LibraryViewModel(
 
     fun duplicate(id: Long, newName: String) =
         report(LibraryMessage.DUPLICATED) { repository.duplicate(id, newName) != null }
+
+    fun moveToFolder(id: Long, folder: String) =
+        report(LibraryMessage.MOVED) { repository.setFolder(id, folder) }
 
     fun delete(id: Long) =
         report(LibraryMessage.DELETED) {

@@ -25,4 +25,5 @@ data class PatternEntity(
     @ColumnInfo(typeAffinity = ColumnInfo.BLOB) val progress: ByteArray,
     val stitchCount: Int,
     val doneCount: Int,
+    @ColumnInfo(defaultValue = "''") val folder: String = "",
 )

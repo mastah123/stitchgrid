@@ -11,4 +11,5 @@ data class PatternSummaryRow(
     val updatedAt: Long,
     val stitchCount: Int,
     val doneCount: Int,
+    val folder: String,
 )

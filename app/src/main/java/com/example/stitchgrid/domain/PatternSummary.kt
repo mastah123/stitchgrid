@@ -11,6 +11,7 @@ data class PatternSummary(
     val updatedAt: Long,
     val stitchCount: Int,
     val doneCount: Int,
+    val folder: String = "",
 ) {
     /** Whole-number progress from 0 to 100. */
     val progressPercent: Int

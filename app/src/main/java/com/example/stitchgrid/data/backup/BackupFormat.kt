@@ -55,6 +55,7 @@ object BackupFormat {
         val progress: String,
         val createdAt: Long,
         val updatedAt: Long,
+        val folder: String = "",
     )
 
     private val json = Json {
@@ -81,6 +82,7 @@ object BackupFormat {
                     progress = encoder.encodeToString(p.progress),
                     createdAt = p.createdAt,
                     updatedAt = p.updatedAt,
+                    folder = p.folder,
                 )
             },
         )
@@ -146,6 +148,7 @@ object BackupFormat {
             progress = ByteArray((p.width * p.height + 7) / 8),
             createdAt = p.createdAt,
             updatedAt = p.updatedAt,
+            folder = PatternRules.normalizeFolder(p.folder),
         )
         return base.withProgress(decoder.decode(p.progress), p.updatedAt)
     }

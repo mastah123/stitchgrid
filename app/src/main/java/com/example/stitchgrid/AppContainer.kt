@@ -8,9 +8,11 @@ import com.example.stitchgrid.data.SharedPrefsBackupStore
 import com.example.stitchgrid.data.backup.BackupService
 import com.example.stitchgrid.data.export.PatternExporter
 import com.example.stitchgrid.domain.backup.BackupStore
+import com.example.stitchgrid.ui.library.ThumbnailLoader
 import com.example.stitchgrid.data.SharedPrefsTrackingStore
 import com.example.stitchgrid.data.ThreadPalettes
 import com.example.stitchgrid.domain.tracking.TrackingStore
+import com.example.stitchgrid.data.db.Migrations
 import com.example.stitchgrid.data.db.StitchGridDatabase
 
 /** Creates and holds the app-wide objects. Kept simple on purpose, no DI framework. */
@@ -19,7 +21,7 @@ class AppContainer(context: Context) {
         context.applicationContext,
         StitchGridDatabase::class.java,
         StitchGridDatabase.NAME,
-    ).build()
+    ).addMigrations(Migrations.MIGRATION_1_2).build()
 
     val trackingStore: TrackingStore = SharedPrefsTrackingStore(context.applicationContext)
 
@@ -31,6 +33,8 @@ class AppContainer(context: Context) {
     val threadPalettes: ThreadPalettes = ThreadPalettes(context.applicationContext)
 
     val imageLoader: ImageFileLoader = ImageFileLoader(context.applicationContext)
+
+    val thumbnailLoader: ThumbnailLoader = ThumbnailLoader(patternRepository)
 
     val backupStore: BackupStore = SharedPrefsBackupStore(context.applicationContext)
 

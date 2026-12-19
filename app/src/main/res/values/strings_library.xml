@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_search_hint">Search patterns</string>
+    <string name="search_clear">Clear search</string>
+    <string name="library_filter_all">All</string>
+    <string name="library_filter_unfiled">No folder</string>
+    <string name="library_no_match">No patterns match your search.</string>
+    <string name="library_in_folder">Folder: %1$s</string>
+    <string name="action_move">Move to folder…</string>
+    <string name="move_title">Move to folder</string>
+    <string name="move_no_folder">No folder</string>
+    <string name="move_new_folder">New folder name</string>
+    <string name="message_moved">Moved</string>
+</resources>

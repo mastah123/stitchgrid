@@ -132,6 +132,10 @@ class PatternRepository(
         return true
     }
 
+    /** Puts a pattern in [folder] (blank for no folder). Returns false when the pattern no longer exists. */
+    suspend fun setFolder(id: Long, folder: String): Boolean =
+        dao.setFolder(id, PatternRules.normalizeFolder(folder)) > 0
+
     suspend fun delete(id: Long) {
         dao.delete(id)
         onDeleted(id)

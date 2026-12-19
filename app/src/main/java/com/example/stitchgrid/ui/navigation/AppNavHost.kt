@@ -62,6 +62,7 @@ fun AppNavHost(container: AppContainer) {
                 onImportImage = { navController.navigate(Routes.IMPORT) },
                 onExport = { id -> navController.navigate(Routes.export(id)) },
                 onOpenBackup = { navController.navigate(Routes.BACKUP) },
+                loadThumbnail = container.thumbnailLoader::load,
             )
         }
         composable(

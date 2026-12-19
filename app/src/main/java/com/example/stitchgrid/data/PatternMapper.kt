@@ -23,6 +23,7 @@ fun Pattern.toEntity(): PatternEntity = PatternEntity(
     progress = progress,
     stitchCount = stitchCount,
     doneCount = doneCount,
+    folder = folder,
 )
 
 fun PatternEntity.toDomain(): Pattern = Pattern(
@@ -38,6 +39,7 @@ fun PatternEntity.toDomain(): Pattern = Pattern(
     progress = progress,
     createdAt = createdAt,
     updatedAt = updatedAt,
+    folder = folder,
 )
 
 fun PatternSummaryRow.toDomain(): PatternSummary = PatternSummary(
@@ -50,4 +52,5 @@ fun PatternSummaryRow.toDomain(): PatternSummary = PatternSummary(
     updatedAt = updatedAt,
     stitchCount = stitchCount,
     doneCount = doneCount,
+    folder = folder,
 )

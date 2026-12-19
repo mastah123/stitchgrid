@@ -52,6 +52,19 @@ class FakePatternDao : PatternDao {
         rows.value = rows.value.filterNot { it.id == id }
     }
 
+    override suspend fun setFolder(id: Long, folder: String): Int {
+        var changed = 0
+        rows.value = rows.value.map {
+            if (it.id == id) {
+                changed++
+                it.copy(folder = folder)
+            } else {
+                it
+            }
+        }
+        return changed
+    }
+
     private fun PatternEntity.toRow() = PatternSummaryRow(
         id = id,
         name = name,
@@ -62,5 +75,6 @@ class FakePatternDao : PatternDao {
         updatedAt = updatedAt,
         stitchCount = stitchCount,
         doneCount = doneCount,
+        folder = folder,
     )
 }

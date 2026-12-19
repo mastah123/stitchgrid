@@ -50,5 +50,6 @@ fun Pattern.resized(
         progress = newProgress,
         createdAt = createdAt,
         updatedAt = updatedAt,
+        folder = folder,
     )
 }

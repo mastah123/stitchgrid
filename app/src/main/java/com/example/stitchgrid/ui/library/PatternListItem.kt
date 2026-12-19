@@ -26,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -42,6 +43,8 @@ fun PatternListItem(
     onDetails: () -> Unit,
     onTrack: () -> Unit,
     onExport: () -> Unit,
+    onMove: () -> Unit,
+    loadThumbnail: suspend (PatternSummary) -> ImageBitmap?,
     onRename: () -> Unit,
     onDuplicate: (copyName: String) -> Unit,
     onDelete: () -> Unit,
@@ -56,9 +59,11 @@ fun PatternListItem(
             .clickable(onClickLabel = stringResource(R.string.pattern_open_action), onClick = onOpen),
     ) {
         Row(
-            modifier = Modifier.padding(start = 16.dp, top = 12.dp, end = 4.dp, bottom = 12.dp),
+            modifier = Modifier.padding(start = 12.dp, top = 12.dp, end = 4.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            PatternThumbnail(summary = summary, load = loadThumbnail)
+            Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = summary.name,
@@ -75,6 +80,15 @@ fun PatternListItem(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (summary.folder.isNotBlank()) {
+                    Text(
+                        text = stringResource(R.string.library_in_folder, summary.folder),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 Spacer(modifier = Modifier.height(8.dp))
                 ProgressRow(summary)
             }
@@ -105,6 +119,13 @@ fun PatternListItem(
                         onClick = {
                             menuOpen = false
                             onDetails()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.action_move)) },
+                        onClick = {
+                            menuOpen = false
+                            onMove()
                         },
                     )
                     DropdownMenuItem(

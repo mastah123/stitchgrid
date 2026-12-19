@@ -7,6 +7,21 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-19
+
+### Added
+- Library thumbnails: each pattern shows a small picture of its design.
+- Library search: type to find patterns by name or folder; every word must match.
+- Folders: "Move to folder…" in the pattern menu puts a pattern in an existing or new folder. Folder chips filter the list (All, No folder, each folder). A folder disappears when its last pattern leaves it. Duplicates stay in the same folder.
+- Folders are included in backup files. Older backups without folders still restore.
+
+### Changed
+- The database is upgraded to version 2 (a new folder column). Existing patterns are kept and start without a folder.
+- Unit tests for search and folder filtering, thumbnail drawing, moving patterns, and folders in backups.
+
+### Not yet
+- Stitching timer and stats (planned for 0.9.0).
+
 ## [0.7.0] - 2026-12-07
 
 ### Added
