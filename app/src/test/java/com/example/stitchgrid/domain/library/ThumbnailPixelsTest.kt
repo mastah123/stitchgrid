@@ -46,4 +46,12 @@ class ThumbnailPixelsTest {
         assertEquals(ThumbnailPixels.EMPTY_COLOR, t.argb[0])
         assertEquals(0xFF00FF00.toInt(), t.argb[1])
     }
+
+    @Test
+    fun `cells outside the board shape stay transparent`() {
+        val p = Pattern.empty("T", CraftType.PERLER, 5, 5, 0, com.example.stitchgrid.domain.PatternShape.CIRCLE)
+        val t = ThumbnailPixels.render(p, target = 5)
+        assertEquals(ThumbnailPixels.OUTSIDE_COLOR, t.argb[0])
+        assertEquals(ThumbnailPixels.EMPTY_COLOR, t.argb[2 * 5 + 2])
+    }
 }

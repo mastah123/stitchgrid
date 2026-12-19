@@ -7,6 +7,7 @@ import com.example.stitchgrid.domain.PaletteColor
 import com.example.stitchgrid.domain.PartialStitch
 import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.PatternRules
+import com.example.stitchgrid.domain.PatternShape
 import com.example.stitchgrid.domain.SymbolPool
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Serializable
@@ -57,6 +58,7 @@ object BackupFormat {
         val updatedAt: Long,
         val folder: String = "",
         val trackedMillis: Long = 0,
+        val shape: String = "SQUARE",
     )
 
     private val json = Json {
@@ -85,6 +87,7 @@ object BackupFormat {
                     updatedAt = p.updatedAt,
                     folder = p.folder,
                     trackedMillis = p.trackedMillis,
+                    shape = p.shape.name,
                 )
             },
         )
@@ -126,6 +129,7 @@ object BackupFormat {
         require(p.height in PatternRules.MIN_SIZE..PatternRules.MAX_SIZE) { "Bad height" }
         require(p.palette.size <= SymbolPool.MAX_COLORS) { "Too many colors" }
         val decoder = Base64.getDecoder()
+        val shape = PatternShape.fromName(p.shape)
         val cells = CellCodec.decode(decoder.decode(p.cells), p.width * p.height)
         require(cells.all { it >= 0 && it <= p.palette.size }) { "Cell refers to a missing color" }
         require(p.partials.all {
@@ -135,6 +139,9 @@ object BackupFormat {
             it.x1 in 0..p.width && it.x2 in 0..p.width && it.y1 in 0..p.height && it.y2 in 0..p.height &&
                 it.colorIndex in p.palette.indices
         }) { "Bad backstitch" }
+
+        // Stitches outside the board shape are dropped.
+        for (i in cells.indices) if (!shape.contains(p.width, p.height, i % p.width, i / p.width)) cells[i] = 0
 
         val name = PatternRules.normalizeName(p.name).ifBlank { "Untitled" }
         val base = Pattern(
@@ -152,6 +159,7 @@ object BackupFormat {
             updatedAt = p.updatedAt,
             folder = PatternRules.normalizeFolder(p.folder),
             trackedMillis = p.trackedMillis.coerceAtLeast(0),
+            shape = shape,
         )
         return base.withProgress(decoder.decode(p.progress), p.updatedAt)
     }

@@ -5,6 +5,7 @@ import com.example.stitchgrid.domain.PaletteColor
 import com.example.stitchgrid.domain.PartialKind
 import com.example.stitchgrid.domain.PartialStitch
 import com.example.stitchgrid.domain.Pattern
+import com.example.stitchgrid.domain.PatternShape
 import com.example.stitchgrid.domain.SymbolPool
 
 /** The editable parts of a pattern, copied out of the editor so they can be saved safely. */
@@ -66,7 +67,11 @@ class PatternEditor(pattern: Pattern) {
         var lastY = anchorY
     }
 
-    fun inBounds(x: Int, y: Int): Boolean = x in 0 until width && y in 0 until height
+    /** The outline of the board. Cells outside it can not be changed. */
+    val shape: PatternShape = pattern.shape
+
+    /** True when ([x], [y]) is a cell of the board: inside the grid and inside the shape. */
+    fun inBounds(x: Int, y: Int): Boolean = shape.contains(width, height, x, y)
 
     /** Palette index of the full stitch at ([x], [y]), or -1 for an empty cell or outside the grid. */
     fun colorIndexAt(x: Int, y: Int): Int = if (inBounds(x, y)) cells[y * width + x] - 1 else -1
@@ -94,7 +99,10 @@ class PatternEditor(pattern: Pattern) {
         val s = Stroke(tool, value, mirror, filled, x, y, kind, partials, backstitches, Brush.clamp(brush))
         stroke = s
         when (tool) {
-            Tool.FILL -> for (i in FloodFill.region(cells, width, height, x, y, value)) setCell(s, i)
+            Tool.FILL -> {
+                val region = FloodFill.region(cells, width, height, x, y, value) { cx, cy -> inBounds(cx, cy) }
+                for (i in region) setCell(s, i)
+            }
             Tool.PENCIL, Tool.ERASER, Tool.PARTIAL -> paint(s, listOf(GridPoint(x, y)))
             Tool.LINE, Tool.RECTANGLE -> redrawShape(s, x, y)
             Tool.EYEDROPPER, Tool.SELECT, Tool.BACKSTITCH -> Unit
@@ -212,7 +220,10 @@ class PatternEditor(pattern: Pattern) {
         newBackstitches: List<Backstitch>? = null,
     ): Boolean {
         cancelStroke()
-        val indices = changes.keys.filter { it in cells.indices && cells[it] != changes[it] }.sorted().toIntArray()
+        val indices = changes.keys
+            .filter { it in cells.indices && cells[it] != changes[it] && inBounds(it % width, it / width) }
+            .sorted()
+            .toIntArray()
         val partialsChanged = newPartials != null && newPartials != partials
         val backstitchesChanged = newBackstitches != null && newBackstitches != backstitches
         if (indices.isEmpty() && !partialsChanged && !backstitchesChanged) return false

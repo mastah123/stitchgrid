@@ -4,6 +4,13 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 object Migrations {
+    /** 1.3.0: patterns have a board shape. Existing patterns are square. */
+    val MIGRATION_3_4 = object : Migration(3, 4) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE patterns ADD COLUMN shape TEXT NOT NULL DEFAULT 'SQUARE'")
+        }
+    }
+
     /** 0.9.0: time spent in the tracker is kept per pattern. Existing patterns start at zero. */
     val MIGRATION_2_3 = object : Migration(2, 3) {
         override fun migrate(db: SupportSQLiteDatabase) {

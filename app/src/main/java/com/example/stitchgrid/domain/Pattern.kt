@@ -26,6 +26,8 @@ class Pattern(
     val folder: String = "",
     /** Time spent in the tracker, in milliseconds. */
     val trackedMillis: Long = 0,
+    /** The outline of the board. Cells outside it hold nothing. */
+    val shape: PatternShape = PatternShape.SQUARE,
 ) {
     init {
         require(width in PatternRules.MIN_SIZE..PatternRules.MAX_SIZE) { "Invalid width: $width" }
@@ -78,6 +80,7 @@ class Pattern(
             updatedAt = updatedAt,
             folder = folder,
             trackedMillis = trackedMillis,
+            shape = shape,
         )
         val occupied = updated.occupancy()
         for (i in occupied.indices) {
@@ -109,6 +112,7 @@ class Pattern(
             updatedAt = updatedAt,
             folder = folder,
             trackedMillis = trackedMillis,
+            shape = shape,
         )
         val occupied = updated.occupancy()
         for (i in occupied.indices) {
@@ -122,7 +126,14 @@ class Pattern(
     val doneCount: Int get() = ProgressBits.count(progress)
 
     companion object {
-        fun empty(name: String, craftType: CraftType, width: Int, height: Int, now: Long): Pattern =
+        fun empty(
+            name: String,
+            craftType: CraftType,
+            width: Int,
+            height: Int,
+            now: Long,
+            shape: PatternShape = PatternShape.SQUARE,
+        ): Pattern =
             Pattern(
                 id = 0,
                 name = name,
@@ -136,6 +147,7 @@ class Pattern(
                 progress = ProgressBits.create(width * height),
                 createdAt = now,
                 updatedAt = now,
+                shape = shape,
             )
     }
 }

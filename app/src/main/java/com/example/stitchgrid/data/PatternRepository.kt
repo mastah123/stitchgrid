@@ -8,6 +8,7 @@ import com.example.stitchgrid.domain.PaletteColor
 import com.example.stitchgrid.domain.PartialStitch
 import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.PatternRules
+import com.example.stitchgrid.domain.PatternShape
 import com.example.stitchgrid.domain.PatternSummary
 import com.example.stitchgrid.domain.ProgressBits
 import com.example.stitchgrid.domain.resized
@@ -29,7 +30,13 @@ class PatternRepository(
     suspend fun getPattern(id: Long): Pattern? = dao.getById(id)?.toDomain()
 
     /** Creates an empty pattern and returns its id. Throws if the name or size is invalid. */
-    suspend fun create(name: String, craftType: CraftType, width: Int, height: Int): Long {
+    suspend fun create(
+        name: String,
+        craftType: CraftType,
+        width: Int,
+        height: Int,
+        shape: PatternShape = PatternShape.SQUARE,
+    ): Long {
         require(PatternRules.isValidName(name)) { "Pattern name must not be blank" }
         val pattern = Pattern.empty(
             name = PatternRules.normalizeName(name),
@@ -37,6 +44,7 @@ class PatternRepository(
             width = width,
             height = height,
             now = clock(),
+            shape = shape,
         )
         return dao.insert(pattern.toEntity())
     }

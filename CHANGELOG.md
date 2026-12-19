@@ -7,6 +7,23 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-19
+
+### Added
+- "Perler beads" craft (default 29 × 29, the size of the large square pegboard).
+- Board shape: when Perler beads is chosen in New pattern, a "Board shape" choice appears: Square, Circle or Hexagon. A circle is set by its diameter. A hexagon is set by its width and its height follows from the shape.
+- Cells outside a circle or hexagon are drawn as background and can not be edited: every tool, fill, brush, mirror, selection and paste stays on the board. They never count as stitches, so progress and the shopping list only cover the board.
+- The shape is kept when you resize (stitches that end up outside the new outline are removed), duplicate, back up and restore, and shows in thumbnails, the tracker and exported pictures.
+- Unit tests for the shapes, editing and filling inside them, resizing, backups and saving.
+
+### Changed
+- The database is upgraded to version 4 (a shape column). Existing patterns are square. Older backups without a shape restore as square.
+
+### Known limits
+- Circle and hexagon boards are a square grid of pegs cut to an outline. Staggered (honeycomb) layouts are not supported.
+- Image import always makes square boards, even for Perler beads.
+- In exported PDF and PNG charts the grid lines still show over the whole rectangle; only stitches outside the shape are left out.
+
 ## [1.2.0] - 2026-12-19
 
 ### Added

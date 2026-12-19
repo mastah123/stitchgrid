@@ -6,6 +6,7 @@ import com.example.stitchgrid.domain.CraftType
 import com.example.stitchgrid.domain.capabilities
 import com.example.stitchgrid.domain.PaletteColor
 import com.example.stitchgrid.domain.PartialKind
+import com.example.stitchgrid.domain.PatternShape
 import com.example.stitchgrid.domain.PartialStitch
 import com.example.stitchgrid.domain.editor.MirrorMode
 import com.example.stitchgrid.domain.editor.Selection
@@ -40,6 +41,8 @@ data class EditorUiState(
     val brushSize: Int = 1,
     /** What the craft of this pattern allows; hides functions it does not use. */
     val craft: CraftCapabilities = CraftType.CROSS_STITCH.capabilities(),
+    /** The outline of the board; cells outside it are drawn as background and can not be edited. */
+    val shape: PatternShape = PatternShape.SQUARE,
 )
 
 sealed interface EditorLoadState {

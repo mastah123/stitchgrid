@@ -28,6 +28,16 @@ fun Pattern.resized(
         }
     }
 
+    // Cells that end up outside the board shape lose their stitches and progress.
+    for (y in 0 until newHeight) {
+        for (x in 0 until newWidth) {
+            if (!shape.contains(newWidth, newHeight, x, y)) {
+                newCells[y * newWidth + x] = 0
+                ProgressBits.set(newProgress, y * newWidth + x, false)
+            }
+        }
+    }
+
     val newPartials = partials
         .map { it.copy(x = it.x + offX, y = it.y + offY) }
         .filter { it.x in 0 until newWidth && it.y in 0 until newHeight }
@@ -52,5 +62,6 @@ fun Pattern.resized(
         updatedAt = updatedAt,
         folder = folder,
         trackedMillis = trackedMillis,
+        shape = shape,
     )
 }

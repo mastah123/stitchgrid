@@ -4,6 +4,7 @@ package com.example.stitchgrid.domain
 enum class CraftType(val defaultWidth: Int, val defaultHeight: Int) {
     CROSS_STITCH(50, 50),
     PIXEL(32, 32),
+    PERLER(29, 29),
     CROCHET(60, 60),
     BEADING(30, 60),
     EMBROIDERY(50, 50),

@@ -28,7 +28,7 @@ fun CraftType.capabilities(): CraftCapabilities = when (this) {
         tracking = false,
         symbols = false,
     )
-    CraftType.CROCHET, CraftType.BEADING, CraftType.EMBROIDERY, CraftType.OTHER -> CraftCapabilities(
+    CraftType.CROCHET, CraftType.BEADING, CraftType.PERLER, CraftType.EMBROIDERY, CraftType.OTHER -> CraftCapabilities(
         halfAndQuarterStitches = false,
         backstitch = false,
         tracking = true,

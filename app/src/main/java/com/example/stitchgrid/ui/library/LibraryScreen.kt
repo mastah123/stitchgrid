@@ -178,9 +178,9 @@ fun LibraryScreen(
     if (showCreate) {
         NewPatternDialog(
             onDismiss = { showCreate = false },
-            onCreate = { name, craftType, width, height ->
+            onCreate = { name, craftType, width, height, shape ->
                 showCreate = false
-                viewModel.createPattern(name, craftType, width, height)
+                viewModel.createPattern(name, craftType, width, height, shape)
             },
         )
     }

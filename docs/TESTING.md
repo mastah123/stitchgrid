@@ -8,6 +8,20 @@ gradle testDebugUnitTest
 
 Unit tests cover the data model, the cell and JSON codecs, validation rules, progress bits, entity mapping, and repository logic (using an in-memory fake of the database).
 
+## Manual checklist (1.3.0, Perler beads and board shapes)
+
+Install 1.2.0 first with a pattern, then update to 1.3.0.
+
+- After updating, your patterns are intact and square.
+- New pattern → Perler beads: a "Board shape" choice (Square, Circle, Hexagon) appears. With another craft chosen it disappears again.
+- Circle: one "Diameter" field; creating a 29 gives a round board with the corners dimmed to the background. Hexagon: a "Width" field and a note with the resulting size; the board has a flat top and bottom with the corners cut.
+- Try every tool near the edge and in the corners: nothing can be drawn outside the outline. Fill stays on the board. Brush sizes, mirror, line and rectangle only paint inside.
+- Select all, copy, paste and move: nothing lands outside the outline.
+- Resize a circle larger and smaller: the outline stays, stitches outside it are removed.
+- Library thumbnail shows the shape. The tracker shows the same outline and counts only board cells.
+- Export PNG, PDF and the shopping list: no stitches outside the outline.
+- Back up, delete, restore: the shape comes back.
+
 ## Manual checklist (1.2.0, crafts)
 
 - New pattern → the craft list has Pixel art. Create one of each craft and open the editor.

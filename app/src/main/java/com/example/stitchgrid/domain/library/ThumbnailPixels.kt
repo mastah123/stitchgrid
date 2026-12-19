@@ -7,6 +7,9 @@ class Thumbnail(val width: Int, val height: Int, val argb: IntArray)
 
 object ThumbnailPixels {
     const val EMPTY_COLOR: Int = 0xFFF2F2F2.toInt()
+
+    /** Cells outside the board shape stay transparent. */
+    const val OUTSIDE_COLOR: Int = 0
     const val DEFAULT_SIZE = 96
 
     /**
@@ -29,6 +32,7 @@ object ThumbnailPixels {
                 val cell = cy * pattern.width + cx
                 val value = pattern.cells[cell].toInt()
                 val color = when {
+                    !pattern.shape.contains(pattern.width, pattern.height, cx, cy) -> OUTSIDE_COLOR
                     value > 0 && value <= pattern.palette.size -> opaque(pattern.palette[value - 1].argb)
                     else -> partialColor[cell] ?: EMPTY_COLOR
                 }

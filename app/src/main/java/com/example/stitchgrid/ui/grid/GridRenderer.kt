@@ -35,6 +35,8 @@ class GridColors(
     val dim: Color,
     val text: Color,
     val label: Color,
+    /** Cells outside the board shape (circle, hexagon). */
+    val outside: Color,
 )
 
 @Composable
@@ -50,6 +52,7 @@ fun rememberGridColors(): GridColors {
             dim = scheme.background.copy(alpha = 0.6f),
             text = scheme.onSurface,
             label = scheme.surface.copy(alpha = 0.85f),
+            outside = scheme.background,
         )
     }
 }

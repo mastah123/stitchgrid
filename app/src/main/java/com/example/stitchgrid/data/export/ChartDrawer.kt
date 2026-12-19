@@ -50,6 +50,7 @@ class ChartDrawer(private val pattern: Pattern, private val showSymbols: Boolean
             for (x in tile.x0 until tile.x1) {
                 val v = pattern.cells[y * pattern.width + x].toInt()
                 if (v <= 0 || v > pattern.palette.size) continue
+                if (!pattern.shape.contains(pattern.width, pattern.height, x, y)) continue
                 val color = pattern.palette[v - 1]
                 fill.color = color.argb
                 canvas.drawRect(x * cell, y * cell, (x + 1) * cell, (y + 1) * cell, fill)

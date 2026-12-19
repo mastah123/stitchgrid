@@ -9,6 +9,7 @@ import com.example.stitchgrid.domain.CraftType
 import com.example.stitchgrid.domain.capabilities
 import com.example.stitchgrid.domain.PartialKind
 import com.example.stitchgrid.domain.Pattern
+import com.example.stitchgrid.domain.PatternShape
 import com.example.stitchgrid.domain.ThreadColor
 import com.example.stitchgrid.domain.editor.MirrorMode
 import com.example.stitchgrid.domain.editor.PatternEditor
@@ -49,6 +50,7 @@ class EditorViewModel(
     private var partialKind = PartialKind.HALF_SLASH
     private var brushSize = 1
     private var craft = CraftType.OTHER
+    private var shape = PatternShape.SQUARE
     private var backstitchStart: GridTouch? = null
     private var backstitchMoved = false
     private var selection: SelectionController? = null
@@ -77,6 +79,7 @@ class EditorViewModel(
                     install(pattern)
                     name = pattern.name
                     craft = pattern.craftType
+                    shape = pattern.shape
                     selectedColor = if (pattern.palette.isEmpty()) -1 else 0
                     publish()
                 }
@@ -409,6 +412,7 @@ class EditorViewModel(
                 revision = e.revision,
                 brushSize = brushSize,
                 craft = craft.capabilities(),
+                shape = shape,
             ),
         )
     }

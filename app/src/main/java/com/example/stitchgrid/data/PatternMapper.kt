@@ -6,6 +6,7 @@ import com.example.stitchgrid.data.db.PatternEntity
 import com.example.stitchgrid.data.db.PatternSummaryRow
 import com.example.stitchgrid.domain.CraftType
 import com.example.stitchgrid.domain.Pattern
+import com.example.stitchgrid.domain.PatternShape
 import com.example.stitchgrid.domain.PatternSummary
 
 fun Pattern.toEntity(): PatternEntity = PatternEntity(
@@ -25,6 +26,7 @@ fun Pattern.toEntity(): PatternEntity = PatternEntity(
     doneCount = doneCount,
     folder = folder,
     trackedMillis = trackedMillis,
+    shape = shape.name,
 )
 
 fun PatternEntity.toDomain(): Pattern = Pattern(
@@ -42,6 +44,7 @@ fun PatternEntity.toDomain(): Pattern = Pattern(
     updatedAt = updatedAt,
     folder = folder,
     trackedMillis = trackedMillis,
+    shape = PatternShape.fromName(shape),
 )
 
 fun PatternSummaryRow.toDomain(): PatternSummary = PatternSummary(

@@ -3,6 +3,7 @@ package com.example.stitchgrid.ui.track
 import com.example.stitchgrid.domain.Backstitch
 import com.example.stitchgrid.domain.PaletteColor
 import com.example.stitchgrid.domain.PartialStitch
+import com.example.stitchgrid.domain.PatternShape
 import com.example.stitchgrid.domain.editor.GridPoint
 import com.example.stitchgrid.domain.tracking.TrackingSettings
 
@@ -38,6 +39,7 @@ data class TrackUiState(
     val trackedMillis: Long = 0,
     /** False while the timer is stopped because nothing has been tapped for a while. */
     val timerRunning: Boolean = false,
+    val shape: PatternShape = PatternShape.SQUARE,
 )
 
 sealed interface TrackLoadState {

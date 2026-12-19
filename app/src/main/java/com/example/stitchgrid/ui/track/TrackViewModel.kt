@@ -208,6 +208,7 @@ class TrackViewModel(
                 revision = s.revision,
                 trackedMillis = savedMillis + timer.pendingMs(now),
                 timerRunning = timer.isCounting(now),
+                shape = p.shape,
             ),
         )
     }

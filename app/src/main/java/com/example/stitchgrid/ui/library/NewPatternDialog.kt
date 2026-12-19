@@ -30,22 +30,30 @@ import androidx.compose.ui.unit.dp
 import com.example.stitchgrid.R
 import com.example.stitchgrid.domain.CraftType
 import com.example.stitchgrid.domain.PatternRules
+import com.example.stitchgrid.domain.PatternShape
 import com.example.stitchgrid.ui.SizeField
 import com.example.stitchgrid.ui.labelRes
 
 @Composable
 fun NewPatternDialog(
     onDismiss: () -> Unit,
-    onCreate: (name: String, craftType: CraftType, width: Int, height: Int) -> Unit,
+    onCreate: (name: String, craftType: CraftType, width: Int, height: Int, shape: PatternShape) -> Unit,
 ) {
     var name by rememberSaveable { mutableStateOf("") }
     var craftName by rememberSaveable { mutableStateOf(CraftType.CROSS_STITCH.name) }
+    var shapeName by rememberSaveable { mutableStateOf(PatternShape.SQUARE.name) }
     var widthText by rememberSaveable { mutableStateOf(CraftType.CROSS_STITCH.defaultWidth.toString()) }
     var heightText by rememberSaveable { mutableStateOf(CraftType.CROSS_STITCH.defaultHeight.toString()) }
 
     val craft = CraftType.fromName(craftName)
+    // Only Perler beads come on boards of different shapes.
+    val shape = if (craft == CraftType.PERLER) PatternShape.fromName(shapeName) else PatternShape.SQUARE
     val width = PatternRules.parseSize(widthText)
-    val height = PatternRules.parseSize(heightText)
+    // A circle is as high as it is wide, a hexagon's height follows from its width.
+    val height = when (shape) {
+        PatternShape.SQUARE -> PatternRules.parseSize(heightText)
+        else -> width?.let { shape.heightFor(it).coerceIn(PatternRules.MIN_SIZE, PatternRules.MAX_SIZE) }
+    }
     val canCreate = PatternRules.isValidName(name) && width != null && height != null
 
     AlertDialog(
@@ -63,46 +71,62 @@ fun NewPatternDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (shape == PatternShape.SQUARE) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        SizeField(
+                            value = widthText,
+                            labelRes = R.string.field_width,
+                            onValueChange = { widthText = it },
+                            modifier = Modifier.weight(1f),
+                        )
+                        SizeField(
+                            value = heightText,
+                            labelRes = R.string.field_height,
+                            onValueChange = { heightText = it },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                } else {
                     SizeField(
                         value = widthText,
-                        labelRes = R.string.field_width,
+                        labelRes = if (shape == PatternShape.CIRCLE) R.string.field_diameter else R.string.field_width,
                         onValueChange = { widthText = it },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.fillMaxWidth(),
                     )
-                    SizeField(
-                        value = heightText,
-                        labelRes = R.string.field_height,
-                        onValueChange = { heightText = it },
-                        modifier = Modifier.weight(1f),
-                    )
+                    if (shape == PatternShape.HEXAGON && width != null && height != null) {
+                        Text(
+                            text = stringResource(R.string.shape_hexagon_size, width, height),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
                 Text(
                     text = stringResource(R.string.field_craft),
                     style = MaterialTheme.typography.labelLarge,
                 )
-                Column(modifier = Modifier.selectableGroup()) {
-                    CraftType.entries.forEach { type ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp)
-                                .selectable(
-                                    selected = type == craft,
-                                    onClick = {
-                                        craftName = type.name
-                                        widthText = type.defaultWidth.toString()
-                                        heightText = type.defaultHeight.toString()
-                                    },
-                                    role = Role.RadioButton,
-                                ),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            RadioButton(selected = type == craft, onClick = null)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(type.labelRes()))
-                        }
-                    }
+                OptionGroup(
+                    options = CraftType.entries,
+                    selected = craft,
+                    label = { stringResource(it.labelRes()) },
+                    onSelect = { type ->
+                        craftName = type.name
+                        widthText = type.defaultWidth.toString()
+                        heightText = type.defaultHeight.toString()
+                        if (type != CraftType.PERLER) shapeName = PatternShape.SQUARE.name
+                    },
+                )
+                if (craft == CraftType.PERLER) {
+                    Text(
+                        text = stringResource(R.string.field_shape),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                    OptionGroup(
+                        options = PatternShape.entries,
+                        selected = shape,
+                        label = { stringResource(it.labelRes()) },
+                        onSelect = { shapeName = it.name },
+                    )
                 }
             }
         },
@@ -110,7 +134,7 @@ fun NewPatternDialog(
             TextButton(
                 onClick = {
                     if (width != null && height != null && PatternRules.isValidName(name)) {
-                        onCreate(name, craft, width, height)
+                        onCreate(name, craft, width, height, shape)
                     }
                 },
                 enabled = canCreate,
@@ -120,4 +144,29 @@ fun NewPatternDialog(
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
+}
+
+/** A group of radio buttons, one per option. */
+@Composable
+private fun <T> OptionGroup(
+    options: List<T>,
+    selected: T,
+    label: @Composable (T) -> String,
+    onSelect: (T) -> Unit,
+) {
+    Column(modifier = Modifier.selectableGroup()) {
+        options.forEach { option ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .selectable(selected = option == selected, onClick = { onSelect(option) }, role = Role.RadioButton),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RadioButton(selected = option == selected, onClick = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(label(option))
+            }
+        }
+    }
 }

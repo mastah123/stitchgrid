@@ -31,6 +31,7 @@ import com.example.stitchgrid.ui.grid.Viewport
 import com.example.stitchgrid.ui.grid.drawBackstitches
 import com.example.stitchgrid.ui.grid.drawPartials
 import com.example.stitchgrid.ui.grid.drawGridNumbers
+import com.example.stitchgrid.ui.grid.drawOutsideShape
 import com.example.stitchgrid.ui.grid.drawPatternGrid
 import com.example.stitchgrid.ui.grid.rememberGridColors
 import com.example.stitchgrid.ui.grid.rememberPaletteVisuals
@@ -106,6 +107,7 @@ fun GridCanvas(
             },
     ) {
         drawPatternGrid(viewport, state.width, state.height, state.cells, visuals, state.showGrid, colors)
+        drawOutsideShape(viewport, state.width, state.height, state.shape, colors)
         drawPartials(viewport, state.partials, visuals.colors, colors)
         drawBackstitches(viewport, state.backstitches, visuals.colors, colors)
 
