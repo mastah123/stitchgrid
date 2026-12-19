@@ -27,7 +27,7 @@ class EditorMenuActions(
 /** The items of the editor's three-dot menu. Each item closes the menu, then acts. */
 @Composable
 fun ColumnScope.EditorMenuItems(state: EditorUiState, actions: EditorMenuActions, dismiss: () -> Unit) {
-    MenuItem(stringResource(R.string.action_track), dismiss = dismiss, onClick = actions.onTrack)
+    if (state.craft.tracking) MenuItem(stringResource(R.string.action_track), dismiss = dismiss, onClick = actions.onTrack)
     MenuItem(stringResource(R.string.menu_export), dismiss = dismiss, onClick = actions.onExport)
     MenuItem(stringResource(R.string.menu_resize), dismiss = dismiss, onClick = actions.onResize)
     MenuItem(
@@ -42,7 +42,9 @@ fun ColumnScope.EditorMenuItems(state: EditorUiState, actions: EditorMenuActions
         dismiss = dismiss,
         onClick = actions.onMirror,
     )
-    MenuItem(stringResource(R.string.option_symbols), checked = state.showSymbols, dismiss = dismiss, onClick = actions.onSymbols)
+    if (state.craft.symbols) {
+        MenuItem(stringResource(R.string.option_symbols), checked = state.showSymbols, dismiss = dismiss, onClick = actions.onSymbols)
+    }
     MenuItem(stringResource(R.string.option_numbers), checked = state.showNumbers, dismiss = dismiss, onClick = actions.onNumbers)
     MenuItem(stringResource(R.string.option_grid), checked = state.showGrid, dismiss = dismiss, onClick = actions.onGrid)
     MenuItem(stringResource(R.string.action_fit), dismiss = dismiss, onClick = actions.onFit)

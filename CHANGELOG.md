@@ -7,6 +7,21 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-19
+
+### Added
+- "Pixel art" as a craft type when creating or importing a pattern.
+
+### Changed
+- Each craft now shows only the functions it uses:
+  - Half / quarter stitches and Backstitch: cross stitch only.
+  - Tracking (Track in the editor and library menus, progress bar, time, speed and stitch count in details): every craft except pixel art.
+  - Show symbols: every craft except pixel art.
+  - Everything else (drawing tools, brush sizes, selection, resize, replace color, export, backup) is the same for all crafts.
+- Existing patterns keep their data. A non-cross-stitch pattern that already has half stitches or backstitches still shows and exports them, but the tools to add more are hidden.
+- The color strip at the top of the editor is thinner: smaller circles, less padding and a slimmer arrow.
+- Unit tests for the craft functions.
+
 ## [1.1.0] - 2026-12-19
 
 ### Changed

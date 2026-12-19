@@ -56,12 +56,12 @@ fun ColorStrip(
                     text = stringResource(R.string.palette_empty_hint),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 )
             } else {
                 LazyRow(
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     itemsIndexed(palette) { index, color ->
                         ColorCircle(
@@ -80,7 +80,7 @@ fun ColorStrip(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(32.dp)
+                .height(20.dp)
                 .clickable(role = Role.Button, onClick = onToggle)
                 .semantics { contentDescription = toggleLabel },
             contentAlignment = Alignment.Center,
@@ -88,6 +88,7 @@ fun ColorStrip(
             Icon(
                 painter = painterResource(if (expanded) R.drawable.ic_expand_less else R.drawable.ic_expand_more),
                 contentDescription = null,
+                modifier = Modifier.size(20.dp),
             )
         }
     }
@@ -111,11 +112,11 @@ private fun ColorCircle(
     val description = stringResource(R.string.palette_swatch_description, number, label)
     Box(
         modifier = Modifier
-            .size(48.dp)
+            .size(34.dp)
             .clip(CircleShape)
             .background(Color(color.argb))
             .border(
-                width = if (selected) 4.dp else 1.dp,
+                width = if (selected) 3.dp else 1.dp,
                 color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                 shape = CircleShape,
             )
@@ -133,7 +134,7 @@ private fun ColorCircle(
         if (showSymbol) {
             Text(
                 text = color.symbol,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.labelLarge,
                 color = if (ColorMath.isLight(color.argb)) Color.Black else Color.White,
             )
         }

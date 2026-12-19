@@ -3,6 +3,7 @@ package com.example.stitchgrid.domain
 /** The craft a pattern is made for. Each craft carries sensible default grid sizes. */
 enum class CraftType(val defaultWidth: Int, val defaultHeight: Int) {
     CROSS_STITCH(50, 50),
+    PIXEL(32, 32),
     CROCHET(60, 60),
     BEADING(30, 60),
     EMBROIDERY(50, 50),

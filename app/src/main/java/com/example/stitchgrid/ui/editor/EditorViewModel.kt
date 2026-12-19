@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.stitchgrid.data.PatternRepository
 import com.example.stitchgrid.data.ThreadPalettes
 import com.example.stitchgrid.domain.Anchor
+import com.example.stitchgrid.domain.CraftType
+import com.example.stitchgrid.domain.capabilities
 import com.example.stitchgrid.domain.PartialKind
 import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.ThreadColor
@@ -46,6 +48,7 @@ class EditorViewModel(
     private var showNumbers = true
     private var partialKind = PartialKind.HALF_SLASH
     private var brushSize = 1
+    private var craft = CraftType.OTHER
     private var backstitchStart: GridTouch? = null
     private var backstitchMoved = false
     private var selection: SelectionController? = null
@@ -73,6 +76,7 @@ class EditorViewModel(
                 } else {
                     install(pattern)
                     name = pattern.name
+                    craft = pattern.craftType
                     selectedColor = if (pattern.palette.isEmpty()) -1 else 0
                     publish()
                 }
@@ -404,6 +408,7 @@ class EditorViewModel(
                 canRedo = e.canRedo,
                 revision = e.revision,
                 brushSize = brushSize,
+                craft = craft.capabilities(),
             ),
         )
     }

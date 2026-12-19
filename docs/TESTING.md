@@ -8,6 +8,15 @@ gradle testDebugUnitTest
 
 Unit tests cover the data model, the cell and JSON codecs, validation rules, progress bits, entity mapping, and repository logic (using an in-memory fake of the database).
 
+## Manual checklist (1.2.0, crafts)
+
+- New pattern → the craft list has Pixel art. Create one of each craft and open the editor.
+- Cross stitch: pencil options show Fill and Half / quarter; line options show Backstitch; the menu has Track and Symbols.
+- Crochet, Beading, Embroidery, Other: no Half / quarter and no Backstitch; Track and Symbols are there.
+- Pixel art: no Half / quarter, no Backstitch, no Track, no Symbols in the editor menu. In the library the pattern shows no progress bar and its menu has no Track. Details show only craft, size and dates.
+- Import an image as Pixel art: it opens in the editor with the same limited functions.
+- The color strip at the top is slim; colors are still easy to tap and the arrow hides it.
+
 ## Manual checklist (1.1.0, editor layout)
 
 - Top bar shows back, undo, redo and a three-dot menu. Undo and redo are greyed out when unavailable and work.

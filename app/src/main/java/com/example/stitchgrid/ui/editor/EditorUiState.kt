@@ -1,6 +1,9 @@
 package com.example.stitchgrid.ui.editor
 
 import com.example.stitchgrid.domain.Backstitch
+import com.example.stitchgrid.domain.CraftCapabilities
+import com.example.stitchgrid.domain.CraftType
+import com.example.stitchgrid.domain.capabilities
 import com.example.stitchgrid.domain.PaletteColor
 import com.example.stitchgrid.domain.PartialKind
 import com.example.stitchgrid.domain.PartialStitch
@@ -35,6 +38,8 @@ data class EditorUiState(
     val revision: Int,
     /** Size of the pencil and eraser brush, 1 to 3 cells. */
     val brushSize: Int = 1,
+    /** What the craft of this pattern allows; hides functions it does not use. */
+    val craft: CraftCapabilities = CraftType.CROSS_STITCH.capabilities(),
 )
 
 sealed interface EditorLoadState {

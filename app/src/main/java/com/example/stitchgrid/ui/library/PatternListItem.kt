@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.stitchgrid.R
 import com.example.stitchgrid.domain.PatternSummary
+import com.example.stitchgrid.domain.capabilities
 import com.example.stitchgrid.ui.labelRes
 import com.example.stitchgrid.ui.progressText
 import com.example.stitchgrid.ui.sizeText
@@ -90,7 +91,7 @@ fun PatternListItem(
                     )
                 }
                 Spacer(modifier = Modifier.height(8.dp))
-                ProgressRow(summary)
+                if (summary.craftType.capabilities().tracking) ProgressRow(summary)
             }
             Box {
                 IconButton(onClick = { menuOpen = true }) {
@@ -100,13 +101,15 @@ fun PatternListItem(
                     )
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.action_track)) },
-                        onClick = {
-                            menuOpen = false
-                            onTrack()
-                        },
-                    )
+                    if (summary.craftType.capabilities().tracking) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.action_track)) },
+                            onClick = {
+                                menuOpen = false
+                                onTrack()
+                            },
+                        )
+                    }
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.menu_export)) },
                         onClick = {

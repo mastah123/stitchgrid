@@ -54,7 +54,7 @@ fun ToolOptions(
                     onTool(Tool.PENCIL)
                 }
                 ToolOption(Tool.FILL, state, onTool)
-                ToolOption(Tool.PARTIAL, state, onTool)
+                if (state.craft.halfAndQuarterStitches) ToolOption(Tool.PARTIAL, state, onTool)
             }
 
             ToolGroup.ERASE -> Pill { BrushSizes(state.brushSize, selectedTool = true, onSelect = onBrushSize) }
@@ -62,7 +62,7 @@ fun ToolOptions(
             ToolGroup.SHAPE -> Pill {
                 ToolOption(Tool.LINE, state, onTool)
                 ToolOption(Tool.RECTANGLE, state, onTool)
-                ToolOption(Tool.BACKSTITCH, state, onTool)
+                if (state.craft.backstitch) ToolOption(Tool.BACKSTITCH, state, onTool)
                 if (state.tool == Tool.RECTANGLE) {
                     PillOption(
                         label = stringResource(R.string.option_filled),

@@ -31,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.stitchgrid.R
 import com.example.stitchgrid.domain.PatternStats
 import com.example.stitchgrid.domain.PatternSummary
+import com.example.stitchgrid.domain.capabilities
 import com.example.stitchgrid.ui.durationText
 import com.example.stitchgrid.ui.formatDateTime
 import com.example.stitchgrid.ui.labelRes
@@ -92,22 +93,24 @@ private fun DetailsContent(summary: PatternSummary) {
     ) {
         DetailRow(stringResource(R.string.details_craft), stringResource(summary.craftType.labelRes()))
         DetailRow(stringResource(R.string.details_size), summary.sizeText())
-        DetailRow(stringResource(R.string.details_stitches), summary.stitchCount.toString())
-        DetailRow(stringResource(R.string.details_progress), summary.progressText())
-        val stats = PatternStats.of(summary.trackedMillis, summary.doneCount, summary.stitchCount)
-        DetailRow(stringResource(R.string.details_time), durationText(stats.trackedMillis))
-        stats.stitchesPerHour?.let {
-            DetailRow(stringResource(R.string.details_speed), stringResource(R.string.details_speed_value, it))
-        }
-        stats.remainingMillis?.let {
-            DetailRow(stringResource(R.string.details_remaining), durationText(it))
-        }
-        if (stats.stitchesPerHour == null && summary.stitchCount > summary.doneCount) {
-            Text(
-                text = stringResource(R.string.details_stats_note),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        if (summary.craftType.capabilities().tracking) {
+            DetailRow(stringResource(R.string.details_stitches), summary.stitchCount.toString())
+            DetailRow(stringResource(R.string.details_progress), summary.progressText())
+            val stats = PatternStats.of(summary.trackedMillis, summary.doneCount, summary.stitchCount)
+            DetailRow(stringResource(R.string.details_time), durationText(stats.trackedMillis))
+            stats.stitchesPerHour?.let {
+                DetailRow(stringResource(R.string.details_speed), stringResource(R.string.details_speed_value, it))
+            }
+            stats.remainingMillis?.let {
+                DetailRow(stringResource(R.string.details_remaining), durationText(it))
+            }
+            if (stats.stitchesPerHour == null && summary.stitchCount > summary.doneCount) {
+                Text(
+                    text = stringResource(R.string.details_stats_note),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         DetailRow(stringResource(R.string.details_created), formatDateTime(summary.createdAt))
         DetailRow(stringResource(R.string.details_updated), formatDateTime(summary.updatedAt))

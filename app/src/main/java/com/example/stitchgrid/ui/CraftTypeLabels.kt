@@ -7,6 +7,7 @@ import com.example.stitchgrid.domain.CraftType
 @StringRes
 fun CraftType.labelRes(): Int = when (this) {
     CraftType.CROSS_STITCH -> R.string.craft_cross_stitch
+    CraftType.PIXEL -> R.string.craft_pixel
     CraftType.CROCHET -> R.string.craft_crochet
     CraftType.BEADING -> R.string.craft_beading
     CraftType.EMBROIDERY -> R.string.craft_embroidery
