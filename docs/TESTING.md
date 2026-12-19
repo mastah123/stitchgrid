@@ -13,7 +13,7 @@ Unit tests cover the data model, the cell and JSON codecs, validation rules, pro
 Install 1.2.0 first with a pattern, then update to 1.3.0.
 
 - After updating, your patterns are intact and square.
-- New pattern → Create canvas → Perler beads: "Circular canvas" and "Hexagonal canvas" rows appear. With another craft chosen they disappear.
+- New pattern → Perler beads: a "Board shape" drop-down (Square, Circle, Hexagon) appears. With another craft chosen it disappears again.
 - Circle: one "Diameter" field; creating a 29 gives a round board with the corners dimmed to the background. Hexagon: a "Width" field and a note with the resulting size; the board has a flat top and bottom with the corners cut.
 - Try every tool near the edge and in the corners: nothing can be drawn outside the outline. Fill stays on the board. Brush sizes, mirror, line and rectangle only paint inside.
 - Select all, copy, paste and move: nothing lands outside the outline.
@@ -97,16 +97,15 @@ Use a pattern with several colors, a half stitch and a backstitch, and some tick
 - Choose a non-backup file (for example a photo): "not a StitchGrid backup". Edit the backup in a text editor to damage it: "damaged".
 - Set the reminder to weekly, then (with a backup older than a week) return to the library: the banner shows; "Later" hides it; "Back up" opens the screen. Never hides it.
 
-## Manual checklist (1.4.0, Create canvas)
+## Manual checklist (1.5.0, New pattern and pixel-art import)
 
-- Library → New pattern opens "Create canvas" with a name field, craft chips and the size list. Back returns to the library.
-- Tapping "Standard size", a preset (8 … 250) or Custom size (valid numbers) creates the pattern and opens the editor. Back from the editor goes to the library, not to Create canvas.
-- With the name field empty, the size rows do nothing and the field shows an error.
-- Custom size with 0 or 251 keeps "Create" disabled.
-- Circular canvas (diameter 29) and Hexagonal canvas (width 29, shows the height) exist only with Perler beads.
-- Import image asks "Import pixel art" or "Import normal image". Cancel closes the dialog.
-- Pixel art: pick a scaled-up pixel picture. The screen shows "Detected grid: W × H", the craft is Pixel art, and the preview matches the picture. Turn "Detect grid automatically" off to get the size slider.
-- Pixel art with a photo shows "No grid found" and falls back to the normal size.
+- Library → New pattern: Craft, Size (and for Perler beads Board shape) are drop-down lists. The size list has Standard, 8 × 8 … 250 × 250 and Custom size.
+- Custom size shows width and height fields; 0 or 251 keeps "Create" disabled. With Circle only a diameter field shows, with Hexagon a width field and the derived height.
+- Create with a preset: the editor opens with that size. Back goes to the library.
+- Library → Import image asks "Import pixel art" or "Import normal image". Cancel closes the dialog.
+- Pixel art, picture of scaled-up pixels: "Detected grid: W × H" matches the cell count, craft is Pixel art, preview matches. Also try a chart with grid lines, a bead picture and a stitched-fabric picture, cropped to the grid.
+- Pixel art with a photo shows "No grid found". Turning off "Detect grid automatically" shows the size slider.
+- Changing the crop re-detects the grid. Changing other options does not change the grid.
 - Normal image behaves as in 0.6.0 below.
 
 ## Manual checklist (0.6.0, image import)
@@ -252,7 +251,7 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] The first screen shows "No patterns yet" and a "New pattern" button.
 
 ### Create a pattern
-- [ ] Tapping "New pattern" opens the Create canvas screen with Cross stitch selected.
+- [ ] Tapping "New pattern" opens the dialog with Cross stitch selected and 50 × 50.
 - [ ] "Create" is disabled while the name is empty or only spaces.
 - [ ] Choosing another craft changes the width and height to that craft's defaults.
 - [ ] A width or height of 0 or 251 shows an error and disables "Create".

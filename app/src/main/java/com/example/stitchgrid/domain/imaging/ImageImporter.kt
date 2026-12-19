@@ -42,7 +42,7 @@ object ImageImporter {
             source.height,
             options.longSide ?: min(AUTO_LONG_SIDE, max(source.width, source.height)),
         )
-        val image = ImageScaler.scale(source, w, h)
+        val image = if (source.width == w && source.height == h) source else ImageScaler.scale(source, w, h)
 
         val background = if (options.removeBackground) BackgroundRemover.mask(image, options.backgroundTolerance) else null
         val skip = BooleanArray(w * h) { i -> !BackgroundRemover.isOpaque(image.pixels[i]) || background?.get(i) == true }

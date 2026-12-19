@@ -23,6 +23,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,6 +39,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.stitchgrid.R
+import com.example.stitchgrid.ui.importer.ImportMode
+import com.example.stitchgrid.ui.importer.ImportTypeDialog
 import com.example.stitchgrid.domain.PatternSummary
 import com.example.stitchgrid.domain.library.LibraryFilter
 import androidx.compose.ui.graphics.ImageBitmap
@@ -49,7 +52,7 @@ fun LibraryScreen(
     onOpenPattern: (Long) -> Unit,
     onOpenDetails: (Long) -> Unit,
     onOpenTracker: (Long) -> Unit,
-    onNewPattern: () -> Unit,
+    onImportImage: (ImportMode) -> Unit,
     onExport: (Long) -> Unit,
     onOpenBackup: () -> Unit,
     onOpenPrivacy: () -> Unit,
@@ -64,6 +67,8 @@ fun LibraryScreen(
 
     LaunchedEffect(Unit) { viewModel.refreshReminder() }
 
+    var showCreate by rememberSaveable { mutableStateOf(false) }
+    var showImportType by rememberSaveable { mutableStateOf(false) }
     var renameId by rememberSaveable { mutableStateOf<Long?>(null) }
     var deleteId by rememberSaveable { mutableStateOf<Long?>(null) }
     var moveId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -83,6 +88,7 @@ fun LibraryScreen(
                 TopAppBar(
                     title = { Text(stringResource(R.string.library_title)) },
                     actions = {
+                        TextButton(onClick = { showImportType = true }) { Text(stringResource(R.string.library_import_image)) }
                         IconButton(onClick = { menuOpen = true }) {
                             Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.menu_more))
                         }
@@ -112,7 +118,7 @@ fun LibraryScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                onClick = onNewPattern,
+                onClick = { showCreate = true },
                 icon = { Icon(Icons.Default.Add, contentDescription = null) },
                 text = { Text(stringResource(R.string.library_new_pattern)) },
             )
@@ -171,6 +177,26 @@ fun LibraryScreen(
     }
 
     val patterns = (state as? LibraryUiState.Loaded)?.patterns.orEmpty()
+
+    if (showCreate) {
+        NewPatternDialog(
+            onDismiss = { showCreate = false },
+            onCreate = { name, craftType, width, height, shape ->
+                showCreate = false
+                viewModel.createPattern(name, craftType, width, height, shape)
+            },
+        )
+    }
+
+    if (showImportType) {
+        ImportTypeDialog(
+            onDismiss = { showImportType = false },
+            onChoose = { mode ->
+                showImportType = false
+                onImportImage(mode)
+            },
+        )
+    }
 
     moveId?.let { id ->
         patterns.firstOrNull { it.id == id }?.let { target ->

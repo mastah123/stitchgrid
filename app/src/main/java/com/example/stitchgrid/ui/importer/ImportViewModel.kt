@@ -10,9 +10,11 @@ import com.example.stitchgrid.domain.CraftType
 import com.example.stitchgrid.domain.PatternRules
 import com.example.stitchgrid.domain.ThreadColor
 import com.example.stitchgrid.domain.imaging.CropRect
+import com.example.stitchgrid.domain.imaging.DetectedGrid
 import com.example.stitchgrid.domain.imaging.ImageImporter
 import com.example.stitchgrid.domain.imaging.ImportOptions
 import com.example.stitchgrid.domain.imaging.PixelGridDetector
+import com.example.stitchgrid.domain.imaging.RgbaImage
 import com.example.stitchgrid.domain.SymbolPool
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -49,6 +51,7 @@ class ImportViewModel(
     private val pixelArt = mode == ImportMode.PIXEL_ART
     private var threads: List<ThreadColor> = emptyList()
     private var recomputeJob: Job? = null
+    private var gridCache: GridCache? = null
 
     init {
         viewModelScope.launch {
@@ -176,11 +179,12 @@ class ImportViewModel(
         recomputeJob = viewModelScope.launch {
             if (!immediately) delay(DEBOUNCE_MS)
             val snapshot = ready() ?: return@launch
-            val cropped = snapshot.image.cropped(snapshot.crop)
-            val grid = if (snapshot.pixelArt && snapshot.autoSize) {
-                withContext(Dispatchers.Default) { PixelGridDetector.detect(cropped) }
-            } else {
-                null
+            var cropped = snapshot.image.cropped(snapshot.crop)
+            var grid: DetectedGrid? = null
+            if (snapshot.pixelArt && snapshot.autoSize) {
+                val found = detectGrid(snapshot.image, snapshot.crop, cropped)
+                grid = found?.first
+                if (found != null) cropped = found.second
             }
             val options = ImportOptions(
                 longSide = if (snapshot.autoSize) null else snapshot.longSide,
@@ -196,6 +200,19 @@ class ImportViewModel(
             _state.value = ImportUiState.Ready(latest.copy(result = result, detectedGrid = grid, busy = false))
         }
     }
+
+    /** The grid of the cropped picture and one pixel per cell. Remembered until the picture or crop changes. */
+    private suspend fun detectGrid(image: RgbaImage, crop: CropRect, cropped: RgbaImage): Pair<DetectedGrid, RgbaImage>? {
+        val cache = gridCache
+        if (cache != null && cache.image === image && cache.crop == crop) return cache.found
+        val found = withContext(Dispatchers.Default) {
+            PixelGridDetector.detect(cropped)?.let { it to PixelGridDetector.sample(cropped, it) }
+        }
+        gridCache = GridCache(image, crop, found)
+        return found
+    }
+
+    private class GridCache(val image: RgbaImage, val crop: CropRect, val found: Pair<DetectedGrid, RgbaImage>?)
 
     companion object {
         const val MIN_SIDE = 8

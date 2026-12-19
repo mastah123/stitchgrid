@@ -22,8 +22,6 @@ import com.example.stitchgrid.ui.importer.ImportScreen
 import com.example.stitchgrid.ui.privacy.PrivacyScreen
 import com.example.stitchgrid.ui.importer.ImportMode
 import com.example.stitchgrid.ui.importer.ImportViewModel
-import com.example.stitchgrid.ui.create.CreateCanvasScreen
-import com.example.stitchgrid.ui.create.CreateCanvasViewModel
 import com.example.stitchgrid.ui.library.LibraryScreen
 import com.example.stitchgrid.ui.library.LibraryViewModel
 import com.example.stitchgrid.ui.simpleFactory
@@ -32,7 +30,6 @@ import com.example.stitchgrid.ui.track.TrackViewModel
 
 private object Routes {
     const val LIBRARY = "library"
-    const val CREATE = "create"
     const val ARG_MODE = "mode"
     const val IMPORT = "import/{$ARG_MODE}"
     const val BACKUP = "backup"
@@ -68,7 +65,7 @@ fun AppNavHost(container: AppContainer) {
                 onOpenPattern = { id -> navController.navigate(Routes.editor(id)) },
                 onOpenDetails = { id -> navController.navigate(Routes.details(id)) },
                 onOpenTracker = { id -> navController.navigate(Routes.track(id)) },
-                onNewPattern = { navController.navigate(Routes.CREATE) },
+                onImportImage = { mode -> navController.navigate(Routes.import(mode)) },
                 onExport = { id -> navController.navigate(Routes.export(id)) },
                 onOpenBackup = { navController.navigate(Routes.BACKUP) },
                 onOpenPrivacy = { navController.navigate(Routes.PRIVACY) },
@@ -112,20 +109,6 @@ fun AppNavHost(container: AppContainer) {
                 },
             )
             ExportScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
-        }
-        composable(Routes.CREATE) {
-            val viewModel: CreateCanvasViewModel = viewModel(
-                factory = simpleFactory { CreateCanvasViewModel(container.patternRepository) },
-            )
-            CreateCanvasScreen(
-                viewModel = viewModel,
-                defaultName = stringResource(R.string.new_pattern_title),
-                onBack = { navController.popBackStack() },
-                onImport = { mode -> navController.navigate(Routes.import(mode)) },
-                onCreated = { id ->
-                    navController.navigate(Routes.editor(id)) { popUpTo(Routes.LIBRARY) }
-                },
-            )
         }
         composable(
             route = Routes.IMPORT,

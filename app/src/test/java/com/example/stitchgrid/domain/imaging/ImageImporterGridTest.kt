@@ -16,14 +16,13 @@ class ImageImporterGridTest {
     }
 
     @Test
-    fun `detected grid keeps every block color`() {
-        val image = RgbaImage(20, 10, IntArray(200) { i -> if ((i % 20) / 10 == 0) 0xFFFF0000.toInt() else 0xFF0000FF.toInt() })
-        val grid = PixelGridDetector.detect(image)!!
-        val result = ImageImporter.import(image, ImportOptions(gridSize = grid.columns to grid.rows))
-        assertEquals(2, result.width)
-        assertEquals(1, result.height)
-        assertEquals(2, result.palette.size)
-        assertEquals(2, result.cells.map { it.toInt() }.toSet().size)
+    fun `a detected and sampled picture imports one cell per block`() {
+        val image = PixelArtFixtures.picture(10, gridLines = true, noise = 3)
+        val sampled = PixelGridDetector.sample(image, PixelGridDetector.detect(image)!!)
+        val result = ImageImporter.import(sampled, ImportOptions(colorCount = 60, gridSize = sampled.width to sampled.height))
+        assertEquals(PixelArtFixtures.COLUMNS, result.width)
+        assertEquals(PixelArtFixtures.ROWS, result.height)
+        assertEquals(3, result.palette.size)
         assertTrue(result.cells.all { it.toInt() != 0 })
     }
 }
