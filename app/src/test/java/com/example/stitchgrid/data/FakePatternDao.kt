@@ -21,6 +21,8 @@ class FakePatternDao : PatternDao {
     override fun observeSummary(id: Long): Flow<PatternSummaryRow?> =
         rows.map { list -> list.firstOrNull { it.id == id }?.toRow() }
 
+    override suspend fun getAll(): List<PatternEntity> = rows.value.sortedBy { it.id }
+
     override suspend fun getById(id: Long): PatternEntity? = rows.value.firstOrNull { it.id == id }
 
     override suspend fun insert(entity: PatternEntity): Long {

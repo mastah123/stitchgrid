@@ -5,9 +5,13 @@ import androidx.lifecycle.viewModelScope
 import com.example.stitchgrid.data.PatternRepository
 import com.example.stitchgrid.domain.CraftType
 import com.example.stitchgrid.domain.PatternSummary
+import com.example.stitchgrid.domain.backup.BackupReminder
+import com.example.stitchgrid.domain.backup.BackupStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
@@ -25,12 +29,40 @@ sealed interface LibraryUiState {
 /** One-off results shown to the person as a short message. */
 enum class LibraryMessage { CREATED, RENAMED, DUPLICATED, DELETED, ERROR }
 
-class LibraryViewModel(private val repository: PatternRepository) : ViewModel() {
+class LibraryViewModel(
+    private val repository: PatternRepository,
+    private val backupStore: BackupStore? = null,
+    private val clock: () -> Long = System::currentTimeMillis,
+) : ViewModel() {
 
     val uiState: StateFlow<LibraryUiState> = repository.observeSummaries()
         .map<List<PatternSummary>, LibraryUiState> { LibraryUiState.Loaded(it) }
         .catch { emit(LibraryUiState.Failed) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryUiState.Loading)
+
+    private val reminderRefresh = MutableStateFlow(0)
+    private val reminderDismissed = MutableStateFlow(false)
+
+    /** Days since the last backup when a reminder is due and not dismissed, otherwise null. */
+    val backupReminderDays: StateFlow<Int?> = combine(uiState, reminderRefresh, reminderDismissed) { state, _, dismissed ->
+        val store = backupStore
+        val patterns = (state as? LibraryUiState.Loaded)?.patterns
+        if (store == null || patterns == null || dismissed) {
+            null
+        } else {
+            BackupReminder.dueDays(store.lastBackupAt(), patterns.minOfOrNull { it.createdAt }, clock(), store.reminderDays())
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Checks again (for example after coming back from the backup screen). */
+    fun refreshReminder() {
+        reminderRefresh.value++
+    }
+
+    /** Hides the reminder until the app is opened again. */
+    fun dismissReminder() {
+        reminderDismissed.value = true
+    }
 
     private val messageChannel = Channel<LibraryMessage>(Channel.BUFFERED)
     val messages: Flow<LibraryMessage> = messageChannel.receiveAsFlow()

@@ -60,6 +60,15 @@ class PatternRepository(
         return dao.insert(pattern.toEntity())
     }
 
+    /** Every pattern with its full design, oldest first. Used for backups. */
+    suspend fun getAllPatterns(): List<Pattern> = dao.getAll().map { it.toDomain() }
+
+    /** Adds [patterns] as new patterns (their ids are ignored). Returns how many were added. */
+    suspend fun importPatterns(patterns: List<Pattern>): Int {
+        for (pattern in patterns) dao.insert(pattern.toEntity().copy(id = 0))
+        return patterns.size
+    }
+
     /** Returns false when the name is blank or the pattern no longer exists. */
     suspend fun rename(id: Long, name: String): Boolean {
         if (!PatternRules.isValidName(name)) return false

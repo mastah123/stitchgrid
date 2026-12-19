@@ -14,6 +14,10 @@ import com.example.stitchgrid.ui.details.PatternDetailsScreen
 import com.example.stitchgrid.ui.editor.EditorScreen
 import com.example.stitchgrid.ui.editor.EditorViewModel
 import com.example.stitchgrid.ui.details.PatternDetailsViewModel
+import com.example.stitchgrid.ui.backup.BackupScreen
+import com.example.stitchgrid.ui.backup.BackupViewModel
+import com.example.stitchgrid.ui.export.ExportScreen
+import com.example.stitchgrid.ui.export.ExportViewModel
 import com.example.stitchgrid.ui.importer.ImportScreen
 import com.example.stitchgrid.ui.importer.ImportViewModel
 import com.example.stitchgrid.ui.library.LibraryScreen
@@ -25,7 +29,9 @@ import com.example.stitchgrid.ui.track.TrackViewModel
 private object Routes {
     const val LIBRARY = "library"
     const val IMPORT = "import"
+    const val BACKUP = "backup"
     const val ARG_ID = "id"
+    const val EXPORT = "export/{$ARG_ID}"
     const val DETAILS = "details/{$ARG_ID}"
     const val EDITOR = "editor/{$ARG_ID}"
     const val TRACK = "track/{$ARG_ID}"
@@ -35,6 +41,8 @@ private object Routes {
     fun editor(id: Long) = "editor/$id"
 
     fun track(id: Long) = "track/$id"
+
+    fun export(id: Long) = "export/$id"
 }
 
 @Composable
@@ -44,7 +52,7 @@ fun AppNavHost(container: AppContainer) {
     NavHost(navController = navController, startDestination = Routes.LIBRARY) {
         composable(Routes.LIBRARY) {
             val viewModel: LibraryViewModel = viewModel(
-                factory = simpleFactory { LibraryViewModel(container.patternRepository) },
+                factory = simpleFactory { LibraryViewModel(container.patternRepository, container.backupStore) },
             )
             LibraryScreen(
                 viewModel = viewModel,
@@ -52,6 +60,8 @@ fun AppNavHost(container: AppContainer) {
                 onOpenDetails = { id -> navController.navigate(Routes.details(id)) },
                 onOpenTracker = { id -> navController.navigate(Routes.track(id)) },
                 onImportImage = { navController.navigate(Routes.IMPORT) },
+                onExport = { id -> navController.navigate(Routes.export(id)) },
+                onOpenBackup = { navController.navigate(Routes.BACKUP) },
             )
         }
         composable(
@@ -68,7 +78,26 @@ fun AppNavHost(container: AppContainer) {
                 viewModel = viewModel,
                 onBack = { navController.popBackStack() },
                 onOpenTracker = { navController.navigate(Routes.track(patternId)) },
+                onOpenExport = { navController.navigate(Routes.export(patternId)) },
             )
+        }
+        composable(Routes.BACKUP) {
+            val viewModel: BackupViewModel = viewModel(
+                factory = simpleFactory { BackupViewModel(container.backupService, container.backupStore) },
+            )
+            BackupScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+        }
+        composable(
+            route = Routes.EXPORT,
+            arguments = listOf(navArgument(Routes.ARG_ID) { type = NavType.LongType }),
+        ) { entry ->
+            val patternId = entry.arguments?.getLong(Routes.ARG_ID) ?: return@composable
+            val viewModel: ExportViewModel = viewModel(
+                factory = simpleFactory {
+                    ExportViewModel(container.patternRepository, container.patternExporter, container.backupService, patternId)
+                },
+            )
+            ExportScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
         }
         composable(Routes.IMPORT) {
             val defaultName = stringResource(R.string.import_default_name)

@@ -7,6 +7,14 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-07
+
+### Added
+- Export screen (pattern menu in the library, and More in the editor): save a PNG picture (with or without symbols and grid), a PDF chart (legend pages, then the chart split into numbered pages), a shopping list as text (full, half/quarter stitches and backstitch length per thread), or a single-pattern `.stitchgrid` backup. Files are saved where you choose, with the system file picker; no storage permission.
+- Backup and restore screen (library menu): back up all patterns and progress to one versioned `.stitchgrid` file, and restore from one. Restoring only adds patterns; existing ones are never changed. Files from a newer app version, other files and damaged files are rejected with a clear message.
+- Backup reminder: optional in-app banner in the library (never, weekly or monthly; default monthly) when no backup has been made for that long. It is not a notification and needs no permission.
+- Unit tests for the shopping list, chart paging, backup format (round trip, validation, errors), reminder timing and restoring into the library.
+
 ## [0.6.0] - 2026-12-07
 
 ### Added

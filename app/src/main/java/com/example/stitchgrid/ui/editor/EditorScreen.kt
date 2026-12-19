@@ -44,6 +44,7 @@ fun EditorScreen(
     viewModel: EditorViewModel,
     onBack: () -> Unit,
     onOpenTracker: () -> Unit,
+    onOpenExport: () -> Unit,
 ) {
     val loadState by viewModel.state.collectAsStateWithLifecycle()
     val threadColors by viewModel.threadColors.collectAsStateWithLifecycle()
@@ -91,6 +92,13 @@ fun EditorScreen(
                             Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.menu_more))
                         }
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.menu_export)) },
+                                onClick = {
+                                    menuOpen = false
+                                    onOpenExport()
+                                },
+                            )
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.menu_resize)) },
                                 onClick = {

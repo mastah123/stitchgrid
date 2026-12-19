@@ -20,6 +20,9 @@ interface PatternDao {
     )
     fun observeSummary(id: Long): Flow<PatternSummaryRow?>
 
+    @Query("SELECT * FROM patterns ORDER BY id")
+    suspend fun getAll(): List<PatternEntity>
+
     @Query("SELECT * FROM patterns WHERE id = :id")
     suspend fun getById(id: Long): PatternEntity?
 

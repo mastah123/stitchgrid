@@ -10,6 +10,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.IconButton
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -44,10 +49,17 @@ fun LibraryScreen(
     onOpenDetails: (Long) -> Unit,
     onOpenTracker: (Long) -> Unit,
     onImportImage: () -> Unit,
+    onExport: (Long) -> Unit,
+    onOpenBackup: () -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
+
+    val reminderDays by viewModel.backupReminderDays.collectAsStateWithLifecycle()
+    var menuOpen by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) { viewModel.refreshReminder() }
 
     var showCreate by rememberSaveable { mutableStateOf(false) }
     var renameId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -62,12 +74,29 @@ fun LibraryScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.library_title)) },
-                actions = {
-                    TextButton(onClick = onImportImage) { Text(stringResource(R.string.library_import_image)) }
-                },
-            )
+            Column {
+                TopAppBar(
+                    title = { Text(stringResource(R.string.library_title)) },
+                    actions = {
+                        TextButton(onClick = onImportImage) { Text(stringResource(R.string.library_import_image)) }
+                        IconButton(onClick = { menuOpen = true }) {
+                            Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.menu_more))
+                        }
+                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.menu_backup)) },
+                                onClick = {
+                                    menuOpen = false
+                                    onOpenBackup()
+                                },
+                            )
+                        }
+                    },
+                )
+                reminderDays?.let { days ->
+                    BackupReminderBanner(days = days, onBackup = onOpenBackup, onLater = viewModel::dismissReminder)
+                }
+            }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
@@ -99,6 +128,7 @@ fun LibraryScreen(
                         onOpen = onOpenPattern,
                         onDetails = onOpenDetails,
                         onTrack = onOpenTracker,
+                        onExport = onExport,
                         onRename = { renameId = it },
                         onDuplicate = viewModel::duplicate,
                         onDelete = { deleteId = it },
@@ -153,6 +183,7 @@ private fun PatternList(
     onOpen: (Long) -> Unit,
     onDetails: (Long) -> Unit,
     onTrack: (Long) -> Unit,
+    onExport: (Long) -> Unit,
     onRename: (Long) -> Unit,
     onDuplicate: (Long, String) -> Unit,
     onDelete: (Long) -> Unit,
@@ -169,6 +200,7 @@ private fun PatternList(
                 onOpen = { onOpen(summary.id) },
                 onDetails = { onDetails(summary.id) },
                 onTrack = { onTrack(summary.id) },
+                onExport = { onExport(summary.id) },
                 onRename = { onRename(summary.id) },
                 onDuplicate = { copyName -> onDuplicate(summary.id, copyName) },
                 onDelete = { onDelete(summary.id) },

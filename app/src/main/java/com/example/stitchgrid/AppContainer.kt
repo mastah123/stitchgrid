@@ -4,6 +4,10 @@ import android.content.Context
 import androidx.room.Room
 import com.example.stitchgrid.data.ImageFileLoader
 import com.example.stitchgrid.data.PatternRepository
+import com.example.stitchgrid.data.SharedPrefsBackupStore
+import com.example.stitchgrid.data.backup.BackupService
+import com.example.stitchgrid.data.export.PatternExporter
+import com.example.stitchgrid.domain.backup.BackupStore
 import com.example.stitchgrid.data.SharedPrefsTrackingStore
 import com.example.stitchgrid.data.ThreadPalettes
 import com.example.stitchgrid.domain.tracking.TrackingStore
@@ -27,4 +31,10 @@ class AppContainer(context: Context) {
     val threadPalettes: ThreadPalettes = ThreadPalettes(context.applicationContext)
 
     val imageLoader: ImageFileLoader = ImageFileLoader(context.applicationContext)
+
+    val backupStore: BackupStore = SharedPrefsBackupStore(context.applicationContext)
+
+    val patternExporter: PatternExporter = PatternExporter(context.applicationContext)
+
+    val backupService: BackupService = BackupService(context.applicationContext, patternRepository, backupStore)
 }

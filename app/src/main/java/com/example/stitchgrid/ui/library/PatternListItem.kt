@@ -41,6 +41,7 @@ fun PatternListItem(
     onOpen: () -> Unit,
     onDetails: () -> Unit,
     onTrack: () -> Unit,
+    onExport: () -> Unit,
     onRename: () -> Unit,
     onDuplicate: (copyName: String) -> Unit,
     onDelete: () -> Unit,
@@ -90,6 +91,13 @@ fun PatternListItem(
                         onClick = {
                             menuOpen = false
                             onTrack()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.menu_export)) },
+                        onClick = {
+                            menuOpen = false
+                            onExport()
                         },
                     )
                     DropdownMenuItem(

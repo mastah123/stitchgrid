@@ -8,6 +8,23 @@ gradle testDebugUnitTest
 
 Unit tests cover the data model, the cell and JSON codecs, validation rules, progress bits, entity mapping, and repository logic (using an in-memory fake of the database).
 
+## Manual checklist (0.7.0, export and backup)
+
+Use a pattern with several colors, a half stitch and a backstitch, and some ticked progress.
+
+### Export
+- Library → pattern menu → Export… opens the Export screen; the editor's More → Export… does too.
+- Save PNG with symbols and grid on, then off: the file opens in a gallery and matches the options.
+- Save PDF: opens in a PDF viewer; first pages list the colors with symbols, then numbered chart pages that cover the whole pattern.
+- Save shopping list: a text file with one line per color and the counts. An empty pattern shows the "no stitches" note.
+- Cancelling the file picker shows no error.
+
+### Backup and restore
+- Library → More → Backup and restore → Back up all patterns: file saved, "Last backup" shows the time.
+- Delete a pattern, restore the file: the patterns come back with colors, stitches, backstitches and progress. Restoring again adds copies.
+- Choose a non-backup file (for example a photo): "not a StitchGrid backup". Edit the backup in a text editor to damage it: "damaged".
+- Set the reminder to weekly, then (with a backup older than a week) return to the library: the banner shows; "Later" hides it; "Back up" opens the screen. Never hides it.
+
 ## Manual checklist (0.6.0, image import)
 
 Test on a real device with a few pictures: a photo, a logo with a plain background, and a PNG with transparency.
