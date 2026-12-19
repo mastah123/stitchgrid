@@ -1,0 +1,56 @@
+package com.example.stitchgrid.ui.editor
+
+import com.example.stitchgrid.domain.Backstitch
+import com.example.stitchgrid.domain.CraftCapabilities
+import com.example.stitchgrid.domain.CraftType
+import com.example.stitchgrid.domain.capabilities
+import com.example.stitchgrid.domain.PaletteColor
+import com.example.stitchgrid.domain.PartialKind
+import com.example.stitchgrid.domain.PatternShape
+import com.example.stitchgrid.domain.PartialStitch
+import com.example.stitchgrid.domain.editor.MirrorMode
+import com.example.stitchgrid.domain.editor.Selection
+import com.example.stitchgrid.domain.editor.Tool
+
+/**
+ * Everything the editor screen draws. [cells] is the editor's live array (shared, not copied),
+ * so [revision] is what tells a new state apart from the previous one.
+ */
+data class EditorUiState(
+    val name: String,
+    val width: Int,
+    val height: Int,
+    val cells: ShortArray,
+    val palette: List<PaletteColor>,
+    val partials: List<PartialStitch>,
+    val backstitches: List<Backstitch>,
+    val partialKind: PartialKind,
+    val selectedColor: Int,
+    val tool: Tool,
+    val mirror: MirrorMode,
+    val filledShapes: Boolean,
+    val showSymbols: Boolean,
+    val showGrid: Boolean,
+    val showNumbers: Boolean,
+    val selection: Selection?,
+    val hasClipboard: Boolean,
+    val canUndo: Boolean,
+    val canRedo: Boolean,
+    val revision: Int,
+    /** Size of the pencil and eraser brush, 1 to 3 cells. */
+    val brushSize: Int = 1,
+    /** What the craft of this pattern allows; hides functions it does not use. */
+    val craft: CraftCapabilities = CraftType.CROSS_STITCH.capabilities(),
+    /** The outline of the board; cells outside it are drawn as background and can not be edited. */
+    val shape: PatternShape = PatternShape.SQUARE,
+)
+
+sealed interface EditorLoadState {
+    data object Loading : EditorLoadState
+    data object NotFound : EditorLoadState
+    data object Failed : EditorLoadState
+    data class Ready(val ui: EditorUiState) : EditorLoadState
+}
+
+/** One-off results shown to the person as a short message. */
+enum class EditorMessage { NEED_COLOR, PALETTE_FULL, COLOR_IN_USE, SAVE_FAILED, THREADS_FAILED, ROTATE_NO_FIT, NOTHING_TO_REPLACE, RESIZE_FAILED }

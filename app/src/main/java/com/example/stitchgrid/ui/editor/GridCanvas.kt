@@ -1,0 +1,135 @@
+package com.example.stitchgrid.ui.editor
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.example.stitchgrid.R
+import com.example.stitchgrid.domain.editor.MirrorMode
+import com.example.stitchgrid.domain.editor.Tool
+import com.example.stitchgrid.ui.grid.GridTouch
+import com.example.stitchgrid.ui.grid.Viewport
+import com.example.stitchgrid.ui.grid.drawBackstitches
+import com.example.stitchgrid.ui.grid.drawPartials
+import com.example.stitchgrid.ui.grid.drawGridNumbers
+import com.example.stitchgrid.ui.grid.drawOutsideShape
+import com.example.stitchgrid.ui.grid.drawPatternGrid
+import com.example.stitchgrid.ui.grid.rememberGridColors
+import com.example.stitchgrid.ui.grid.rememberPaletteVisuals
+
+/**
+ * The editable pattern grid. One finger draws, two fingers pan and zoom.
+ */
+@Composable
+fun GridCanvas(
+    state: EditorUiState,
+    viewport: Viewport,
+    onStrokeStart: (GridTouch) -> Unit,
+    onStrokeMove: (GridTouch) -> Unit,
+    onStrokeEnd: () -> Unit,
+    onStrokeCancel: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = rememberGridColors()
+    val visuals = rememberPaletteVisuals(state.palette, state.showSymbols, viewport.cellPx)
+    val measurer = rememberTextMeasurer()
+
+    LaunchedEffect(viewport.canvasSize, state.width, state.height) {
+        viewport.fit(state.width, state.height)
+    }
+
+    val gridWidth by rememberUpdatedState(state.width)
+    val gridHeight by rememberUpdatedState(state.height)
+    val currentStart by rememberUpdatedState(onStrokeStart)
+    val currentMove by rememberUpdatedState(onStrokeMove)
+    val currentEnd by rememberUpdatedState(onStrokeEnd)
+    val currentCancel by rememberUpdatedState(onStrokeCancel)
+    val description = stringResource(R.string.editor_canvas_description, state.width, state.height)
+
+    Canvas(
+        modifier = modifier
+            .fillMaxSize()
+            .clipToBounds()
+            .onSizeChanged { viewport.canvasSize = it }
+            .semantics { contentDescription = description }
+            .pointerInput(Unit) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    var drawing = true
+                    currentStart(viewport.touchAt(down.position.x, down.position.y))
+                    down.consume()
+                    do {
+                        val event = awaitPointerEvent()
+                        val pressedCount = event.changes.count { it.pressed }
+                        if (pressedCount >= 2) {
+                            if (drawing) {
+                                // A second finger means pan or zoom, so undo the stroke it started.
+                                drawing = false
+                                currentCancel()
+                            }
+                            viewport.transform(
+                                centroid = event.calculateCentroid(),
+                                pan = event.calculatePan(),
+                                zoom = event.calculateZoom(),
+                                gridWidth = gridWidth,
+                                gridHeight = gridHeight,
+                            )
+                            event.changes.forEach { if (it.positionChanged()) it.consume() }
+                        } else if (drawing) {
+                            val change = event.changes.firstOrNull { it.id == down.id }
+                            if (change != null && change.pressed) {
+                                currentMove(viewport.touchAt(change.position.x, change.position.y))
+                                change.consume()
+                            }
+                        }
+                    } while (event.changes.any { it.pressed })
+                    if (drawing) currentEnd()
+                }
+            },
+    ) {
+        drawPatternGrid(viewport, state.width, state.height, state.cells, visuals, state.showGrid, colors)
+        drawOutsideShape(viewport, state.width, state.height, state.shape, colors)
+        drawPartials(viewport, state.partials, visuals.colors, colors)
+        drawBackstitches(viewport, state.backstitches, visuals.colors, colors)
+
+        val cell = viewport.cellPx
+        val ox = viewport.offset.x
+        val oy = viewport.offset.y
+        if (state.mirror == MirrorMode.LEFT_RIGHT || state.mirror == MirrorMode.BOTH) {
+            val mx = ox + state.width * cell / 2f
+            drawLine(colors.accent, Offset(mx, oy), Offset(mx, oy + state.height * cell), strokeWidth = 2f)
+        }
+        if (state.mirror == MirrorMode.TOP_BOTTOM || state.mirror == MirrorMode.BOTH) {
+            val my = oy + state.height * cell / 2f
+            drawLine(colors.accent, Offset(ox, my), Offset(ox + state.width * cell, my), strokeWidth = 2f)
+        }
+
+        val selection = state.selection
+        if (state.tool == Tool.SELECT && selection != null) {
+            val topLeft = Offset(ox + selection.x0 * cell, oy + selection.y0 * cell)
+            val size = Size(selection.width * cell, selection.height * cell)
+            drawRect(colors.accent.copy(alpha = 0.2f), topLeft, size)
+            drawRect(colors.accent, topLeft, size, style = Stroke(width = 3f))
+        }
+        if (state.showNumbers) drawGridNumbers(viewport, state.width, state.height, measurer, colors)
+    }
+}

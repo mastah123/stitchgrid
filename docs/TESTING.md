@@ -1,308 +1,300 @@
-# Testing checklist (0.21.0)
+# Testing
 
-## Build
-- [ ] The workflow passes and uploads `ZipSync-apk`.
-- [ ] The APK installs; Settings shows 0.21.0.
-- [ ] Updating over the previous version keeps projects and the token.
+## Automated tests
 
-## Setup and token
-- [ ] File access shows as allowed after returning from system settings.
-- [ ] A wrong token is rejected and not saved.
-- [ ] A valid token is saved and still works after restarting the app.
-- [ ] Remove asks first, then clears the token.
+```
+gradle testDebugUnitTest
+```
 
-## Projects
-- [ ] "Choose from GitHub" lists and searches repositories.
-- [ ] Cloning into a new empty folder works for a private repository.
-- [ ] An existing clone of the same repository is accepted without re-cloning.
-- [ ] A non-empty non-Git folder, a wrong repository and a wrong branch are rejected.
-- [ ] Cancelling a clone leaves the folder empty.
-- [ ] Airplane mode shows a readable error.
+Unit tests cover the data model, the cell and JSON codecs, validation rules, progress bits, entity mapping, and repository logic (using an in-memory fake of the database).
 
-## Tabs
-- [ ] Switching, closing and reopening tabs works.
-- [ ] Open tabs and the selected tab return after restarting.
-- [ ] Edit saves changes; Remove keeps files on the phone.
+## Manual checklist (1.3.0, Perler beads and board shapes)
 
-## Import
-- [ ] Share a zip from Claude, use "Open with", and use "Choose zip".
-- [ ] A project appears as a direct share target (device dependent).
-- [ ] Manual mode lists changes and opens diffs; the folder is unchanged until Commit & Push.
-- [ ] Auto mode counts down; Cancel, editing the message or leaving the app stops it.
-- [ ] A blank message uses the default; `COMMIT_MESSAGE.txt` prefills it.
-- [ ] Removed files are deleted; `.github/` and ignored files remain.
-- [ ] A workflow change, a `.pem` file or many deletions require the checkbox.
-- [ ] Pushing without network offers Retry push, and retrying works.
-- [ ] A manually edited file in the folder blocks the import until confirmed discard.
-- [ ] The zip is deleted after pushing, or a message says it couldn't be.
+Install 1.2.0 first with a pattern, then update to 1.3.0.
 
-## Builds
-- [ ] After a push the build appears and finishes, also with ZipSync in the background.
-- [ ] Notifications arrive and open the right project.
-- [ ] A broken build shows the job, step and error lines; View, Copy, Share and "Copy error for Claude" work.
-- [ ] "Re-run failed jobs" starts a new attempt.
-- [ ] A passed build downloads the APK and shows the pop-up; X closes it and Install stays in the project.
-- [ ] Install works, including the first "allow from this source" step.
-- [ ] On mobile data the download waits; "Download now" and the setting both work.
-- [ ] A repository without a matching workflow shows "no run" after about 3 minutes.
-- [ ] Tab dots match building, passed, failed and uncommitted states.
+- After updating, your patterns are intact and square.
+- New pattern → Create canvas → Perler beads: "Circular canvas" and "Hexagonal canvas" rows appear. With another craft chosen they disappear.
+- Circle: one "Diameter" field; creating a 29 gives a round board with the corners dimmed to the background. Hexagon: a "Width" field and a note with the resulting size; the board has a flat top and bottom with the corners cut.
+- Try every tool near the edge and in the corners: nothing can be drawn outside the outline. Fill stays on the board. Brush sizes, mirror, line and rectangle only paint inside.
+- Select all, copy, paste and move: nothing lands outside the outline.
+- Resize a circle larger and smaller: the outline stays, stitches outside it are removed.
+- Library thumbnail shows the shape. The tracker shows the same outline and counts only board cells.
+- Export PNG, PDF and the shopping list: no stitches outside the outline.
+- Back up, delete, restore: the shape comes back.
 
-## History and extras
-- [ ] History lists commits with "Not pushed", passed, failed or "not checked"; "Check build" works.
-- [ ] Undo adds a revert commit, updates the files, pushes and starts a build. It is refused with uncommitted changes.
-- [ ] Sharing a zip highlights the right project; a zip from an unrelated project shows "No clear match".
-- [ ] Pin moves a tab to the front; Move left and right reorder; the order survives a restart.
-- [ ] After two builds, "Earlier builds" offers the previous APK; only 3 builds are kept.
-- [ ] App lock: turning it on asks for the fingerprint or screen lock; the app locks after 30 seconds away; cancelling keeps it locked.
-- [ ] Export, then import on a clean install: projects return, the token does not.
-- [ ] Dry run shows the changes and the folder stays untouched, with no Commit button.
+## Manual checklist (1.2.0, crafts)
 
-## 0.11.0
-- [ ] The history appears instantly when you switch projects, open Settings and come back, or close a pop-up; it does not show placeholders again.
-- [ ] Pull down on the history refreshes it; after a push or undo the new commit appears.
-- [ ] Details starts with the latest build, then the local clone and the project settings.
-- [ ] The Build pop-up shows the banner, the steps with icons (tap one to open it on GitHub), the APK card and the fixed bottom actions.
-- [ ] Install and Delete APK on the APK card work; Delete asks first; "Earlier builds" expands and installs an older APK.
-- [ ] Download again, Check latest commit and Clear downloads work from the bottom bar, also with no build yet.
-- [ ] After tapping Install and returning from Android's installer, ZipSync asks to delete the APK; Keep leaves it and asks again next time you install.
-- [ ] Dark mode has a near-black background with clearly lighter cards and chips; light mode has tinted cards and a deeper accent.
-- [ ] Buttons are about 40 dp high and the spacing is tighter on every screen; nothing is cut off on a small phone.
-- [ ] The installer no longer shows a Play Protect "harmful app" block (not guaranteed).
+- New pattern → the craft list has Pixel art. Create one of each craft and open the editor.
+- Cross stitch: pencil options show Fill and Half / quarter; line options show Backstitch; the menu has Track and Symbols.
+- Crochet, Beading, Embroidery, Other: no Half / quarter and no Backstitch; Track and Symbols are there.
+- Pixel art: no Half / quarter, no Backstitch, no Track, no Symbols in the editor menu. In the library the pattern shows no progress bar and its menu has no Track. Details show only craft, size and dates.
+- Import an image as Pixel art: it opens in the editor with the same limited functions.
+- The color strip at the top is slim; colors are still easy to tap and the arrow hides it.
 
-## 0.10.0
-- [ ] The project screen shows history on top (scrolls by itself), then Details and Build, the Import row, the repository row and the directory row.
-- [ ] History rows show commit id, author, "N minutes ago" and +/- line counts; tapping the newest row offers Push, Check build and Undo as they apply.
-- [ ] Details and Build open as pop-ups; Details > Open Build tab switches to Build; Edit project closes the pop-up and opens the form.
-- [ ] Import row: three bars when idle; tapping opens the file picker; a spinner while checking, syncing and scanning; a green check when ready.
-- [ ] Tapping the green check opens the review pop-up. Commit & Push and Cancel import stay fixed at the bottom while the message and changes scroll.
-- [ ] The three dots: Manual and Auto switch (Auto while a zip is ready starts the 5-second countdown), Preview only toggles, Choose another zip works.
-- [ ] A diff opened from the review returns to the review pop-up.
-- [ ] Preview only shows the changes and a Close preview button, and changes nothing.
-- [ ] After a push the pop-up closes, a snackbar reports the commit and the history shows the new commit.
-- [ ] The repository row: Copy copies the address; the AUTH chip is green with a working token and red with a rejected one; tapping re-checks.
-- [ ] The directory row's Open button opens the folder in the Files app.
+## Manual checklist (1.1.0, editor layout)
 
-## 0.9.0
-- [ ] With no token, the setup screen and Settings show the token guide; "Create one" and "Open the token page" open in the browser.
-- [ ] "Copy permission list" copies Contents, Workflows, Actions and Metadata.
-- [ ] After saving a token, the guide collapses to "How to get a token" and the card shows "Expires in N days".
-- [ ] A token expiring within 7 days (or expired) shows a warning card on Projects with a working "Open Settings" button.
-- [ ] Settings has one Permissions section with All files access, Install apps and Notifications; Allow and Manage open the right system pages and the state updates when you return.
-- [ ] Details > Latest build shows the version and code, the commit and time, and "Up to date" or "Update available" against the installed app.
-- [ ] The version is still shown after the APK is deleted.
-- [ ] Active has no + in the top bar; the project header shows one repo and branch chip.
-- [ ] Sections look flat (title and divider) on every screen; icons appear on Refresh, Edit, Delete and Download buttons.
-- [ ] This release's zip contains COMMIT_MESSAGE.txt: importing it shows "Commit message detected", asks to commit, and the file is not in the pushed commit.
+- Top bar shows back, undo, redo and a three-dot menu. Undo and redo are greyed out when unavailable and work.
+- Menu: Track, Export, Resize, Replace color (greyed with fewer than 2 colors), Mirror (cycles; label changes), Symbols / Numbers / Grid (tick shows when on), Fit. Row and column numbers are on by default.
+- Color strip: circles for every color; tap selects (ring), long press edits or removes. Scrolls sideways with many colors. The arrow hides and shows it.
+- Bottom bar has icons only, in this order: pencil, eraser, picker, color, line, area. The active one is highlighted. Buttons with a small corner triangle have options.
+- Pencil: options show 1×1, 2×2, 3×3, Fill and Half / quarter. Brush sizes paint squares (3×3 at a corner only paints inside the grid). Fill fills an area. Half / quarter shows its kinds above.
+- Eraser: 1×1, 2×2, 3×3 erase squares, including half stitches in those cells. One stroke undoes in one step.
+- Picker: tap a stitch to take its color; the tool goes back to what you used before.
+- Line group: Line, Rectangle (Filled switch appears), Backstitch (hint appears).
+- Area: the selection actions work as before (select, copy, cut, paste, flip, rotate, move).
+- Color button: shows the current color. Tabs: Picker (drag in the square, slide the hue, type a hex code; the RGB numbers follow; Add adds it), Palette (search and pick a DMC thread), Recent (tap a color of the pattern to select it).
+- TalkBack: every icon button announces a name and the active tool is announced as selected.
 
-## 0.8.0
-- [ ] After installing a build, returning to ZipSync asks "Delete the downloaded APK?"; Delete removes it, Keep leaves it.
-- [ ] If the app is already installed at that version, the "Ready to install" pop-up is replaced by the delete question.
-- [ ] In the "Ready to install" pop-up, Delete APK asks first and then removes the APK.
-- [ ] Build tab: "Already installed" and Delete APK appear for an installed build; Download again brings the APK back.
-- [ ] Clear downloads asks first, removes this project's APKs (including older builds) and keeps build results and History.
-- [ ] Clear downloads with nothing downloaded shows "No downloads to clear."
-- [ ] The name, chips and Import zip button show only on the Import tab; Details, Build and History start under the tab row.
-- [ ] A zip with COMMIT_MESSAGE.txt in Manual mode shows "Commit message detected" and asks to commit and push; Review first keeps the message prefilled.
-- [ ] No question is asked when there are warnings, in Auto mode, or in a dry run.
+## Manual checklist (1.0.0, privacy and quality)
 
-## 0.7.0
-- [ ] The bottom bar shows Projects, Active and Settings; Back returns to Active.
-- [ ] Projects lists every saved repo; tapping one opens it as a tab and switches to Active.
-- [ ] The row menu: Open, Edit and Remove work; Remove asks first and keeps the files.
-- [ ] On Active, tapping another tab switches to it; tapping the active tab again opens the dropdown.
-- [ ] The dropdown: Pin/Unpin, Move left, Move right, Close tab and Edit project all work; Edit is disabled during an import.
-- [ ] Closing the last tab shows "No open projects" with a working "Go to Projects" button.
-- [ ] Details shows clone state (Refresh works), the settings summary (Edit project works) and the latest build ("Open Build tab" works).
-- [ ] History is a tab inside the project and shows that project's commits; Undo, Push and Check build still work.
-- [ ] The header with chips and Import zip stays visible on all four tabs.
+- Library → ⋮ → Privacy policy opens a scrollable page with headings; back returns to the library.
+- Settings → Apps → StitchGrid → Permissions shows no permissions.
+- With airplane mode on, every feature works the same (nothing needs the network).
+- TalkBack on: the library, editor toolbar, palette (colors are announced and selected state is read), tracker controls, export and backup screens can all be used. Buttons announce a name, not just "button".
+- Font size at the largest setting and display size at the largest: no text is cut off in the library, dialogs, editor toolbar or tracker controls; dialogs scroll.
+- Light and dark theme (system setting): every screen is readable; the grid, symbols and highlights stand out in both.
+- Rotate on every screen: no state is lost (search text, selected tool, tracker position).
+- Set the device language to another language: the app still opens (it falls back to English text); dates follow the device language.
 
-## 0.6.0
-- [ ] The bottom bar switches between Projects, History and Settings; Back returns to Projects.
-- [ ] The project header shows repo, branch and status chips; Import zip opens the file picker and is disabled without file access.
-- [ ] Import and Build tabs switch; the Build tab shows "No build yet" with a working "Check latest commit" button when empty.
-- [ ] The project menu: Clone details (with Refresh), History, Pin, Move left/right, Edit, Close tab and Remove all work.
-- [ ] The step tracker moves Check zip, Sync, Scan, Review, Push; a blocked sync marks Sync with a warning.
-- [ ] Build chips show Building, Build failed or Build passed with icons.
-- [ ] Errors, rebuild notes and "Pushed commit..." appear as snackbars; the import clears after a push.
-- [ ] History shows the open project's commits; with no project open it shows an empty state.
-- [ ] Colors follow the wallpaper (Android 12+) in light and dark mode.
+## Manual checklist (0.9.0, timer and stats)
 
-## 0.5.0
-- [ ] After "Check and save" or "Test", Settings shows "Commits are made as <username> <id+username@users.noreply.github.com>".
-- [ ] A new commit on GitHub shows your username as author and committer, and no real email.
-- [ ] Undo also uses your username.
-- [ ] "Check latest commit" on an already downloaded build shows a note and downloads nothing; "Download again" downloads and shows the install pop-up again.
-- [ ] The COMMIT_MESSAGE.txt note appears under Auto (project and share screens), in the review screen and in project settings.
-- [ ] Placeholders appear while History, the repository list, folders, logs and clone status load; progress bars name the current step.
+Install 0.8.0 first with a partly ticked pattern, then update to 0.9.0.
 
-## Display
-- [ ] Light and dark mode are readable.
-- [ ] Rotation and the keyboard don't hide controls.
+- After updating, patterns are intact. Details show "Time stitched: Under 1 min" and a note about speed.
+- Open the tracker: "Time: …" shows under the progress. Tap some stitches for a few minutes; the time grows (updates every 15 seconds).
+- Stop touching for 3 minutes: the line changes to "paused". Tap a stitch: it counts again.
+- Press Home or lock the phone, wait, come back: the away time is not counted.
+- Leave the tracker and open Details: the time matches. After 5+ minutes with ticked stitches, speed and estimated time left appear.
+- Duplicate the pattern: the copy starts at zero. Back up, delete, restore: the time comes back.
 
-## 0.12.0
-- [ ] Settings > Appearance: System, Light and Dark each switch the whole app at once; the choice is kept after restarting; System follows the phone.
-- [ ] With Dark chosen while the phone is in light mode (and the reverse), the status bar and navigation bar icons are still readable.
-- [ ] Dark mode matches the near-black look with the soft blue accent; light mode is a clean light version of it.
-- [ ] Project tabs show the build status icon and the name; the line under the active tab spans exactly its icon and name; a divider runs below the row; many tabs scroll sideways.
-- [ ] Tapping the active tab opens its menu (pin, move, close, edit); tapping another tab switches.
-- [ ] Details and Build buttons are rounded rectangles.
-- [ ] In the Build pop-up the 3-dot menu offers Download again (only after a passed build), Check latest commit and Clear downloads; each works, also with no build yet; the bottom bar is gone.
+## Manual checklist (0.8.0, library)
 
-## 0.13.0
-- [ ] Open a project, close the app completely and open it again: the history list shows at once (no placeholders), then updates quietly.
-- [ ] With several tabs open in Active, switching to each one shows its history immediately after the app starts.
-- [ ] Removing a project and adding it again starts with an empty history, not the old one.
-- [ ] The Active screen has no title bar and the tabs start right below the status bar.
-- [ ] Details shows three rounded cards. Build has an Open build icon button that opens the Build pop-up; Local clone has Refresh; Project settings has Edit (disabled while an import runs).
-- [ ] Projects has a sort button beside +; Name A to Z and Recently used reorder the list, pinned projects stay on top, and the choice survives a restart. Opening a project moves it to the top under Recently used.
-- [ ] The Build 3-dot menu opens right below the dots, not at the top of the screen.
+Install 0.7.0 first, create a few patterns, then update to 0.8.0 to test the upgrade.
 
-## 0.14.0
-- [ ] After a refresh, push, undo or import, the history list is back at the top with the latest commit first, even if you had scrolled down.
-- [ ] Import review: Commit & Push is at the right of the zip name; a very long zip name wraps onto several lines; it stays disabled until warnings are checked.
-- [ ] Sliding the review pop-up down cancels the import (the Import row returns to idle). Sliding down during Working or Blocked does not cancel it.
-- [ ] Preview only still shows Close preview at the bottom; the auto-push countdown and Cancel auto push still appear.
-- [ ] Long-press a tab until you feel a tick, then drag it left or right: it swaps places with its neighbours, and stays after you let go and after a restart. Pinned and unpinned tabs do not cross.
-- [ ] A plain tap still switches tabs, and tapping the active tab opens a menu with pin, close and edit only.
-- [ ] The arrow at the right of each Build step is thick and opens the run on GitHub; the Open build icon in Details opens the Build pop-up.
-- [ ] Labels in Details are bigger and bold.
+- After updating, all patterns are still there, with progress, and have no folder.
+- Each pattern shows a thumbnail matching its colors; after editing a pattern and going back, the thumbnail updates. An empty pattern shows a plain grey picture.
+- Search: type part of a name (any case); only matches stay. Two words must both match. The clear button empties the box. No match shows a message.
+- Menu → Move to folder…: choose "New folder name", type a name, Save. The pattern shows "Folder: …" and chips appear (All, No folder, the folder).
+- Chips filter the list and combine with search. Move the last pattern out of a folder: its chip disappears and the list shows everything.
+- Duplicate a pattern in a folder: the copy is in the same folder.
+- Back up all, delete everything, restore: folders come back.
+- Rotate the phone: search text and the selected chip are kept.
 
-## 0.15.0
-- [ ] Permissions, GitHub token, Downloads, App lock and Backup all use the same row look: icon, title, muted description, action at the right; fonts match across them.
-- [ ] The token row shows "Token saved" with expiry (red when soon) or "No token yet"; Remove asks first; Check and save and Test still work.
-- [ ] The Downloads and App lock switches toggle by tapping anywhere on the row.
-- [ ] Backup: Export saves a file; Import restores one; messages show under the rows.
-- [ ] The Settings header has a sun/moon button; tapping it switches light and dark at once, and the choice stays after restarting. There is no Appearance card.
-- [ ] On a fresh install (or cleared data) the app starts in the phone's mode until the first tap.
+## Manual checklist (0.7.0, export and backup)
 
-## 0.16.0
-- [ ] In the import review each changed file is one thin row: a green Added, amber Changed or red Deleted label, the path (wraps up to two lines), then +N in green and −N in red; tapping opens its diff and the pop-up returns to the review afterwards.
-- [ ] The summary line is colored: added and +lines green, changed amber, deleted and −lines red.
-- [ ] The gaps are small: steps, summary, note, commit message box and the file list sit close together; a long list still scrolls while the zip name row stays on top.
-- [ ] Warnings, "Not overwritten" lines and the commit message note use small type; Preview only mode looks the same.
-- [ ] History rows still show their green ++ and red -- counts.
+Use a pattern with several colors, a half stitch and a backstitch, and some ticked progress.
 
-## 0.17.0
-- [ ] ZipSync installs next to ZipShip (different package ID) and opens; the launcher name is ZipSync and the icon shows two circular arrows with a zip pull on near-black. With themed icons on, the icon follows the wallpaper color.
-- [ ] Settings > Backup > Export in ZipShip, then Import in ZipSync restores the projects; add the token again in ZipSync.
-- [ ] Share a zip to ZipSync: the share target and the direct project targets work.
-- [ ] Notifications show the new small icon and the name ZipSync; the lock prompt says "Unlock ZipSync".
-- [ ] A new build shows its size in the Build banner and in Details > Latest build: "about X MB" before the APK is downloaded, the real size after. The Wi-Fi waiting note shows the size too.
-- [ ] Installing the APK from ZipSync still works (the file provider uses the new ID).
+### Export
+- Library → pattern menu → Export… opens the Export screen; the editor's More → Export… does too.
+- Save PNG with symbols and grid on, then off: the file opens in a gallery and matches the options.
+- Save PDF: opens in a PDF viewer; first pages list the colors with symbols, then numbered chart pages that cover the whole pattern.
+- Save shopping list: a text file with one line per color and the counts. An empty pattern shows the "no stitches" note.
+- Cancelling the file picker shows no error.
 
-## 0.18.0
-- [ ] In light mode the background is a pale lavender-white; the selected bottom navigation item, chips and the active tab underline are clearly visible in the stronger blue.
-- [ ] Light mode text, descriptions and dividers are readable; build status colors (green, red, amber) still stand out on the light cards.
-- [ ] Dark mode looks the same as before.
+### Backup and restore
+- Library → More → Backup and restore → Back up all patterns: file saved, "Last backup" shows the time.
+- Delete a pattern, restore the file: the patterns come back with colors, stitches, backstitches and progress. Restoring again adds copies.
+- Choose a non-backup file (for example a photo): "not a StitchGrid backup". Edit the backup in a text editor to damage it: "damaged".
+- Set the reminder to weekly, then (with a backup older than a week) return to the library: the banner shows; "Later" hides it; "Back up" opens the screen. Never hides it.
 
-## 0.19.0
-- [ ] Import a zip whose version.properties has the same or a lower VERSION_CODE: the review shows a warning and Commit & Push stays disabled until you tick "I checked these warnings".
-- [ ] Import a zip with a higher VERSION_CODE and a new CHANGELOG heading: no version warnings. A zip that changes code but not version.properties or CHANGELOG.md shows both warnings. A project without those files shows none.
-- [ ] Details > Local clone: the Pull latest icon (arrow down onto a line) shows "Already up to date." when nothing is new; after a commit made on another device it shows "Pulled the latest commits from GitHub." and the history updates.
-- [ ] Pull latest with uncommitted files, with unpushed commits, or with both sides changed shows a clear "Not pulled" message and changes nothing.
-- [ ] History: tapping any commit offers Details; the commit screen lists its files with Added, Changed, Deleted labels and counts; tapping a file opens and closes its diff; Back returns to Active.
-- [ ] Settings > Builds and downloads has "Re-run failed builds once". With it on, a build that fails from a network problem is re-run once and the Build pop-up says so; a build with a code error fails normally and is not re-run. With it off, nothing is re-run by itself.
-- [ ] A second failure after the automatic re-run is not re-run again.
+## Manual checklist (1.4.0, Create canvas)
 
-## 0.20.0
-- [ ] APK card: the 3-dot menu has Share APK (a chooser opens with the APK) and Save to Downloads (a toast confirms; the file is in Downloads and installs from there).
-- [ ] Settings > Builds and downloads > Keep recent builds: choose Latest only; after the next download only one build folder remains for that project (the card list shows one APK). Choose Latest 5 and several builds stay.
-- [ ] Build banner shows "took ..." next to the date; Details > Latest build shows Build time; a build that is still running shows neither.
-- [ ] Build 3-dot menu > Open run on GitHub opens the run in the browser.
-- [ ] A failed build notification reads "Build failed: <first error line>", expands to show more, and Copy error puts the error text for Claude on the clipboard ("Error copied.").
-- [ ] COMMIT_MESSAGE.txt in this release zip is detected: the review says "Commit message detected" and fills the commit message; the file itself is never committed.
+- Library → New pattern opens "Create canvas" with a name field, craft chips and the size list. Back returns to the library.
+- Tapping "Standard size", a preset (8 … 250) or Custom size (valid numbers) creates the pattern and opens the editor. Back from the editor goes to the library, not to Create canvas.
+- With the name field empty, the size rows do nothing and the field shows an error.
+- Custom size with 0 or 251 keeps "Create" disabled.
+- Circular canvas (diameter 29) and Hexagonal canvas (width 29, shows the height) exist only with Perler beads.
+- Import image asks "Import pixel art" or "Import normal image". Cancel closes the dialog.
+- Pixel art: pick a scaled-up pixel picture. The screen shows "Detected grid: W × H", the craft is Pixel art, and the preview matches the picture. Turn "Detect grid automatically" off to get the size slider.
+- Pixel art with a photo shows "No grid found" and falls back to the normal size.
+- Normal image behaves as in 0.6.0 below.
 
-## 0.21.0
-- [ ] Push a commit, then turn on airplane mode while its build is being watched. After a few minutes the watch stops with a connection note; turn the network back on: the build resumes by itself and the result and APK arrive.
-- [ ] Turn airplane mode on before a push: the push fails with "ZipSync will push again when the network returns." Turn the network on: the commit is pushed and its build is watched. Do the same from an import review and from a history Push.
-- [ ] A build that stopped because of a wrong or expired token does not resume when the network returns.
-- [ ] After the network returns, the history of the open tabs and the Details clone status update without pulling down.
-- [ ] Settings > Builds and downloads > Recheck when the network returns: with it off, none of the above happens by itself.
-- [ ] Download a build and do not install it (close the Ready to install pop-up), then push another commit: when the new build starts the old APK is gone and the Build pop-up says "Replaced the skipped build ...". If you tapped Install, or chose Keep APK, the old APK stays.
+## Manual checklist (0.6.0, image import)
 
-## 0.22.0
-- [ ] (Removed in 0.23.0, skip) History: type in the search field to filter by message, author or short id; "No commits match." shows for no result; clearing the field brings all back; typing does not jump the list. Undo/Push still apply only to the real latest commit.
-- [ ] The share button in the branch bar (0.23.0) opens a chooser with a text file listing the commits.
-- [ ] Settings > Builds and downloads > Vibration and sound: turning it on buzzes once. A push gives a short buzz; a finished build gives a buzz and a tone (a longer double buzz and a different tone on failure). Off: nothing.
-- [ ] Import a zip with a file over 25 MB, or a new .jar/.apk/.zip/.keystore: the review shows a warning and Commit & Push needs the tick. A jar that the repository already tracks (such as the Gradle wrapper) does not warn.
-- [ ] A new install shows "Get started" on Projects; steps tick off as you save a token, allow all files, allow installing apps, add a project and push a first zip. Hide removes it; it disappears by itself when done. An existing install with projects has no first-import step open.
-- [ ] Open a diff in the import review: Wrap off gives horizontal scrolling with even colored lines; Changes only hides context lines; Next change jumps through the changes and wraps to the first.
-- [ ] Long-press the launcher icon: "Last project" opens the project used last. Sharing a zip to a project from the share sheet still works.
+Test on a real device with a few pictures: a photo, a logo with a plain background, and a PNG with transparency.
 
-## 0.22.1
-- [ ] Settings > Builds and downloads shows the Vibration and sound row with an info icon, and the app builds.
+### Opening
+- Library → New pattern → Import image → either choice opens the system picker without asking for any permission. Pick a picture.
+- Cancelling the picker shows the "Choose picture" button. A file that is not a picture shows an error and a way to choose another.
+- A photo taken in portrait shows upright (rotation applied).
 
-## 0.23.0
-- [ ] The history has no search field; under the commit list a bar shows CURRENT BRANCH with the branch name, a share icon and a drop-down arrow.
-- [ ] Tap the arrow: "Loading branches…" then GitHub's branches with a check on the current one. Pick another: a progress bar shows "Switching to …", the history shows that branch's commits and the snackbar says "Switched to …". The branch name in the bar and in Details updates, and an import afterwards commits to that branch.
-- [ ] With uncommitted files in the clone, or commits not pushed, picking a branch shows a clear refusal and nothing changes. During an open import it says to finish the import first.
-- [ ] With no network, opening the menu shows an error and only the current branch.
-- [ ] The share icon still opens a chooser with the commit list text file.
+### Crop and preview
+- Drag on the picture: the chosen part stays bright, the rest dims, and the preview updates. A tiny drag is ignored. Use whole picture resets it.
+- The preview shows size and color count. It matches what the editor shows after creating.
 
-## 0.24.0
-- [ ] Project settings > Message template: tap a preset chip (it fills the field) or type `[{project}] {message}`. Import a zip, type a message and commit: the pushed commit message follows the template. With an empty message the default message is wrapped. A message detected from COMMIT_MESSAGE.txt is committed exactly as written. Details shows the template line.
-- [ ] Build 3-dot menu > Build history: shows "No finished builds yet" on a fresh project. After a build passes or fails it appears with result, short id, time ago, "took ...", size and version; a failed build shows its first error line. Close and reopen the app: the list is there at once. Back returns to the project.
-- [ ] Import 3-dot menu > Import from link: a link without https:// shows "Enter a full https:// link." A public direct https link to a zip downloads and opens the normal review; a missing or private link shows a clear error. After a push the downloaded copy is removed, and the message does not complain about deleting an original.
-- [ ] Tab menu > Mute notifications (changes to Unmute): push and let a build finish with the app in the background: no notification, buzz or tone for the muted project; other projects still notify. Unmute brings them back. The mute survives a backup restore.
+### Options
+- Automatic size: long side up to 64. Turning it off shows a slider (8 to 250); the preview follows.
+- Automatic colors: up to 16. The slider goes 2 to 54; fewer colors give fewer palette entries.
+- Match DMC threads on: palette colors have DMC codes (check in the editor's color dialog). Off: plain colors.
+- Dithering on: smooth areas become a mix of two colors instead of flat bands.
+- Remove background on a logo with a plain background: the background is empty; raise the tolerance if some remains. If everything is removed, a message explains and Create is disabled.
+- A PNG with transparency: transparent areas are empty even with Remove background off.
 
-## 0.25.0
-- [ ] Project settings has a Project type row (Auto, Android, Windows) and the Details tab lists it. An existing Android project keeps working as before: APK card with Install, the install pop-up and the version line.
-- [ ] Choose Windows: "Copy Tauri workflow" appears. Tap it and paste somewhere to check the YAML. Put it in `.github/workflows/windows.yml` of a Tauri repo (via a zip; ZipSync warns about the workflow change) and push.
-- [ ] After the Windows build passes, the Build pop-up shows the `.exe` / `.msi` with Share (not Install), a menu with Share file / Save to Downloads, and Delete. No "Ready to install" pop-up appears. Save to Downloads puts the file in the Downloads folder.
-- [ ] A Windows project left on Auto is detected from its workflow file; switching to Android makes a build with no APK say "The artifacts contain no .apk file."
-- [ ] The branch bar under the commit list shows only the branch name and the switch arrow.
+### Creating
+- Create pattern needs a name. The pattern opens in the editor; the library lists it with the right size and stitch count.
+- Rotate the phone on the import screen: the picture and settings stay.
+- Back from the import screen returns to the library without creating anything.
 
-## 0.26.0
-- [ ] Windows project (needs the token's Contents: read and write): push a zip. A "Create a release?" dialog appears after the push with the next tag (v0.1.0 for a repo with no version tags, otherwise the highest plus one patch). Android projects never show it.
-- [ ] Not now closes it. Never ask for this project closes it and switches off "Ask about a release after each push" in project settings; switching it on again brings the dialog back.
-- [ ] Create: the tag appears on GitHub on the pushed commit, the Windows workflow starts, and the release with the .exe appears when it passes. Creating the same tag again says it already exists and changes nothing. A tag like 1.0 or v1.2 is refused.
-- [ ] Pre-release switch: the tag becomes v1.2.3-beta and the published release is marked pre-release (copy the 0.26.0 Tauri workflow again first).
-- [ ] Delete older versions: with more than N version tags the dialog lists how many releases and tags will go; the button reads "Create and delete N". After confirming, only those tags and their releases are gone, the newest N and the new tag remain, and non-version tags (such as "notes") stay. With fewer than N it says "Nothing older to delete."
-- [ ] With a token that lacks write access, the dialog shows GitHub's error and nothing is changed.
+## Manual checklist (0.5.0, half stitches and backstitch)
 
-## 0.27.0
-- [ ] Settings shows rounded cards: Permissions and GitHub token, then "Preferences" with Builds and downloads and Theme, then App lock and Backup. Rows have an icon, a label, a value where useful and an arrow.
-- [ ] Permissions, GitHub token and Builds and downloads each open a page with a back arrow (and the system back button returns to Settings). Remove token is only on the token page and still asks for confirmation.
-- [ ] Theme row: tap it, pick System, Light or Dark; the value and the whole app change. The sun/moon icon in the header still switches Light/Dark.
-- [ ] Add project: only Repository, Folder and Import settings rows. Repository opens your GitHub list; picking one shows owner/repo and fills the name and default branch. "Enter a link instead" accepts https://github.com/owner/repo. Folder opens the picker. Import settings opens its page and back returns to the form. Save with no repository says "Choose a repository."
-- [ ] Edit project keeps the existing name and branch.
-- [ ] Any message (such as "Switched to dev." or "Pushed ...") disappears after about 2 seconds and does not reappear after leaving and returning.
+Test on a real device with at least two colors.
 
-## 0.28.0
-- [ ] Add project shows Name and Repository rows, a DIRECTORY card with a Choose button, and an Import settings row. Name opens a dialog; picking a repository fills an empty name; typing your own name and picking another repository keeps your name.
-- [ ] Edit an existing project: the Name row can rename it, and the new name shows in the tab and Details.
-- [ ] Import settings page: groups Project type, Import, Commit message, Ask before deleting (and Windows releases for a Windows project). Toggle rows switch on tap; "Never delete", "Default message", "Template" and the number rows open a dialog and Save updates the row value. The template dialog's chips fill the field. Back returns to the form and Save project keeps the values.
-- [ ] Token, Permissions, Builds and downloads, App lock, Backup and the first-run Setup screen all use rounded cards with a small title above, and everything still works (Check and save, Allow, switches, Export/Import).
+### Half / quarter
+- Choose Half / quarter: a row of six options appears (two halves, four quarters). Tap a cell: a diagonal line in the selected color appears; quarters reach from the chosen corner to the cell center.
+- Drag across several cells: each gets a stitch. Two stitches of different kinds in one cell can coexist; the same kind is replaced by the new color.
+- Mirror on: a ╱ on the left becomes a ╲ on the right. Quarters mirror to the matching corner.
+- Eraser over a cell removes both the full stitch and its half/quarter stitches. Undo restores them.
+- Put a half stitch in an empty cell, open the tracker: the cell is tickable and counts in the progress total.
 
-## 0.28.1
-- [ ] Repository picker: rounded search field filters the list; rows show owner/repo with the default branch (and "private" with a lock); "Enter a link instead" is a row at the top; Close dismisses.
-- [ ] Folder picker: DIRECTORY card shows the current path; "Up one folder" goes up; tapping a folder row opens it; "New folder here" asks for a name and opens the new folder; a bad name shows an error line; "Use this folder" returns the path.
-- [ ] Release dialog: Pre-release and Delete older releases are toggle rows in a rounded group; tag field is rounded. Link and repository-link dialogs have rounded fields.
+### Backstitch
+- Choose Backstitch (a hint is shown). Drag from one grid corner to another: a line follows the finger and stays when you lift. A second finger cancels the line.
+- Tap right next to a line (within about half a cell): it is removed. Tap far from any line: nothing happens.
+- Mirror on: the line is mirrored across the axis.
+- Undo and redo work for drawing and removing. Replace color recolors lines.
+- Close and reopen the app: half/quarter stitches and lines are still there, in the editor and in the tracker.
 
-## 0.28.2
-- [ ] Permissions, GitHub token and Builds and downloads pages show the card without a repeated title; the first-run Setup screen still shows "Permissions" and "GitHub token" titles.
-- [ ] Settings texts read shorter; App lock row is "App lock", Backup rows are "Export projects" and "Import projects" and still work.
+## Manual checklist (0.4.0, advanced editing)
 
-## 0.28.3
-- [ ] Skim Projects, Active, Details, History, Build, Release dialog and the import flow: texts are shorter and still make sense; nothing is cut off or missing.
-- [ ] Messages after Pull, Push, Backup, Create tag and the delete confirmations read correctly.
+Test on a real device with a pattern that has at least two colors.
 
-## 0.28.4
-- [ ] Clone a repository, rename its branch on GitHub (main to master), then add the project with that folder: it saves and the History tab shows "master".
-- [ ] An empty clone on "main" for a repository whose branch is "master" saves and pushes to master.
-- [ ] A clone with uncommitted files, or commits not on GitHub, still refuses with a message saying why.
+### Select tool
+- Choose Select and drag on the grid: a highlighted rectangle and its size appear. Two fingers still pan and zoom (a second finger clears the half-made selection).
+- Copy, then Paste: the copy lands at the selection's top-left corner and becomes the selection. Paste stays disabled until something is copied.
+- Cut and Delete remove the stitches. Undo brings them back, one step each.
+- Flip ↔ and Flip ↕ mirror the stitches inside the selection. Rotate turns it a quarter turn; a long strip that cannot fit shows a message.
+- Move ←↑↓→ moves the stitches by one cell with the selection and stops at the edge.
+- Switching to another tool hides the selection.
 
-## 0.28.5
-- [ ] In the folder picker, New folder with a name that already exists shows "Folder already exists." and creates nothing; an empty name shows "Enter a name."; a name with / or ? shows "That name can't be used."; a new name creates and opens the folder. Opening another folder clears the message.
+### Resize
+- More → Resize grid shows the current size. Invalid sizes (0, over 250) disable Resize.
+- Grow to the right with Left kept: stitches stay put. Keep Right or Center: they shift. Same for Top, Center, Bottom.
+- Shrink: a warning is shown; stitches outside are gone; undo history is empty afterwards.
+- Tick some stitches in the tracker, resize, reopen the tracker: progress sits on the same stitches.
+- Close and reopen the app: the new size and design are kept.
 
-## 0.29.0
-- [ ] Create a new empty repository on GitHub (it says "main"), add it as a project: it saves, History shows "master", and the first push creates master on GitHub.
-- [ ] A repository that already has commits on "main" still uses "main".
-- [ ] An empty local clone that is on "main" is moved to "master" when added.
+### Replace color
+- More → Replace color (needs two colors) shows two rows of colors. Replace is disabled when both are the same.
+- After replacing, the first color has no stitches and can be removed from the palette. Undo restores them.
+- Replacing a color that has no stitches shows "Nothing to replace".
 
-## 0.30.0
-- [ ] Push a build with an artifact of a few MB or more: the Build pop-up shows a progress bar with "x MB of y MB · n%" that moves, then the APK card appears.
-- [ ] While downloading, the ongoing notification shows the same bar, and its Cancel button stops the download.
-- [ ] Cancel in the pop-up: the build stays "passed", the note says "Download cancelled.", no APK is listed, and "Download now" downloads it again.
-- [ ] Settings > Builds and downloads > Artifacts to download: Signed only, Debug only, Both. With a workflow that uploads two artifacts (one named with "debug"), each choice downloads the right ones; Both lists the signed APK first and labels the other "Debug".
-- [ ] Signed only with a build that only has a debug artifact downloads it and says "No signed artifact in this build, so the debug one was downloaded."
+### Numbers
+- Numbers switch shows or hides row and column numbers in the editor. At low zoom the numbers show every 5th, 10th or more; zoomed in, every cell.
+- The tracker shows numbers; with Rows from bottom the row numbers count up from the bottom.
+
+## Manual checklist (0.3.0, tracker)
+
+Test on a real device. Use a pattern with a few colors and at least 10 rows.
+
+### Opening
+- Library menu → Track opens the tracker. In the editor, Track opens it too; Edit returns to the editor.
+- A new empty pattern shows "No stitches yet".
+
+### Ticking
+- Tap a stitch: it dims (or shows a check mark with Dim done off). Tap again: it is unmarked.
+- Tapping an empty cell does nothing. Dragging one finger pans without ticking. Pinch zooms.
+- Undo reverts the last tick; the progress bar and percentage follow.
+
+### Rows
+- Previous and Next move the highlighted row and scroll to it. The label shows "Row n of N" with an arrow.
+- Mark row done ticks the rest of the row and moves on; Undo reverts both. On a finished row a message says nothing is left.
+- Direction cycles the arrow side; Alternating flips it each row. Rows from bottom renumbers rows.
+- Highlight cycles off, row, column, row and column.
+
+### Lock, screen and saving
+- Lock on: taps do nothing and a hint shows; panning, zooming and buttons still work.
+- Keep screen on stops the screen from sleeping; leaving the tracker restores normal sleep.
+- Close the app and reopen the tracker: progress, row and settings are kept. The library shows the new progress.
+- Delete a pattern, create another: it starts with no saved position.
+- Light and dark mode both look right; TalkBack reads the grid description.
+
+## Manual checklist (0.2.0, editor)
+
+Test on a real device, in light and dark mode. Create a new pattern for these checks.
+
+### Opening and colors
+- [ ] Tapping a pattern opens the editor with the whole grid centered.
+- [ ] With no colors, the palette shows "Add a color to start drawing", and touching the grid shows "Add and select a color first".
+- [ ] "Add color" → Custom: the sliders and the hex field stay in sync, and "Add" adds the color and selects it.
+- [ ] A hex code that is not 6 valid characters shows an error and does not change the color.
+- [ ] "Add color" → DMC: the list loads, searching "blue" or "310" filters it, and tapping a row adds that color.
+- [ ] Adding the same color twice does not create a duplicate.
+- [ ] Long press a color: Edit color opens. Saving a changed color updates the grid. A color that is used cannot be removed (message). A color that is unused can be removed.
+- [ ] The Symbols switch shows a different symbol on each color, readable on light and dark colors.
+
+### Drawing
+- [ ] Pencil: tap draws one cell, dragging draws a continuous line, even when dragging fast.
+- [ ] Eraser clears cells. Fill fills a closed area only. Picker selects the color under the finger and returns to the previous tool.
+- [ ] Line and Rectangle: a preview follows the finger and the result is drawn on release. The Filled switch appears only for Rectangle.
+- [ ] Mirror cycles Off, Left–right, Top–bottom, Both, shows the axis, and paints the mirrored cells.
+- [ ] Touching outside the grid does nothing.
+
+### View
+- [ ] Two fingers pan and zoom. Starting a two-finger gesture does not leave a stray dot.
+- [ ] Fit returns to the whole grid. The grid cannot be dragged completely out of view.
+- [ ] Grid switch hides the thin lines. A stronger line appears every 10 cells.
+
+### Undo, redo and saving
+- [ ] Each stroke is one undo step. Undo and Redo buttons enable and disable correctly.
+- [ ] Close the app completely and reopen the pattern: the drawing and colors are still there.
+- [ ] Leave the editor right after drawing and reopen it: the last stroke is saved.
+- [ ] The library card shows the new stitch count, and "0% done" progress.
+- [ ] Rotate the device in the editor: nothing is lost.
+
+### Large grid
+- [ ] A 250 × 250 pattern pans and zooms smoothly, fills in under a second, and undoes the fill.
+
+## Manual checklist (0.1.0)
+
+Test on a real device or emulator, in both light and dark mode.
+
+### Install and first launch
+- [ ] The app installs and opens without asking for any permission.
+- [ ] The first screen shows "No patterns yet" and a "New pattern" button.
+
+### Create a pattern
+- [ ] Tapping "New pattern" opens the Create canvas screen with Cross stitch selected.
+- [ ] "Create" is disabled while the name is empty or only spaces.
+- [ ] Choosing another craft changes the width and height to that craft's defaults.
+- [ ] A width or height of 0 or 251 shows an error and disables "Create".
+- [ ] A size of 1 and a size of 250 are both accepted.
+- [ ] Creating a pattern closes the dialog, shows "Pattern created", and adds it to the list.
+- [ ] A name longer than 60 characters is cut at 60.
+
+### Library list
+- [ ] Each card shows the name, size, craft, and "No stitches yet".
+- [ ] The newest or most recently changed pattern is at the top.
+- [ ] The last card is not hidden behind the "New pattern" button.
+
+### Rename
+- [ ] Menu → Rename opens a dialog with the current name.
+- [ ] "Save" is disabled for an empty name.
+- [ ] Saving shows "Pattern renamed" and the list updates.
+
+### Duplicate
+- [ ] Menu → Duplicate adds "<name> (copy)" with the same size and craft.
+- [ ] A message "Pattern duplicated" appears.
+
+### Delete
+- [ ] Menu → Delete asks for confirmation and names the pattern.
+- [ ] Cancel keeps the pattern.
+- [ ] Delete removes it and shows "Pattern deleted".
+- [ ] Deleting the last pattern shows the empty state again.
+
+### Details
+- [ ] Menu → Details shows craft, size, stitches, progress, created and last changed.
+- [ ] The back arrow and the system back gesture both return to the library.
+
+### Persistence and state
+- [ ] Close the app completely and reopen it: patterns are still there.
+- [ ] Rotate the device with a dialog open: the dialog and its text stay.
+- [ ] Turn on airplane mode: everything still works.
+
+### Appearance and accessibility
+- [ ] Light and dark themes both look correct and follow the system setting.
+- [ ] With the largest system font size, text is readable and nothing is cut off.
+- [ ] With TalkBack on, the menu button reads "More options for <name>" and the back button reads "Back".
+- [ ] All buttons are easy to tap (at least about 48 dp).
+
+### Release build
+- [ ] The release APK from CI installs and runs.
+- [ ] The release APK is signed with the project keystore (`apksigner verify --print-certs`).

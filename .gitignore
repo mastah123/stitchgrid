@@ -1,13 +1,27 @@
+# Gradle
 .gradle/
-/build/
-/app/build/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Local configuration
 local.properties
+
+# IDE
 .idea/
 *.iml
-*.apk
-*.aab
+.vscode/
+.DS_Store
+captures/
+.cxx/
+.externalNativeBuild/
+
+# Signing material: never commit
 *.jks
 *.keystore
+keystore.properties
 *secrets*.txt
-.env
-.DS_Store
+
+# Build outputs and archives
+*.apk
+*.aab
+*.zip

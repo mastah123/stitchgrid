@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="duration_hours_minutes">%1$d h %2$02d min</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_under_minute">Under 1 min</string>
+    <string name="track_time">Time: %1$s</string>
+    <string name="track_time_paused">Time: %1$s (paused, tap to continue)</string>
+    <string name="details_time">Time stitched</string>
+    <string name="details_speed">Speed</string>
+    <string name="details_speed_value">%1$d stitches per hour</string>
+    <string name="details_remaining">Estimated time left</string>
+    <string name="details_stats_note">Speed and time left appear after a few minutes of stitching in the tracker.</string>
+</resources>

@@ -1,0 +1,51 @@
+package com.example.stitchgrid.ui.editor
+
+import android.content.Context
+import androidx.annotation.StringRes
+import com.example.stitchgrid.R
+import com.example.stitchgrid.domain.PartialKind
+import com.example.stitchgrid.domain.SymbolPool
+import com.example.stitchgrid.domain.editor.MirrorMode
+import com.example.stitchgrid.domain.editor.Tool
+
+@StringRes
+fun Tool.labelRes(): Int = when (this) {
+    Tool.PENCIL -> R.string.tool_pencil
+    Tool.ERASER -> R.string.tool_eraser
+    Tool.FILL -> R.string.tool_fill
+    Tool.EYEDROPPER -> R.string.tool_picker
+    Tool.LINE -> R.string.tool_line
+    Tool.RECTANGLE -> R.string.tool_rectangle
+    Tool.SELECT -> R.string.tool_select
+    Tool.PARTIAL -> R.string.tool_partial
+    Tool.BACKSTITCH -> R.string.tool_backstitch
+}
+
+@StringRes
+fun PartialKind.labelRes(): Int = when (this) {
+    PartialKind.HALF_SLASH -> R.string.partial_half_slash
+    PartialKind.HALF_BACKSLASH -> R.string.partial_half_backslash
+    PartialKind.QUARTER_TOP_LEFT -> R.string.partial_quarter_top_left
+    PartialKind.QUARTER_TOP_RIGHT -> R.string.partial_quarter_top_right
+    PartialKind.QUARTER_BOTTOM_LEFT -> R.string.partial_quarter_bottom_left
+    PartialKind.QUARTER_BOTTOM_RIGHT -> R.string.partial_quarter_bottom_right
+}
+
+@StringRes
+fun MirrorMode.labelRes(): Int = when (this) {
+    MirrorMode.NONE -> R.string.mirror_off
+    MirrorMode.LEFT_RIGHT -> R.string.mirror_left_right
+    MirrorMode.TOP_BOTTOM -> R.string.mirror_top_bottom
+    MirrorMode.BOTH -> R.string.mirror_both
+}
+
+fun EditorMessage.text(context: Context): String = when (this) {
+    EditorMessage.NEED_COLOR -> context.getString(R.string.message_need_color)
+    EditorMessage.PALETTE_FULL -> context.getString(R.string.message_palette_full, SymbolPool.MAX_COLORS)
+    EditorMessage.COLOR_IN_USE -> context.getString(R.string.message_color_in_use)
+    EditorMessage.SAVE_FAILED -> context.getString(R.string.message_save_failed)
+    EditorMessage.THREADS_FAILED -> context.getString(R.string.message_threads_failed)
+    EditorMessage.ROTATE_NO_FIT -> context.getString(R.string.message_rotate_no_fit)
+    EditorMessage.NOTHING_TO_REPLACE -> context.getString(R.string.message_replace_nothing)
+    EditorMessage.RESIZE_FAILED -> context.getString(R.string.message_resize_failed)
+}

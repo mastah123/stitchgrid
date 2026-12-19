@@ -1,0 +1,116 @@
+package com.example.stitchgrid.ui.grid
+
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.IntSize
+import kotlin.math.floor
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+
+/**
+ * Zoom and pan of the grid. [cellPx] is the on-screen size of one cell in pixels, and [offset]
+ * is where the top-left corner of the grid sits inside the canvas.
+ */
+@Stable
+class Viewport {
+    var cellPx by mutableFloatStateOf(DEFAULT_CELL_PX)
+        private set
+    var offset by mutableStateOf(Offset.Zero)
+        private set
+    var canvasSize by mutableStateOf(IntSize.Zero)
+
+    private var minCellPx = 1f
+
+    /** Fits the whole grid into the canvas and centers it. */
+    fun fit(gridWidth: Int, gridHeight: Int) {
+        val fitted = fitCellPx(gridWidth, gridHeight) ?: return
+        minCellPx = max(1f, fitted * 0.5f)
+        cellPx = fitted
+        offset = Offset(
+            (canvasSize.width - gridWidth * fitted) / 2f,
+            (canvasSize.height - gridHeight * fitted) / 2f,
+        )
+    }
+
+    /**
+     * Zooms to at least [targetCellPx] (but never less than a full fit) and centers the cell at
+     * ([cellX], [cellY]).
+     */
+    fun focusOn(gridWidth: Int, gridHeight: Int, cellX: Int, cellY: Int, targetCellPx: Float) {
+        val fitted = fitCellPx(gridWidth, gridHeight) ?: return
+        minCellPx = max(1f, fitted * 0.5f)
+        cellPx = max(fitted, targetCellPx).coerceAtMost(MAX_CELL_PX)
+        offset = Offset(
+            canvasSize.width / 2f - (cellX + 0.5f) * cellPx,
+            canvasSize.height / 2f - (cellY + 0.5f) * cellPx,
+        )
+        clampOffset(gridWidth, gridHeight)
+    }
+
+    /** Scrolls up or down so that [row] is in the middle of the canvas. */
+    fun centerRow(gridWidth: Int, gridHeight: Int, row: Int) {
+        if (canvasSize.height <= 0) return
+        offset = Offset(offset.x, canvasSize.height / 2f - (row + 0.5f) * cellPx)
+        clampOffset(gridWidth, gridHeight)
+    }
+
+    /** Applies a gesture: zoom around [centroid], then pan by [pan]. */
+    fun transform(centroid: Offset, pan: Offset, zoom: Float, gridWidth: Int, gridHeight: Int) {
+        val newCell = (cellPx * zoom).coerceIn(minCellPx, MAX_CELL_PX)
+        val factor = newCell / cellPx
+        offset = centroid - (centroid - offset) * factor + pan
+        cellPx = newCell
+        clampOffset(gridWidth, gridHeight)
+    }
+
+    fun cellX(px: Float): Int = floor((px - offset.x) / cellPx).toInt()
+
+    /** Describes a touch at canvas position ([px], [py]): its cell, nearest corner and exact position. */
+    fun touchAt(px: Float, py: Float): GridTouch {
+        val fx = (px - offset.x) / cellPx
+        val fy = (py - offset.y) / cellPx
+        return GridTouch(
+            x = floor(fx).toInt(),
+            y = floor(fy).toInt(),
+            cornerX = fx.roundToInt(),
+            cornerY = fy.roundToInt(),
+            fx = fx.toDouble(),
+            fy = fy.toDouble(),
+        )
+    }
+
+    fun cellY(py: Float): Int = floor((py - offset.y) / cellPx).toInt()
+
+    private fun fitCellPx(gridWidth: Int, gridHeight: Int): Float? {
+        val cw = canvasSize.width.toFloat()
+        val ch = canvasSize.height.toFloat()
+        if (cw <= 0f || ch <= 0f) return null
+        return (min(cw / gridWidth, ch / gridHeight) * FIT_MARGIN).coerceIn(1f, MAX_CELL_PX)
+    }
+
+    /** Keeps the grid from being dragged completely out of view. */
+    private fun clampOffset(gridWidth: Int, gridHeight: Int) {
+        offset = Offset(
+            clampAxis(offset.x, gridWidth * cellPx, canvasSize.width.toFloat()),
+            clampAxis(offset.y, gridHeight * cellPx, canvasSize.height.toFloat()),
+        )
+    }
+
+    private fun clampAxis(value: Float, gridPx: Float, canvasPx: Float): Float {
+        val lo = if (gridPx >= canvasPx) canvasPx - gridPx - EDGE_SLACK_PX else 0f
+        val hi = if (gridPx >= canvasPx) EDGE_SLACK_PX else canvasPx - gridPx
+        return value.coerceIn(min(lo, hi), max(lo, hi))
+    }
+
+    companion object {
+        private const val DEFAULT_CELL_PX = 20f
+        private const val MAX_CELL_PX = 96f
+        private const val FIT_MARGIN = 0.96f
+        private const val EDGE_SLACK_PX = 48f
+    }
+}

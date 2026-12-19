@@ -1,0 +1,110 @@
+package com.example.stitchgrid.domain.editor
+
+enum class SelectionResult { DONE, NOTHING_CHANGED, NO_SELECTION, NO_CLIPBOARD, DOES_NOT_FIT }
+
+/**
+ * The selection, the clipboard and the actions on them for one [editor]. Every action that
+ * changes cells is one undo step. Only full stitches are affected.
+ */
+class SelectionController(
+    private val editor: PatternEditor,
+    var clipboard: CellBlock? = null,
+) {
+    var selection: Selection? = null
+        private set
+
+    private var anchor: GridPoint? = null
+
+    val hasClipboard: Boolean get() = clipboard != null
+
+    // Choosing the rectangle
+
+    fun begin(x: Int, y: Int) {
+        val p = GridPoint(x.coerceIn(0, editor.width - 1), y.coerceIn(0, editor.height - 1))
+        anchor = p
+        selection = Selection.between(p.x, p.y, p.x, p.y, editor.width, editor.height)
+    }
+
+    /** Returns true when the rectangle changed. */
+    fun drag(x: Int, y: Int): Boolean {
+        val a = anchor ?: return false
+        val next = Selection.between(a.x, a.y, x, y, editor.width, editor.height)
+        if (next == selection) return false
+        selection = next
+        return true
+    }
+
+    fun end() {
+        anchor = null
+    }
+
+    fun selectAll() {
+        selection = Selection(0, 0, editor.width - 1, editor.height - 1)
+    }
+
+    fun deselect() {
+        selection = null
+        anchor = null
+    }
+
+    // Actions
+
+    fun copy(): SelectionResult {
+        val s = selection ?: return SelectionResult.NO_SELECTION
+        clipboard = CellBlock.copyOf(editor.cells, editor.width, s)
+        return SelectionResult.DONE
+    }
+
+    fun cut(): SelectionResult {
+        val copied = copy()
+        return if (copied == SelectionResult.DONE) delete() else copied
+    }
+
+    fun delete(): SelectionResult {
+        val s = selection ?: return SelectionResult.NO_SELECTION
+        return result(editor.commit(SelectionOps.clear(s, editor.width)))
+    }
+
+    /** Pastes at the selection's top-left corner (or the grid's), moved back inside the grid if needed. */
+    fun paste(): SelectionResult {
+        val block = clipboard ?: return SelectionResult.NO_CLIPBOARD
+        val x = (selection?.x0 ?: 0).coerceAtMost(editor.width - block.width).coerceAtLeast(0)
+        val y = (selection?.y0 ?: 0).coerceAtMost(editor.height - block.height).coerceAtLeast(0)
+        val changes = SelectionOps.paste(block, x, y, editor.width, editor.height)
+        selection = Selection(
+            x, y,
+            minOf(x + block.width - 1, editor.width - 1),
+            minOf(y + block.height - 1, editor.height - 1),
+        )
+        return result(editor.commit(changes))
+    }
+
+    fun flipHorizontally(): SelectionResult {
+        val s = selection ?: return SelectionResult.NO_SELECTION
+        return result(editor.commit(SelectionOps.flipHorizontally(editor.cells, editor.width, s)))
+    }
+
+    fun flipVertically(): SelectionResult {
+        val s = selection ?: return SelectionResult.NO_SELECTION
+        return result(editor.commit(SelectionOps.flipVertically(editor.cells, editor.width, s)))
+    }
+
+    fun rotate(): SelectionResult {
+        val s = selection ?: return SelectionResult.NO_SELECTION
+        val change = SelectionOps.rotate(editor.cells, editor.width, editor.height, s)
+            ?: return SelectionResult.DOES_NOT_FIT
+        selection = change.selection
+        return result(editor.commit(change.changes))
+    }
+
+    /** Moves the selected cells by ([dx], [dy]) and the selection with them. */
+    fun move(dx: Int, dy: Int): SelectionResult {
+        val s = selection ?: return SelectionResult.NO_SELECTION
+        val change = SelectionOps.move(editor.cells, editor.width, editor.height, s, dx, dy)
+            ?: return SelectionResult.NOTHING_CHANGED
+        selection = change.selection
+        return result(editor.commit(change.changes))
+    }
+
+    private fun result(changed: Boolean) = if (changed) SelectionResult.DONE else SelectionResult.NOTHING_CHANGED
+}
