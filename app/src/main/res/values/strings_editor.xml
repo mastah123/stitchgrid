@@ -48,7 +48,6 @@
     <string name="thread_row">%1$s %2$s · %3$s</string>
 
     <!-- Messages -->
-    <string name="message_need_color">Add and select a color first</string>
     <string name="message_palette_full">The palette is full (%1$d colors)</string>
     <string name="message_color_in_use">This color is used in the pattern, so it can’t be removed</string>
     <string name="message_save_failed">Couldn’t save your changes. Please try again.</string>

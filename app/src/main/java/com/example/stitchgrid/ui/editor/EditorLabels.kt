@@ -40,7 +40,6 @@ fun MirrorMode.labelRes(): Int = when (this) {
 }
 
 fun EditorMessage.text(context: Context): String = when (this) {
-    EditorMessage.NEED_COLOR -> context.getString(R.string.message_need_color)
     EditorMessage.PALETTE_FULL -> context.getString(R.string.message_palette_full, SymbolPool.MAX_COLORS)
     EditorMessage.COLOR_IN_USE -> context.getString(R.string.message_color_in_use)
     EditorMessage.SAVE_FAILED -> context.getString(R.string.message_save_failed)

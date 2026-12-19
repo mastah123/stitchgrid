@@ -53,4 +53,4 @@ sealed interface EditorLoadState {
 }
 
 /** One-off results shown to the person as a short message. */
-enum class EditorMessage { NEED_COLOR, PALETTE_FULL, COLOR_IN_USE, SAVE_FAILED, THREADS_FAILED, ROTATE_NO_FIT, NOTHING_TO_REPLACE, RESIZE_FAILED }
+enum class EditorMessage { PALETTE_FULL, COLOR_IN_USE, SAVE_FAILED, THREADS_FAILED, ROTATE_NO_FIT, NOTHING_TO_REPLACE, RESIZE_FAILED }

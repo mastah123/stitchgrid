@@ -8,15 +8,16 @@
     <string name="sel_cut">Cut</string>
     <string name="sel_delete">Delete</string>
     <string name="sel_paste">Paste</string>
-    <string name="sel_flip_h">Flip ↔</string>
-    <string name="sel_flip_v">Flip ↕</string>
+    <string name="sel_flip_h">Flip H</string>
+    <string name="sel_flip_v">Flip V</string>
     <string name="sel_rotate">Rotate</string>
-    <string name="sel_all">Select all</string>
-    <string name="sel_none">Deselect</string>
-    <string name="sel_move_up">Move ↑</string>
-    <string name="sel_move_down">Move ↓</string>
-    <string name="sel_move_left">Move ←</string>
-    <string name="sel_move_right">Move →</string>
+    <string name="sel_all">All</string>
+    <string name="sel_none">None</string>
+    <string name="sel_move">Move</string>
+    <string name="sel_move_up">Move up</string>
+    <string name="sel_move_down">Move down</string>
+    <string name="sel_move_left">Move left</string>
+    <string name="sel_move_right">Move right</string>
     <string name="option_numbers">Numbers</string>
 
     <!-- Menu -->

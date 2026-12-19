@@ -212,7 +212,7 @@ Test on a real device, in light and dark mode. Create a new pattern for these ch
 
 ### Opening and colors
 - [ ] Tapping a pattern opens the editor with the whole grid centered.
-- [ ] With no colors, the palette shows "Add a color to start drawing", and touching the grid shows "Add and select a color first".
+- [ ] With no colors, the palette shows "Add a color to start drawing", and touching the grid does nothing and shows no message.
 - [ ] "Add color" → Custom: the sliders and the hex field stay in sync, and "Add" adds the color and selects it.
 - [ ] A hex code that is not 6 valid characters shows an error and does not change the color.
 - [ ] "Add color" → DMC: the list loads, searching "blue" or "310" filters it, and tapping a row adds that color.
@@ -297,3 +297,10 @@ Test on a real device or emulator, in both light and dark mode.
 ### Release build
 - [ ] The release APK from CI installs and runs.
 - [ ] The release APK is signed with the project keystore (`apksigner verify --print-certs`).
+
+## Manual checklist (1.6.0, selection bar)
+
+- Area tool: the options bar looks like the other tools' bar, with icons and short labels: All, Copy, Cut, Paste, Delete, Flip H, Flip V, Rotate, Move, None. A small line above it says how many cells are selected, or how to select.
+- Without a selection only All and Paste (after a copy) are active; the others are greyed out.
+- Move opens an arrow pad above the button. Each arrow moves the selection one cell. Tapping outside closes the pad.
+- Drawing with no color selected does nothing and shows no message.

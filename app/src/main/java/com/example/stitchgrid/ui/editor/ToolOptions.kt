@@ -109,7 +109,7 @@ private fun BrushSizes(current: Int, selectedTool: Boolean, onSelect: (Int) -> U
 
 /** A rounded bar that holds the options and scrolls sideways when they do not fit. */
 @Composable
-private fun Pill(content: @Composable () -> Unit) {
+internal fun Pill(content: @Composable () -> Unit) {
     Box(
         modifier = Modifier
             .padding(horizontal = 16.dp)
@@ -126,20 +126,22 @@ private fun Pill(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun PillOption(
+internal fun PillOption(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
+    enabled: Boolean = true,
     icon: (@Composable () -> Unit)? = null,
     iconSize: Dp = 24.dp,
 ) {
-    val tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    val base = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    val tint = if (enabled) base else base.copy(alpha = 0.38f)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(16.dp))
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 6.dp),
     ) {
         if (icon != null) {

@@ -7,6 +7,14 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-20
+
+### Changed
+- The Area tool's options are icon buttons in the same bar style as the other tools. Move opens a pop-up with up, down, left and right arrows.
+
+### Removed
+- The "Add and select a color first" message when touching the grid without a color.
+
 ## [1.5.0] - 2026-12-20
 
 ### Added

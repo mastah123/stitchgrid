@@ -163,10 +163,8 @@ class EditorViewModel(
                 return
             }
             Tool.ERASER -> Unit
-            else -> if (selectedColor !in e.palette.indices) {
-                messageChannel.trySend(EditorMessage.NEED_COLOR)
-                return
-            }
+            // Without a color there is nothing to draw with; the touch is ignored.
+            else -> if (selectedColor !in e.palette.indices) return
         }
         val before = e.revision
         if (tool == Tool.BACKSTITCH) {
