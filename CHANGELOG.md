@@ -7,6 +7,21 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-19
+
+### Added
+- Create canvas screen: name, craft, "Import image", the craft's standard size, presets from 8 × 8 to 250 × 250, custom size, and (Perler beads only) circular and hexagonal canvases.
+- Import type choice: "Import pixel art" or "Import normal image".
+- Pixel-art import finds the grid of a scaled-up picture automatically (`PixelGridDetector`) and uses one cell per block, with every color kept and the Pixel art craft preselected.
+- `ImportOptions.gridSize` for a fixed number of columns and rows.
+
+### Changed
+- The "New pattern" button opens the Create canvas screen instead of a dialog.
+- The library's "Import image" button moved into the Create canvas screen.
+
+### Removed
+- The New pattern dialog.
+
 ## [1.3.0] - 2026-12-19
 
 ### Added

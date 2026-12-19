@@ -2,6 +2,7 @@ package com.example.stitchgrid.ui.importer
 
 import com.example.stitchgrid.domain.CraftType
 import com.example.stitchgrid.domain.imaging.CropRect
+import com.example.stitchgrid.domain.imaging.DetectedGrid
 import com.example.stitchgrid.domain.imaging.ImportResult
 import com.example.stitchgrid.domain.imaging.RgbaImage
 
@@ -24,6 +25,10 @@ data class ImportReady(
     val result: ImportResult?,
     val busy: Boolean,
     val creating: Boolean,
+    /** True for the pixel-art import, where the grid is found from the picture. */
+    val pixelArt: Boolean = false,
+    /** The grid found in pixel-art mode; null when none was found or the size is set by hand. */
+    val detectedGrid: DetectedGrid? = null,
 )
 
 sealed interface ImportUiState {
@@ -33,5 +38,8 @@ sealed interface ImportUiState {
     data object Failed : ImportUiState
     data class Ready(val ui: ImportReady) : ImportUiState
 }
+
+/** How a picture is turned into a pattern. */
+enum class ImportMode { NORMAL, PIXEL_ART }
 
 enum class ImportMessage { CREATE_FAILED }

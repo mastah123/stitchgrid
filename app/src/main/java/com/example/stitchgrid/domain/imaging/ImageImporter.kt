@@ -1,6 +1,7 @@
 package com.example.stitchgrid.domain.imaging
 
 import com.example.stitchgrid.domain.PaletteColor
+import com.example.stitchgrid.domain.PatternRules
 import com.example.stitchgrid.domain.SymbolPool
 import com.example.stitchgrid.domain.ThreadColor
 import kotlin.math.max
@@ -17,6 +18,8 @@ class ImportOptions(
     val dither: Boolean = false,
     val removeBackground: Boolean = false,
     val backgroundTolerance: Double = DEFAULT_TOLERANCE,
+    /** A fixed number of columns and rows (for example a detected pixel-art grid). Wins over [longSide]. */
+    val gridSize: Pair<Int, Int>? = null,
 ) {
     companion object {
         const val DEFAULT_TOLERANCE = 12.0
@@ -32,8 +35,13 @@ object ImageImporter {
 
     /** Turns [source] (already cropped) into a pattern design. */
     fun import(source: RgbaImage, options: ImportOptions): ImportResult {
-        val longSide = options.longSide ?: min(AUTO_LONG_SIDE, max(source.width, source.height))
-        val (w, h) = ImageScaler.targetSize(source.width, source.height, longSide)
+        val (w, h) = options.gridSize?.let { (c, r) ->
+            c.coerceIn(PatternRules.MIN_SIZE, PatternRules.MAX_SIZE) to r.coerceIn(PatternRules.MIN_SIZE, PatternRules.MAX_SIZE)
+        } ?: ImageScaler.targetSize(
+            source.width,
+            source.height,
+            options.longSide ?: min(AUTO_LONG_SIDE, max(source.width, source.height)),
+        )
         val image = ImageScaler.scale(source, w, h)
 
         val background = if (options.removeBackground) BackgroundRemover.mask(image, options.backgroundTolerance) else null

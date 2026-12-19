@@ -12,6 +12,7 @@ import com.example.stitchgrid.domain.ThreadColor
 import com.example.stitchgrid.domain.imaging.CropRect
 import com.example.stitchgrid.domain.imaging.ImageImporter
 import com.example.stitchgrid.domain.imaging.ImportOptions
+import com.example.stitchgrid.domain.imaging.PixelGridDetector
 import com.example.stitchgrid.domain.SymbolPool
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -31,6 +32,7 @@ class ImportViewModel(
     private val threadPalettes: ThreadPalettes,
     private val loader: ImageFileLoader,
     private val defaultName: String,
+    private val mode: ImportMode = ImportMode.NORMAL,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<ImportUiState>(ImportUiState.Idle)
@@ -44,6 +46,7 @@ class ImportViewModel(
     /** The id of a pattern that was just created. */
     val created: Flow<Long> = createdChannel.receiveAsFlow()
 
+    private val pixelArt = mode == ImportMode.PIXEL_ART
     private var threads: List<ThreadColor> = emptyList()
     private var recomputeJob: Job? = null
 
@@ -57,7 +60,7 @@ class ImportViewModel(
                 threads = emptyList()
             }
             if (threads.isNotEmpty() && ready() != null) {
-                change(refresh = true) { it.copy(threadsAvailable = true, matchThreads = true) }
+                change(refresh = true) { it.copy(threadsAvailable = true, matchThreads = !pixelArt) }
             }
         }
     }
@@ -75,18 +78,19 @@ class ImportViewModel(
                         crop = CropRect.full(image.width, image.height),
                         autoSize = true,
                         longSide = ImageImporter.AUTO_LONG_SIDE,
-                        autoColors = true,
-                        colorCount = ImageImporter.AUTO_COLORS,
-                        matchThreads = threads.isNotEmpty(),
+                        autoColors = !pixelArt,
+                        colorCount = if (pixelArt) SymbolPool.MAX_COLORS else ImageImporter.AUTO_COLORS,
+                        matchThreads = threads.isNotEmpty() && !pixelArt,
                         threadsAvailable = threads.isNotEmpty(),
                         dither = false,
                         removeBackground = false,
                         tolerance = ImportOptions.DEFAULT_TOLERANCE.toInt(),
                         name = defaultName,
-                        craft = CraftType.CROSS_STITCH,
+                        craft = if (pixelArt) CraftType.PIXEL else CraftType.CROSS_STITCH,
                         result = null,
                         busy = true,
                         creating = false,
+                        pixelArt = pixelArt,
                     ),
                 )
                 recompute(immediately = true)
@@ -172,6 +176,12 @@ class ImportViewModel(
         recomputeJob = viewModelScope.launch {
             if (!immediately) delay(DEBOUNCE_MS)
             val snapshot = ready() ?: return@launch
+            val cropped = snapshot.image.cropped(snapshot.crop)
+            val grid = if (snapshot.pixelArt && snapshot.autoSize) {
+                withContext(Dispatchers.Default) { PixelGridDetector.detect(cropped) }
+            } else {
+                null
+            }
             val options = ImportOptions(
                 longSide = if (snapshot.autoSize) null else snapshot.longSide,
                 colorCount = if (snapshot.autoColors) null else snapshot.colorCount,
@@ -179,13 +189,11 @@ class ImportViewModel(
                 dither = snapshot.dither,
                 removeBackground = snapshot.removeBackground,
                 backgroundTolerance = snapshot.tolerance.toDouble(),
+                gridSize = grid?.let { it.columns to it.rows },
             )
-            val result = withContext(Dispatchers.Default) {
-                val cropped = snapshot.image.cropped(snapshot.crop)
-                ImageImporter.import(cropped, options)
-            }
+            val result = withContext(Dispatchers.Default) { ImageImporter.import(cropped, options) }
             val latest = ready() ?: return@launch
-            _state.value = ImportUiState.Ready(latest.copy(result = result, busy = false))
+            _state.value = ImportUiState.Ready(latest.copy(result = result, detectedGrid = grid, busy = false))
         }
     }
 

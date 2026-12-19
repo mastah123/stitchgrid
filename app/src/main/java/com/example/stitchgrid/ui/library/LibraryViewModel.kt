@@ -3,8 +3,6 @@ package com.example.stitchgrid.ui.library
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.stitchgrid.data.PatternRepository
-import com.example.stitchgrid.domain.CraftType
-import com.example.stitchgrid.domain.PatternShape
 import com.example.stitchgrid.domain.PatternSummary
 import com.example.stitchgrid.domain.backup.BackupReminder
 import com.example.stitchgrid.domain.backup.BackupStore
@@ -67,12 +65,6 @@ class LibraryViewModel(
 
     private val messageChannel = Channel<LibraryMessage>(Channel.BUFFERED)
     val messages: Flow<LibraryMessage> = messageChannel.receiveAsFlow()
-
-    fun createPattern(name: String, craftType: CraftType, width: Int, height: Int, shape: PatternShape) =
-        report(LibraryMessage.CREATED) {
-            repository.create(name, craftType, width, height, shape)
-            true
-        }
 
     fun rename(id: Long, name: String) =
         report(LibraryMessage.RENAMED) { repository.rename(id, name) }

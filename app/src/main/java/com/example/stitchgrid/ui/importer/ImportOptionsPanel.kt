@@ -25,7 +25,27 @@ fun ImportOptionsPanel(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        ToggleRow(R.string.import_size_auto, ui.autoSize, onChange = viewModel::setAutoSize)
+        ToggleRow(
+            if (ui.pixelArt) R.string.import_grid_detect else R.string.import_size_auto,
+            ui.autoSize,
+            onChange = viewModel::setAutoSize,
+        )
+        if (ui.pixelArt && ui.autoSize) {
+            val grid = ui.detectedGrid
+            Text(
+                text = if (grid != null) {
+                    stringResource(R.string.import_grid_found, grid.columns, grid.rows)
+                } else {
+                    stringResource(R.string.import_grid_not_found)
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (grid != null || ui.busy) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.error
+                },
+            )
+        }
         if (!ui.autoSize) {
             Text(stringResource(R.string.import_size_label, ui.longSide), style = MaterialTheme.typography.bodyMedium)
             Slider(

@@ -20,7 +20,10 @@ import com.example.stitchgrid.ui.export.ExportScreen
 import com.example.stitchgrid.ui.export.ExportViewModel
 import com.example.stitchgrid.ui.importer.ImportScreen
 import com.example.stitchgrid.ui.privacy.PrivacyScreen
+import com.example.stitchgrid.ui.importer.ImportMode
 import com.example.stitchgrid.ui.importer.ImportViewModel
+import com.example.stitchgrid.ui.create.CreateCanvasScreen
+import com.example.stitchgrid.ui.create.CreateCanvasViewModel
 import com.example.stitchgrid.ui.library.LibraryScreen
 import com.example.stitchgrid.ui.library.LibraryViewModel
 import com.example.stitchgrid.ui.simpleFactory
@@ -29,7 +32,9 @@ import com.example.stitchgrid.ui.track.TrackViewModel
 
 private object Routes {
     const val LIBRARY = "library"
-    const val IMPORT = "import"
+    const val CREATE = "create"
+    const val ARG_MODE = "mode"
+    const val IMPORT = "import/{$ARG_MODE}"
     const val BACKUP = "backup"
     const val PRIVACY = "privacy"
     const val ARG_ID = "id"
@@ -37,6 +42,8 @@ private object Routes {
     const val DETAILS = "details/{$ARG_ID}"
     const val EDITOR = "editor/{$ARG_ID}"
     const val TRACK = "track/{$ARG_ID}"
+
+    fun import(mode: ImportMode) = "import/${mode.name}"
 
     fun details(id: Long) = "details/$id"
 
@@ -61,7 +68,7 @@ fun AppNavHost(container: AppContainer) {
                 onOpenPattern = { id -> navController.navigate(Routes.editor(id)) },
                 onOpenDetails = { id -> navController.navigate(Routes.details(id)) },
                 onOpenTracker = { id -> navController.navigate(Routes.track(id)) },
-                onImportImage = { navController.navigate(Routes.IMPORT) },
+                onNewPattern = { navController.navigate(Routes.CREATE) },
                 onExport = { id -> navController.navigate(Routes.export(id)) },
                 onOpenBackup = { navController.navigate(Routes.BACKUP) },
                 onOpenPrivacy = { navController.navigate(Routes.PRIVACY) },
@@ -106,11 +113,31 @@ fun AppNavHost(container: AppContainer) {
             )
             ExportScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
         }
-        composable(Routes.IMPORT) {
+        composable(Routes.CREATE) {
+            val viewModel: CreateCanvasViewModel = viewModel(
+                factory = simpleFactory { CreateCanvasViewModel(container.patternRepository) },
+            )
+            CreateCanvasScreen(
+                viewModel = viewModel,
+                defaultName = stringResource(R.string.new_pattern_title),
+                onBack = { navController.popBackStack() },
+                onImport = { mode -> navController.navigate(Routes.import(mode)) },
+                onCreated = { id ->
+                    navController.navigate(Routes.editor(id)) { popUpTo(Routes.LIBRARY) }
+                },
+            )
+        }
+        composable(
+            route = Routes.IMPORT,
+            arguments = listOf(navArgument(Routes.ARG_MODE) { type = NavType.StringType }),
+        ) { entry ->
+            val mode = entry.arguments?.getString(Routes.ARG_MODE)
+                ?.let { name -> ImportMode.entries.firstOrNull { it.name == name } }
+                ?: ImportMode.NORMAL
             val defaultName = stringResource(R.string.import_default_name)
             val viewModel: ImportViewModel = viewModel(
                 factory = simpleFactory {
-                    ImportViewModel(container.patternRepository, container.threadPalettes, container.imageLoader, defaultName)
+                    ImportViewModel(container.patternRepository, container.threadPalettes, container.imageLoader, defaultName, mode)
                 },
             )
             ImportScreen(

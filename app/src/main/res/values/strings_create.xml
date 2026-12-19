@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_title">Create canvas</string>
+    <string name="create_import_image">Import image</string>
+    <string name="create_standard">Standard size</string>
+    <string name="create_custom">Custom size</string>
+    <string name="create_circle">Circular canvas</string>
+    <string name="create_hexagon">Hexagonal canvas</string>
+    <string name="create_import_type_title">Import image</string>
+    <string name="create_import_pixel_art">Import pixel art</string>
+    <string name="create_import_pixel_art_hint">For clean pixel art. The grid is detected automatically.</string>
+    <string name="create_import_normal">Import normal image</string>
+    <string name="create_import_normal_hint">For photos and drawings. You choose the size and colors.</string>
+    <string name="import_grid_detect">Detect grid automatically</string>
+    <string name="import_grid_found">Detected grid: %1$d × %2$d</string>
+    <string name="import_grid_not_found">No grid found. Turn this off to set the size yourself.</string>
+</resources>

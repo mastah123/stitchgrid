@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="library_import_image">Import image</string>
     <string name="import_title">Import image</string>
     <string name="import_choose_hint">Choose a picture from your device. It is read on your device only and is not uploaded or stored.</string>
     <string name="import_choose">Choose picture</string>

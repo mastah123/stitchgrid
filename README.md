@@ -2,7 +2,7 @@
 
 Design pixel patterns and track your progress, one stitch at a time. Built for cross stitch, crochet, beading, embroidery and any other craft that works from a grid.
 
-**Version 1.3.0** · Android 8.0+ · Kotlin + Jetpack Compose · works fully offline
+**Version 1.4.0** · Android 8.0+ · Kotlin + Jetpack Compose · works fully offline
 
 ## Status
 
@@ -26,6 +26,7 @@ All planned features are implemented. The code has been written without access t
 | New editor layout: icon toolbar, color strip, brush sizes, new color picker | Done (1.1.0) |
 | Pixel art craft; each craft shows only its own functions | Done (1.2.0) |
 | Perler beads craft with square, circle and hexagon boards | Done (1.3.0) |
+| Create canvas screen with size presets, pixel-art import with automatic grid detection | Done (1.4.0) |
 
 ## Screenshots
 
@@ -41,7 +42,8 @@ All planned features are implemented. The code has been written without access t
 - Free color picker plus thread palettes (DMC first), with a symbol per color for black and white printing
 - Editor tools: pencil, fill, eraser, eyedropper, line, rectangle, mirror, undo and redo
 - View mode: tap to tick stitches, row highlight, touch lock, progress and auto-save
-- Image import with automatic size and color detection, and manual control
+- Create canvas screen: standard and preset sizes, custom size, circular and hexagonal Perler boards
+- Image import in two modes: pixel art (the grid is detected automatically) or normal image (size and colors by hand)
 - Export to PNG and PDF, color counts, and a versioned backup file
 
 ## Thread colors
