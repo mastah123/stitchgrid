@@ -16,6 +16,8 @@ fun Tool.labelRes(): Int = when (this) {
     Tool.EYEDROPPER -> R.string.tool_picker
     Tool.LINE -> R.string.tool_line
     Tool.RECTANGLE -> R.string.tool_rectangle
+    Tool.CIRCLE -> R.string.tool_circle
+    Tool.ELLIPSE -> R.string.tool_ellipse
     Tool.SELECT -> R.string.tool_select
     Tool.PARTIAL -> R.string.tool_partial
     Tool.BACKSTITCH -> R.string.tool_backstitch
@@ -37,6 +39,8 @@ fun MirrorMode.labelRes(): Int = when (this) {
     MirrorMode.LEFT_RIGHT -> R.string.mirror_left_right
     MirrorMode.TOP_BOTTOM -> R.string.mirror_top_bottom
     MirrorMode.BOTH -> R.string.mirror_both
+    MirrorMode.DIAGONAL -> R.string.mirror_diagonal
+    MirrorMode.ROTATE -> R.string.mirror_rotate
 }
 
 fun EditorMessage.text(context: Context): String = when (this) {

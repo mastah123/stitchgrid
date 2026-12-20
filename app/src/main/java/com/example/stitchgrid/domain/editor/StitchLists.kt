@@ -53,12 +53,28 @@ object StitchLists {
         val topBottom = mirror == MirrorMode.TOP_BOTTOM || mirror == MirrorMode.BOTH
         val out = LinkedHashSet<Backstitch>()
         out.add(Backstitch(x1, y1, x2, y2, colorIndex))
+        if (mirror == MirrorMode.DIAGONAL) {
+            addIfInside(out, Backstitch(y1, x1, y2, x2, colorIndex), gridWidth, gridHeight)
+        }
+        if (mirror == MirrorMode.ROTATE) {
+            val w = gridWidth
+            val h = gridHeight
+            addIfInside(out, Backstitch(w - y1, x1, w - y2, x2, colorIndex), w, h)
+            addIfInside(out, Backstitch(w - x1, h - y1, w - x2, h - y2, colorIndex), w, h)
+            addIfInside(out, Backstitch(y1, h - x1, y2, h - x2, colorIndex), w, h)
+        }
         if (leftRight) out.add(Backstitch(gridWidth - x1, y1, gridWidth - x2, y2, colorIndex))
         if (topBottom) out.add(Backstitch(x1, gridHeight - y1, x2, gridHeight - y2, colorIndex))
         if (leftRight && topBottom) {
             out.add(Backstitch(gridWidth - x1, gridHeight - y1, gridWidth - x2, gridHeight - y2, colorIndex))
         }
         return out.toList()
+    }
+
+    private fun addIfInside(out: MutableSet<Backstitch>, line: Backstitch, gridWidth: Int, gridHeight: Int) {
+        val inside = line.x1 in 0..gridWidth && line.x2 in 0..gridWidth &&
+            line.y1 in 0..gridHeight && line.y2 in 0..gridHeight
+        if (inside) out.add(line)
     }
 
     /** Adds [line] unless the same line (in either direction, same color) is already there. */

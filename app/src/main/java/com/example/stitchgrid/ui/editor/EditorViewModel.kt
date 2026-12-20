@@ -11,6 +11,7 @@ import com.example.stitchgrid.domain.PartialKind
 import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.PatternShape
 import com.example.stitchgrid.domain.ThreadColor
+import com.example.stitchgrid.domain.editor.Mirror
 import com.example.stitchgrid.domain.editor.MirrorMode
 import com.example.stitchgrid.domain.editor.PatternEditor
 import com.example.stitchgrid.domain.editor.SelectionController
@@ -43,6 +44,7 @@ class EditorViewModel(
     private var tool = Tool.PENCIL
     private var toolBeforePicker = Tool.PENCIL
     private var mirror = MirrorMode.NONE
+    private var tiles = 1
     private var filledShapes = false
     private var showSymbols = false
     private var showGrid = true
@@ -111,6 +113,11 @@ class EditorViewModel(
         publish()
     }
 
+    fun cycleTiles() {
+        tiles = if (tiles >= Mirror.MAX_TILES) 1 else tiles + 1
+        publish()
+    }
+
     fun toggleFilledShapes() {
         filledShapes = !filledShapes
         publish()
@@ -172,7 +179,7 @@ class EditorViewModel(
             backstitchMoved = false
             e.beginBackstitch(touch.cornerX, touch.cornerY, selectedColor, mirror)
         } else {
-            e.beginStroke(tool, x, y, selectedColor, mirror, filledShapes, partialKind, brushSize)
+            e.beginStroke(tool, x, y, selectedColor, mirror, filledShapes, partialKind, brushSize, tiles)
         }
         if (e.revision != before) publish()
     }
@@ -399,6 +406,7 @@ class EditorViewModel(
                 selectedColor = selectedColor,
                 tool = tool,
                 mirror = mirror,
+                tiles = tiles,
                 filledShapes = filledShapes,
                 showSymbols = showSymbols,
                 showGrid = showGrid,

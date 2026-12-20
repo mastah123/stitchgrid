@@ -40,7 +40,7 @@ Install 1.2.0 first with a pattern, then update to 1.3.0.
 - Pencil: options show 1×1, 2×2, 3×3, Fill and Half / quarter. Brush sizes paint squares (3×3 at a corner only paints inside the grid). Fill fills an area. Half / quarter shows its kinds above.
 - Eraser: 1×1, 2×2, 3×3 erase squares, including half stitches in those cells. One stroke undoes in one step.
 - Picker: tap a stitch to take its color; the tool goes back to what you used before.
-- Line group: Line, Rectangle (Filled switch appears), Backstitch (hint appears).
+- Line group: Line, Rectangle, Circle, Ellipse (Filled switch appears for the three shapes), Backstitch (hint appears).
 - Area: the selection actions work as before (select, copy, cut, paste, flip, rotate, move).
 - Color button: shows the current color. Tabs: Picker (drag in the square, slide the hue, type a hex code; the RGB numbers follow; Add adds it), Palette (search and pick a DMC thread), Recent (tap a color of the pattern to select it).
 - TalkBack: every icon button announces a name and the active tool is announced as selected.
@@ -356,3 +356,13 @@ Test on a real device or emulator, in both light and dark mode.
 - Print chart: the system print dialog shows the chart pages; choose "Save as PDF" or a printer.
 - Buttons are disabled while a file is being made. With no app able to receive, "No app is available to do that" shows.
 - Save as PNG / PDF (file dialog) still work as before.
+
+## 1.13.0 Symmetry and shapes
+
+- [ ] Circle: press on the centre and drag out; a round shape follows the finger and is drawn on release. Outline and Filled both work. One undo removes it.
+- [ ] Ellipse: drag from corner to corner; the shape fits the box. Near the edge or on a circle/hexagon board nothing is painted outside.
+- [ ] Menu > Mirror cycles Off, Left–right, Top–bottom, Both, Diagonal, Rotate ×4. Diagonal shows a line from the top-left corner; Rotate shows the centre cross.
+- [ ] Diagonal on a square grid: a pixel at (1, 3) also appears at (3, 1). A backstitch line is copied across the diagonal too.
+- [ ] Rotate ×4 on a square grid: one stroke appears four times, turned a quarter each.
+- [ ] Menu > Repeat cycles Off, 2 × 2, 3 × 3, 4 × 4. With 2 × 2 on a 10×10 grid, one pencil dot appears in each quarter at the same spot. Undo removes all copies at once.
+- [ ] Repeat and symmetry can be on together.

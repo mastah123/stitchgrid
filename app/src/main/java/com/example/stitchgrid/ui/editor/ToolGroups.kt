@@ -18,7 +18,7 @@ enum class ToolGroup(
     DRAW(listOf(Tool.PENCIL, Tool.FILL, Tool.PARTIAL), R.drawable.ic_tool_pencil, R.string.tool_pencil, true),
     ERASE(listOf(Tool.ERASER), R.drawable.ic_tool_eraser, R.string.tool_eraser, true),
     PICK(listOf(Tool.EYEDROPPER), R.drawable.ic_tool_picker, R.string.tool_picker, false),
-    SHAPE(listOf(Tool.LINE, Tool.RECTANGLE, Tool.BACKSTITCH), R.drawable.ic_tool_line, R.string.tool_line, true),
+    SHAPE(listOf(Tool.LINE, Tool.RECTANGLE, Tool.CIRCLE, Tool.ELLIPSE, Tool.BACKSTITCH), R.drawable.ic_tool_line, R.string.tool_line, true),
     AREA(listOf(Tool.SELECT), R.drawable.ic_tool_area, R.string.tool_select, true),
 }
 
@@ -32,6 +32,8 @@ fun Tool.iconRes(): Int = when (this) {
     Tool.EYEDROPPER -> R.drawable.ic_tool_picker
     Tool.LINE -> R.drawable.ic_tool_line
     Tool.RECTANGLE -> R.drawable.ic_tool_rectangle
+    Tool.CIRCLE -> R.drawable.ic_tool_circle
+    Tool.ELLIPSE -> R.drawable.ic_tool_ellipse
     Tool.SELECT -> R.drawable.ic_tool_area
     Tool.PARTIAL -> R.drawable.ic_tool_partial
     Tool.BACKSTITCH -> R.drawable.ic_tool_backstitch

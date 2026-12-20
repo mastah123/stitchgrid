@@ -2,7 +2,7 @@
 
 Design pixel patterns and track your progress, one stitch at a time. Built for cross stitch, crochet, beading, embroidery and any other craft that works from a grid.
 
-**Version 1.12.0** · Android 8.0+ · Kotlin + Jetpack Compose · works fully offline
+**Version 1.13.0** · Android 8.0+ · Kotlin + Jetpack Compose · works fully offline
 
 ## Status
 
@@ -13,7 +13,7 @@ All planned features are implemented. The code has been written without access t
 | Pattern library (create, rename, duplicate, delete) | Available |
 | Local storage with a data model ready for half stitches and backstitch | Available |
 | Light and dark themes | Available |
-| Grid editor: pencil, eraser, fill, picker, line, rectangle, mirror, undo/redo, zoom and pan | Available |
+| Grid editor: pencil, eraser, fill, picker, line, rectangle, circle, ellipse, symmetry, tile repeat, undo/redo, zoom and pan | Available |
 | Color palette: custom colors, DMC starter list, symbol per color | Available |
 | View mode with tick-off tracking | Done (0.3.0) |
 | Select, copy, paste, move, flip, rotate; resize; replace color; row/column numbers | Done (0.4.0) |
@@ -40,7 +40,7 @@ All planned features are implemented. The code has been written without access t
 
 - Square grids up to 250 × 250 cells
 - Free color picker plus thread palettes (DMC first), with a symbol per color for black and white printing
-- Editor tools: pencil, fill, eraser, eyedropper, line, rectangle, mirror, undo and redo
+- Editor tools: pencil, fill, eraser, eyedropper, line, rectangle, circle, ellipse, symmetry (left-right, top-bottom, both, diagonal, rotate), tile repeat, undo and redo
 - View mode: tap to tick stitches, row highlight, touch lock, progress and auto-save
 - New pattern with drop-down choices for craft, board shape and size (presets 8 × 8 to 250 × 250)
 - Image import in two modes: pixel art (the grid is detected automatically) or normal image (size and colors by hand)

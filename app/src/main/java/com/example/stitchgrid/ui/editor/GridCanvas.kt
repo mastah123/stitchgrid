@@ -114,11 +114,15 @@ fun GridCanvas(
         val cell = viewport.cellPx
         val ox = viewport.offset.x
         val oy = viewport.offset.y
-        if (state.mirror == MirrorMode.LEFT_RIGHT || state.mirror == MirrorMode.BOTH) {
+        if (state.mirror == MirrorMode.DIAGONAL) {
+            val side = minOf(state.width, state.height) * cell
+            drawLine(colors.accent, Offset(ox, oy), Offset(ox + side, oy + side), strokeWidth = 2f)
+        }
+        if (state.mirror == MirrorMode.LEFT_RIGHT || state.mirror == MirrorMode.BOTH || state.mirror == MirrorMode.ROTATE) {
             val mx = ox + state.width * cell / 2f
             drawLine(colors.accent, Offset(mx, oy), Offset(mx, oy + state.height * cell), strokeWidth = 2f)
         }
-        if (state.mirror == MirrorMode.TOP_BOTTOM || state.mirror == MirrorMode.BOTH) {
+        if (state.mirror == MirrorMode.TOP_BOTTOM || state.mirror == MirrorMode.BOTH || state.mirror == MirrorMode.ROTATE) {
             val my = oy + state.height * cell / 2f
             drawLine(colors.accent, Offset(ox, my), Offset(ox + state.width * cell, my), strokeWidth = 2f)
         }

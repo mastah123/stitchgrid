@@ -52,3 +52,36 @@ class MirrorTest {
         )
     }
 }
+
+class MirrorExtraTest {
+
+    @Test
+    fun `diagonal swaps x and y`() {
+        val result = Mirror.expand(listOf(GridPoint(1, 3)), 5, 5, MirrorMode.DIAGONAL)
+        assertEquals(setOf(GridPoint(1, 3), GridPoint(3, 1)), result.toSet())
+    }
+
+    @Test
+    fun `rotate makes four quarter turns`() {
+        val result = Mirror.expand(listOf(GridPoint(0, 1)), 4, 4, MirrorMode.ROTATE)
+        assertEquals(setOf(GridPoint(0, 1), GridPoint(2, 0), GridPoint(3, 2), GridPoint(1, 3)), result.toSet())
+    }
+
+    @Test
+    fun `tiles repeat a point across the grid`() {
+        val result = Mirror.expand(listOf(GridPoint(1, 0)), 6, 4, MirrorMode.NONE, tiles = 2)
+        assertEquals(setOf(GridPoint(1, 0), GridPoint(4, 0), GridPoint(1, 2), GridPoint(4, 2)), result.toSet())
+    }
+
+    @Test
+    fun `tiles repeat from any tile`() {
+        val result = Mirror.expand(listOf(GridPoint(4, 2)), 6, 4, MirrorMode.NONE, tiles = 2)
+        assertEquals(setOf(GridPoint(1, 0), GridPoint(4, 0), GridPoint(1, 2), GridPoint(4, 2)), result.toSet())
+    }
+
+    @Test
+    fun `one tile changes nothing`() {
+        val points = listOf(GridPoint(2, 2))
+        assertEquals(points, Mirror.expand(points, 6, 6, MirrorMode.NONE, tiles = 1))
+    }
+}

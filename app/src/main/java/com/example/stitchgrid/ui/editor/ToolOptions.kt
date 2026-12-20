@@ -62,8 +62,10 @@ fun ToolOptions(
             ToolGroup.SHAPE -> Pill {
                 ToolOption(Tool.LINE, state, onTool)
                 ToolOption(Tool.RECTANGLE, state, onTool)
+                ToolOption(Tool.CIRCLE, state, onTool)
+                ToolOption(Tool.ELLIPSE, state, onTool)
                 if (state.craft.backstitch) ToolOption(Tool.BACKSTITCH, state, onTool)
-                if (state.tool == Tool.RECTANGLE) {
+                if (state.tool == Tool.RECTANGLE || state.tool == Tool.CIRCLE || state.tool == Tool.ELLIPSE) {
                     PillOption(
                         label = stringResource(R.string.option_filled),
                         selected = state.filledShapes,

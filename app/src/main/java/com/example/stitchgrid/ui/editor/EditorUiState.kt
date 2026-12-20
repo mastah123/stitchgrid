@@ -28,6 +28,8 @@ data class EditorUiState(
     val selectedColor: Int,
     val tool: Tool,
     val mirror: MirrorMode,
+    /** Pattern repeat across and down while drawing: 1 (off) to [com.example.stitchgrid.domain.editor.Mirror.MAX_TILES]. */
+    val tiles: Int,
     val filledShapes: Boolean,
     val showSymbols: Boolean,
     val showGrid: Boolean,

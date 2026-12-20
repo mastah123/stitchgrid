@@ -7,6 +7,8 @@
     <string name="tool_picker">Picker</string>
     <string name="tool_line">Line</string>
     <string name="tool_rectangle">Rectangle</string>
+    <string name="tool_circle">Circle</string>
+    <string name="tool_ellipse">Ellipse</string>
 
     <!-- Options -->
     <string name="action_undo">Undo</string>
@@ -22,6 +24,10 @@
     <string name="mirror_left_right">Left–right</string>
     <string name="mirror_top_bottom">Top–bottom</string>
     <string name="mirror_both">Both</string>
+    <string name="mirror_diagonal">Diagonal</string>
+    <string name="mirror_rotate">Rotate ×4</string>
+    <string name="tiles_label">Repeat: %1$s</string>
+    <string name="tiles_value">%1$d × %1$d</string>
     <string name="editor_canvas_description">Pattern grid, %1$d by %2$d cells. Draw with one finger, pan and zoom with two.</string>
 
     <!-- Palette -->

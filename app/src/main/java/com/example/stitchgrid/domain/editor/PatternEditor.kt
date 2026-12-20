@@ -61,6 +61,7 @@ class PatternEditor(pattern: Pattern) {
         val startPartials: List<PartialStitch>,
         val startBackstitches: List<Backstitch>,
         val brush: Int = 1,
+        val tiles: Int = 1,
     ) {
         val oldValues = HashMap<Int, Short>()
         var lastX = anchorX
@@ -90,13 +91,14 @@ class PatternEditor(pattern: Pattern) {
         filled: Boolean,
         kind: PartialKind = PartialKind.HALF_SLASH,
         brush: Int = 1,
+        tiles: Int = 1,
     ): Boolean {
         cancelStroke()
         if (!inBounds(x, y) || tool == Tool.EYEDROPPER || tool == Tool.SELECT || tool == Tool.BACKSTITCH) return false
         if (tool != Tool.ERASER && colorIndex !in palette.indices) return false
 
         val value: Short = if (tool == Tool.ERASER) 0 else (colorIndex + 1).toShort()
-        val s = Stroke(tool, value, mirror, filled, x, y, kind, partials, backstitches, Brush.clamp(brush))
+        val s = Stroke(tool, value, mirror, filled, x, y, kind, partials, backstitches, Brush.clamp(brush), tiles.coerceIn(1, Mirror.MAX_TILES))
         stroke = s
         when (tool) {
             Tool.FILL -> {
@@ -104,7 +106,7 @@ class PatternEditor(pattern: Pattern) {
                 for (i in region) setCell(s, i)
             }
             Tool.PENCIL, Tool.ERASER, Tool.PARTIAL -> paint(s, listOf(GridPoint(x, y)))
-            Tool.LINE, Tool.RECTANGLE -> redrawShape(s, x, y)
+            Tool.LINE, Tool.RECTANGLE, Tool.CIRCLE, Tool.ELLIPSE -> redrawShape(s, x, y)
             Tool.EYEDROPPER, Tool.SELECT, Tool.BACKSTITCH -> Unit
         }
         return true
@@ -121,7 +123,7 @@ class PatternEditor(pattern: Pattern) {
                 s.lastX = x
                 s.lastY = y
             }
-            Tool.LINE, Tool.RECTANGLE -> {
+            Tool.LINE, Tool.RECTANGLE, Tool.CIRCLE, Tool.ELLIPSE -> {
                 val cx = x.coerceIn(0, width - 1)
                 val cy = y.coerceIn(0, height - 1)
                 if (cx == s.lastX && cy == s.lastY) return
@@ -338,7 +340,7 @@ class PatternEditor(pattern: Pattern) {
             return
         }
         val shaped = if (s.tool == Tool.PENCIL || s.tool == Tool.ERASER) Brush.expand(points, s.brush) else points
-        for (p in Mirror.expand(shaped, width, height, s.mirror)) {
+        for (p in Mirror.expand(shaped, width, height, s.mirror, s.tiles)) {
             if (!inBounds(p.x, p.y)) continue
             setCell(s, p.y * width + p.x)
             if (s.tool == Tool.ERASER) erasePartials(p.x, p.y)
@@ -369,10 +371,11 @@ class PatternEditor(pattern: Pattern) {
 
     private fun redrawShape(s: Stroke, x: Int, y: Int) {
         restore(s)
-        val points = if (s.tool == Tool.LINE) {
-            Shapes.line(s.anchorX, s.anchorY, x, y)
-        } else {
-            Shapes.rectangle(s.anchorX, s.anchorY, x, y, s.filled)
+        val points = when (s.tool) {
+            Tool.LINE -> Shapes.line(s.anchorX, s.anchorY, x, y)
+            Tool.CIRCLE -> Shapes.circle(s.anchorX, s.anchorY, x, y, s.filled)
+            Tool.ELLIPSE -> Shapes.ellipse(s.anchorX, s.anchorY, x, y, s.filled)
+            else -> Shapes.rectangle(s.anchorX, s.anchorY, x, y, s.filled)
         }
         paint(s, points)
         s.lastX = x

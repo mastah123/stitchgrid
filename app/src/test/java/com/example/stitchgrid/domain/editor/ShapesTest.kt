@@ -68,3 +68,34 @@ class ShapesTest {
         assertEquals(4, Shapes.rectangle(0, 0, 3, 0, filled = false).size)
     }
 }
+
+class ShapesEllipseTest {
+
+    @Test
+    fun `filled ellipse stays inside its box and includes the centre`() {
+        val points = Shapes.ellipse(0, 0, 8, 4, filled = true).toSet()
+        assertTrue(GridPoint(4, 2) in points)
+        assertTrue(points.all { it.x in 0..8 && it.y in 0..4 })
+        assertFalse(GridPoint(0, 0) in points)
+    }
+
+    @Test
+    fun `outline has no centre but touches the box edges`() {
+        val points = Shapes.ellipse(0, 0, 8, 8, filled = false).toSet()
+        assertFalse(GridPoint(4, 4) in points)
+        assertTrue(GridPoint(0, 4) in points && GridPoint(8, 4) in points)
+        assertTrue(GridPoint(4, 0) in points && GridPoint(4, 8) in points)
+    }
+
+    @Test
+    fun `circle radius follows the longer drag axis`() {
+        val points = Shapes.circle(5, 5, 8, 6, filled = true)
+        assertTrue(points.all { it.x in 2..8 && it.y in 2..8 })
+        assertTrue(GridPoint(5, 5) in points)
+    }
+
+    @Test
+    fun `a zero radius circle is one cell`() {
+        assertEquals(listOf(GridPoint(3, 3)), Shapes.circle(3, 3, 3, 3, filled = false))
+    }
+}

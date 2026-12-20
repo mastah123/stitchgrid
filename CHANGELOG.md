@@ -7,6 +7,17 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-22
+
+### Added
+- Circle and Ellipse tools in the shape group, outline or filled. Circle is drawn from its centre; Ellipse from corner to corner.
+- Two more symmetry modes in the menu: Diagonal (mirror across the top-left to bottom-right line) and Rotate ×4 (quarter turns around the centre). Both also mirror backstitches.
+- Repeat: draws the same stroke in every tile of a 2×2, 3×3 or 4×4 split of the grid, for repeating motifs.
+
+### Notes
+- Repeat and the new symmetry modes do not copy half and quarter stitches. Diagonal and Rotate work best on square grids; copies that would fall outside the grid are skipped.
+- A text tool is not included.
+
 ## [1.12.0] - 2026-12-21
 
 ### Added

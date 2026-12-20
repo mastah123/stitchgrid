@@ -18,6 +18,7 @@ class EditorMenuActions(
     val onResize: () -> Unit,
     val onReplaceColor: () -> Unit,
     val onMirror: () -> Unit,
+    val onTiles: () -> Unit,
     val onSymbols: () -> Unit,
     val onNumbers: () -> Unit,
     val onGrid: () -> Unit,
@@ -41,6 +42,14 @@ fun ColumnScope.EditorMenuItems(state: EditorUiState, actions: EditorMenuActions
         stringResource(R.string.mirror_label, stringResource(state.mirror.labelRes())),
         dismiss = dismiss,
         onClick = actions.onMirror,
+    )
+    MenuItem(
+        stringResource(
+            R.string.tiles_label,
+            if (state.tiles <= 1) stringResource(R.string.mirror_off) else stringResource(R.string.tiles_value, state.tiles),
+        ),
+        dismiss = dismiss,
+        onClick = actions.onTiles,
     )
     if (state.craft.symbols) {
         MenuItem(stringResource(R.string.option_symbols), checked = state.showSymbols, dismiss = dismiss, onClick = actions.onSymbols)

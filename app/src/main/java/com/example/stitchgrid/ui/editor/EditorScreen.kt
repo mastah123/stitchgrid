@@ -74,6 +74,7 @@ fun EditorScreen(
             onResize = { showResize = true },
             onReplaceColor = { showReplace = true },
             onMirror = viewModel::cycleMirror,
+            onTiles = viewModel::cycleTiles,
             onSymbols = viewModel::toggleSymbols,
             onNumbers = viewModel::toggleNumbers,
             onGrid = viewModel::toggleGrid,
