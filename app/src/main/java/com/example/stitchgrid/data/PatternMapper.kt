@@ -28,6 +28,7 @@ fun Pattern.toEntity(): PatternEntity = PatternEntity(
     trackedMillis = trackedMillis,
     shape = shape.name,
     favorite = favorite,
+    rowNotesJson = PatternJson.encodeRowNotes(rowNotes),
 )
 
 fun PatternEntity.toDomain(): Pattern = Pattern(
@@ -47,6 +48,7 @@ fun PatternEntity.toDomain(): Pattern = Pattern(
     trackedMillis = trackedMillis,
     shape = PatternShape.fromName(shape),
     favorite = favorite,
+    rowNotes = PatternJson.decodeRowNotes(rowNotesJson),
 )
 
 fun PatternSummaryRow.toDomain(): PatternSummary = PatternSummary(

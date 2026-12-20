@@ -9,6 +9,7 @@ import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.PatternRules
 import com.example.stitchgrid.domain.PatternShape
 import com.example.stitchgrid.domain.SymbolPool
+import com.example.stitchgrid.domain.tracking.RowNotes
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -60,6 +61,7 @@ object BackupFormat {
         val trackedMillis: Long = 0,
         val shape: String = "SQUARE",
         val favorite: Boolean = false,
+        val rowNotes: Map<Int, String> = emptyMap(),
     )
 
     private val json = Json {
@@ -90,6 +92,7 @@ object BackupFormat {
                     trackedMillis = p.trackedMillis,
                     shape = p.shape.name,
                     favorite = p.favorite,
+                    rowNotes = p.rowNotes,
                 )
             },
         )
@@ -163,6 +166,7 @@ object BackupFormat {
             trackedMillis = p.trackedMillis.coerceAtLeast(0),
             shape = shape,
             favorite = p.favorite,
+            rowNotes = RowNotes.sanitized(p.rowNotes, p.height),
         )
         return base.withProgress(decoder.decode(p.progress), p.updatedAt)
     }

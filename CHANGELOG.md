@@ -7,6 +7,20 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-12-21
+
+### Added
+- Tracker: row notes. Each row can have a short note (up to 200 characters), shown under the row counter with an Add note / Edit button. Notes are saved with the pattern, included in backups and source files, and move with their rows when the grid is resized.
+- Tracker: Color progress (in the menu) shows done and total full stitches for every color.
+
+### Fixed
+- Resizing a pattern no longer resets its favorite mark.
+
+### Notes
+- Database version 6 (new column for notes); existing patterns are upgraded automatically.
+- Color progress counts full stitches only, not half or quarter stitches.
+- Daily goal and streak are planned for the next release.
+
 ## [1.15.1] - 2026-12-21
 
 ### Fixed

@@ -41,6 +41,8 @@ data class TrackUiState(
     /** False while the timer is stopped because nothing has been tapped for a while. */
     val timerRunning: Boolean = false,
     val shape: PatternShape = PatternShape.SQUARE,
+    /** Notes by row index (starting at 0). */
+    val rowNotes: Map<Int, String> = emptyMap(),
 )
 
 sealed interface TrackLoadState {

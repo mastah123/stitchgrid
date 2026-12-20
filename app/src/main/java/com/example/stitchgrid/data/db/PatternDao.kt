@@ -44,6 +44,10 @@ interface PatternDao {
     @Query("UPDATE patterns SET favorite = :favorite WHERE id = :id")
     suspend fun setFavorite(id: Long, favorite: Boolean): Int
 
+    /** Replaces the row notes of a pattern. Returns the number of rows changed. */
+    @Query("UPDATE patterns SET rowNotesJson = :json WHERE id = :id")
+    suspend fun setRowNotes(id: Long, json: String): Int
+
     /** Adds tracked time to a pattern without touching anything else. Returns the number of rows changed. */
     @Query("UPDATE patterns SET trackedMillis = trackedMillis + :millis WHERE id = :id")
     suspend fun addTrackedTime(id: Long, millis: Long): Int

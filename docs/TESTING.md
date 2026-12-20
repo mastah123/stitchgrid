@@ -389,3 +389,11 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] ⋮ opens a bottom sheet with icons. Each entry works: Track, Favorite, Preview, Export…, Export source file, Folder…, Rename, Duplicate, Delete, Details.
 - [ ] Export source file: choose a place; a .stitchgrid file is saved and "File saved" shows.
 - [ ] + > Open source file: choose that file; the pattern is added with its progress. A non-StitchGrid file shows an error and nothing is added.
+
+## 1.16.0 Tracker extras
+
+- [ ] Open a pattern in the tracker: under the row counter it says "No note for this row" with Add note. Add a note; it shows under the counter and the button now says Edit. Move to another row: that row shows its own note.
+- [ ] Save a blank note: the note is removed. A note longer than 200 characters is cut.
+- [ ] Close and reopen the app: notes are still there. Back up, delete the pattern and restore: notes are restored. Resize the grid anchored at the bottom: notes stay with their rows.
+- [ ] Menu > Color progress lists every color with done / total and a bar; the numbers change as you tick stitches. Close returns to the tracker.
+- [ ] Upgrade test: install over an older version; existing patterns open and keep their progress.

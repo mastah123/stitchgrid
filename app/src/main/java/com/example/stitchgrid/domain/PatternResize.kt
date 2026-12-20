@@ -63,5 +63,7 @@ fun Pattern.resized(
         folder = folder,
         trackedMillis = trackedMillis,
         shape = shape,
+        favorite = favorite,
+        rowNotes = com.example.stitchgrid.domain.tracking.RowNotes.shifted(rowNotes, offY, newHeight),
     )
 }

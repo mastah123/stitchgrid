@@ -17,6 +17,7 @@ class TrackMenuActions(
     val onSymbols: () -> Unit,
     val onKeepAwake: () -> Unit,
     val onFit: () -> Unit,
+    val onColorProgress: () -> Unit,
 )
 
 /** The tracker's display options, as items of the three-dot menu. */
@@ -39,6 +40,7 @@ fun ColumnScope.TrackMenuItems(state: TrackUiState, actions: TrackMenuActions, d
     CheckItem(R.string.option_from_bottom, settings.startFromBottom, run(actions.onStartFromBottom))
     CheckItem(R.string.option_symbols, settings.showSymbols, run(actions.onSymbols))
     CheckItem(R.string.option_keep_awake, settings.keepScreenOn, run(actions.onKeepAwake))
+    DropdownMenuItem(text = { Text(stringResource(R.string.color_progress_title)) }, onClick = run(actions.onColorProgress))
     DropdownMenuItem(text = { Text(stringResource(R.string.action_fit)) }, onClick = run(actions.onFit))
 }
 

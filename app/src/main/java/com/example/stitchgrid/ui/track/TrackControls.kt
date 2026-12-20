@@ -10,10 +10,12 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.stitchgrid.R
 
@@ -25,6 +27,7 @@ fun TrackControls(
     onNextRow: () -> Unit,
     onMarkRow: () -> Unit,
     onLock: () -> Unit,
+    onNote: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val rowLabel = stringResource(
@@ -42,6 +45,24 @@ fun TrackControls(
             OutlinedButton(onClick = onPreviousRow) { Text(stringResource(R.string.row_previous)) }
             Text(text = rowLabel, style = MaterialTheme.typography.titleMedium)
             OutlinedButton(onClick = onNextRow) { Text(stringResource(R.string.row_next)) }
+        }
+        val note = state.rowNotes[state.currentRow]
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = note ?: stringResource(R.string.row_note_none),
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (note != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = onNote) {
+                Text(stringResource(if (note != null) R.string.row_note_edit else R.string.row_note_add))
+            }
         }
         if (state.locked) {
             Text(

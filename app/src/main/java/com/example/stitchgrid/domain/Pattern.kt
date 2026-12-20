@@ -30,6 +30,8 @@ class Pattern(
     val shape: PatternShape = PatternShape.SQUARE,
     /** Marked as a favorite in the library. */
     val favorite: Boolean = false,
+    /** Short notes for rows, by row index starting at 0. */
+    val rowNotes: Map<Int, String> = emptyMap(),
 ) {
     init {
         require(width in PatternRules.MIN_SIZE..PatternRules.MAX_SIZE) { "Invalid width: $width" }
@@ -84,6 +86,7 @@ class Pattern(
             trackedMillis = trackedMillis,
             shape = shape,
             favorite = favorite,
+            rowNotes = rowNotes,
         )
         val occupied = updated.occupancy()
         for (i in occupied.indices) {
@@ -117,6 +120,7 @@ class Pattern(
             trackedMillis = trackedMillis,
             shape = shape,
             favorite = favorite,
+            rowNotes = rowNotes,
         )
         val occupied = updated.occupancy()
         for (i in occupied.indices) {

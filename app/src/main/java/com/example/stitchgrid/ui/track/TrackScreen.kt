@@ -21,6 +21,9 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -49,6 +52,8 @@ fun TrackScreen(
     val context = LocalContext.current
     val view = LocalView.current
     val viewport = remember { Viewport() }
+    var showColors by rememberSaveable { mutableStateOf(false) }
+    var showNote by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(viewModel) {
         viewModel.messages.collect { message ->
@@ -66,6 +71,7 @@ fun TrackScreen(
         onSymbols = viewModel::toggleSymbols,
         onKeepAwake = viewModel::toggleKeepScreenOn,
         onFit = { ready?.let { viewport.fit(it.width, it.height) } },
+        onColorProgress = { showColors = true },
     )
 
     // Count stitching time only while this screen is showing.
@@ -86,6 +92,15 @@ fun TrackScreen(
         view.keepScreenOn = keepOn
         onDispose { view.keepScreenOn = false }
     }
+
+    TrackDialogs(
+        ready = ready,
+        viewModel = viewModel,
+        showColors = showColors,
+        showNote = showNote,
+        onCloseColors = { showColors = false },
+        onCloseNote = { showNote = false },
+    )
 
     Scaffold(
         topBar = {
@@ -116,14 +131,38 @@ fun TrackScreen(
                 TrackLoadState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
                 TrackLoadState.NotFound -> CenteredMessage(stringResource(R.string.details_not_found))
                 TrackLoadState.Failed -> CenteredMessage(stringResource(R.string.load_error))
-                is TrackLoadState.Ready -> TrackBody(current.ui, viewModel, viewport)
+                is TrackLoadState.Ready -> TrackBody(current.ui, viewModel, viewport, onNote = { showNote = true })
             }
         }
     }
 }
 
 @Composable
-private fun TrackBody(state: TrackUiState, viewModel: TrackViewModel, viewport: Viewport) {
+private fun TrackDialogs(
+    ready: TrackUiState?,
+    viewModel: TrackViewModel,
+    showColors: Boolean,
+    showNote: Boolean,
+    onCloseColors: () -> Unit,
+    onCloseNote: () -> Unit,
+) {
+    if (ready == null) return
+    if (showColors) ColorProgressDialog(ready, onCloseColors)
+    if (showNote) {
+        RowNoteDialog(
+            rowNumber = ready.rowNumber,
+            initial = ready.rowNotes[ready.currentRow].orEmpty(),
+            onDismiss = onCloseNote,
+            onSave = {
+                onCloseNote()
+                viewModel.setRowNote(it)
+            },
+        )
+    }
+}
+
+@Composable
+private fun TrackBody(state: TrackUiState, viewModel: TrackViewModel, viewport: Viewport, onNote: () -> Unit) {
     Column(modifier = Modifier.fillMaxSize()) {
         ProgressHeader(state)
         TrackCanvas(
@@ -138,6 +177,7 @@ private fun TrackBody(state: TrackUiState, viewModel: TrackViewModel, viewport: 
             onNextRow = viewModel::nextRow,
             onMarkRow = viewModel::markRowDone,
             onLock = viewModel::toggleLock,
+            onNote = onNote,
         )
     }
 }

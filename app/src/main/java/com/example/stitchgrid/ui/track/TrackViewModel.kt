@@ -6,6 +6,7 @@ import com.example.stitchgrid.data.PatternRepository
 import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.editor.GridPoint
 import com.example.stitchgrid.domain.tracking.ReadingOrder
+import com.example.stitchgrid.domain.tracking.RowNotes
 import com.example.stitchgrid.domain.tracking.StitchTimer
 import com.example.stitchgrid.domain.tracking.TrackPosition
 import com.example.stitchgrid.domain.tracking.TrackingSession
@@ -38,6 +39,7 @@ class TrackViewModel(
     private var initialFocus: GridPoint? = null
     private val timer = StitchTimer()
     private var savedMillis = 0L
+    private var rowNotes: Map<Int, String> = emptyMap()
 
     private val _state = MutableStateFlow<TrackLoadState>(TrackLoadState.Loading)
     val state: StateFlow<TrackLoadState> = _state.asStateFlow()
@@ -57,6 +59,7 @@ class TrackViewModel(
                     val position = store.loadPosition(patternId)
                     pattern = loaded
                     savedMillis = loaded.trackedMillis
+                    rowNotes = loaded.rowNotes
                     session = TrackingSession(loaded, position)
                     initialFocus = position?.let { saved ->
                         val x = if (saved.lastX in 0 until loaded.width) saved.lastX else loaded.width / 2
@@ -143,6 +146,23 @@ class TrackViewModel(
         publish()
     }
 
+    /** Sets the note of the current row; a blank [text] removes it. */
+    fun setRowNote(text: String) {
+        val s = session ?: return
+        val row = s.currentRow
+        rowNotes = RowNotes.with(rowNotes, row, text)
+        publish()
+        viewModelScope.launch(NonCancellable) {
+            saveMutex.withLock {
+                try {
+                    repository.setRowNote(patternId, row, text)
+                } catch (ex: Exception) {
+                    messageChannel.trySend(TrackMessage.SAVE_FAILED)
+                }
+            }
+        }
+    }
+
     // Timer
 
     /** The tracker came on screen: start counting stitching time. */
@@ -221,6 +241,7 @@ class TrackViewModel(
                 trackedMillis = savedMillis + timer.pendingMs(now),
                 timerRunning = timer.isCounting(now),
                 shape = p.shape,
+                rowNotes = rowNotes,
             ),
         )
     }

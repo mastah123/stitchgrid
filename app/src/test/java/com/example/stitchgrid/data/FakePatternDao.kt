@@ -78,6 +78,19 @@ class FakePatternDao : PatternDao {
         return changed
     }
 
+    override suspend fun setRowNotes(id: Long, json: String): Int {
+        var changed = 0
+        rows.value = rows.value.map {
+            if (it.id == id) {
+                changed++
+                it.copy(rowNotesJson = json)
+            } else {
+                it
+            }
+        }
+        return changed
+    }
+
     override suspend fun addTrackedTime(id: Long, millis: Long): Int {
         var changed = 0
         rows.value = rows.value.map {

@@ -10,7 +10,9 @@ import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.PatternRules
 import com.example.stitchgrid.domain.PatternShape
 import com.example.stitchgrid.domain.PatternSummary
+import com.example.stitchgrid.data.codec.PatternJson
 import com.example.stitchgrid.domain.ProgressBits
+import com.example.stitchgrid.domain.tracking.RowNotes
 import com.example.stitchgrid.domain.resized
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -145,6 +147,17 @@ class PatternRepository(
     /** Puts a pattern in [folder] (blank for no folder). Returns false when the pattern no longer exists. */
     suspend fun setFolder(id: Long, folder: String): Boolean =
         dao.setFolder(id, PatternRules.normalizeFolder(folder)) > 0
+
+    /**
+     * Sets or clears (blank [text]) the note of one row. Returns false when the row is outside
+     * the grid or the pattern no longer exists.
+     */
+    suspend fun setRowNote(id: Long, row: Int, text: String): Boolean {
+        val current = dao.getById(id)?.toDomain() ?: return false
+        if (row !in 0 until current.height) return false
+        val notes = RowNotes.with(current.rowNotes, row, text)
+        return dao.setRowNotes(id, PatternJson.encodeRowNotes(notes)) > 0
+    }
 
     /** Marks or unmarks a favorite. Returns false when the pattern no longer exists. */
     suspend fun setFavorite(id: Long, favorite: Boolean): Boolean = dao.setFavorite(id, favorite) > 0

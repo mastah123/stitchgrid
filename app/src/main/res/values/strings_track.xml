@@ -34,4 +34,12 @@
 
     <!-- Messages -->
     <string name="message_row_nothing_to_mark">Nothing left to mark in this row</string>
+    <string name="row_note_none">No note for this row</string>
+    <string name="row_note_add">Add note</string>
+    <string name="row_note_edit">Edit</string>
+    <string name="row_note_title">Note for row %1$d</string>
+    <string name="row_note_label">Note</string>
+    <string name="color_progress_title">Color progress</string>
+    <string name="color_progress_none">This pattern has no colors yet.</string>
+    <string name="color_progress_count">%1$d / %2$d</string>
 </resources>
