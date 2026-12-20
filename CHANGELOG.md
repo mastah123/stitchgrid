@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.8.1] - 2026-12-20
+
+### Fixed
+- Build error in `EditorScreen.kt`: the editor's menu lambda was passed to the wrong parameter after `extraActions` was added to `EditorTopBar`. `extraActions` now comes before `menuContent`.
+
 ## [1.8.0] - 2026-12-20
 
 ### Changed

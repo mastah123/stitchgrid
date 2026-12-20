@@ -30,9 +30,9 @@ fun EditorTopBar(
     onBack: () -> Unit,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
-    menuContent: @Composable ColumnScope.(dismiss: () -> Unit) -> Unit,
     /** Extra icon buttons placed just before the three-dot menu. */
     extraActions: @Composable () -> Unit = {},
+    menuContent: @Composable ColumnScope.(dismiss: () -> Unit) -> Unit,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     TopAppBar(
