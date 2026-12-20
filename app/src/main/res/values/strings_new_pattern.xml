@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="library_import_image">Import image</string>
+    <string name="add_image">Image</string>
+    <string name="add_pattern">Pattern</string>
     <string name="size_standard">Standard (%1$d × %2$d)</string>
     <string name="size_custom">Custom size</string>
     <string name="field_size">Size</string>

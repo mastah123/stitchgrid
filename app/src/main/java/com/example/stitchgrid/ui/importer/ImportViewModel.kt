@@ -105,6 +105,11 @@ class ImportViewModel(
         }
     }
 
+    /** No app on the phone could show a picture chooser. */
+    fun pickUnavailable() {
+        _state.value = ImportUiState.Failed
+    }
+
     /** The picker was closed without a choice. Keeps a picture that is already open. */
     fun pickCancelled() {
         if (_state.value is ImportUiState.Loading || _state.value is ImportUiState.Failed) {
@@ -195,9 +200,15 @@ class ImportViewModel(
                 backgroundTolerance = snapshot.tolerance.toDouble(),
                 gridSize = grid?.let { it.columns to it.rows },
             )
-            val result = withContext(Dispatchers.Default) { ImageImporter.import(cropped, options) }
+            val result = try {
+                withContext(Dispatchers.Default) { ImageImporter.import(cropped, options) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
             val latest = ready() ?: return@launch
-            _state.value = ImportUiState.Ready(latest.copy(result = result, detectedGrid = grid, busy = false))
+            _state.value = ImportUiState.Ready(latest.copy(result = result ?: latest.result, detectedGrid = grid, busy = false))
         }
     }
 
@@ -205,8 +216,14 @@ class ImportViewModel(
     private suspend fun detectGrid(image: RgbaImage, crop: CropRect, cropped: RgbaImage): Pair<DetectedGrid, RgbaImage>? {
         val cache = gridCache
         if (cache != null && cache.image === image && cache.crop == crop) return cache.found
-        val found = withContext(Dispatchers.Default) {
-            PixelGridDetector.detect(cropped)?.let { it to PixelGridDetector.sample(cropped, it) }
+        val found = try {
+            withContext(Dispatchers.Default) {
+                PixelGridDetector.detect(cropped)?.let { it to PixelGridDetector.sample(cropped, it) }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
         }
         gridCache = GridCache(image, crop, found)
         return found

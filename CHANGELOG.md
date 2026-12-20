@@ -7,6 +7,15 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-20
+
+### Changed
+- The library has a floating "+" button. Tapping it opens a small menu with "Image" (import) and "Pattern" (new pattern). The extended "New pattern" button and the top-bar "Import image" button are gone.
+
+### Fixed
+- Picking a picture for import: uses the system photo picker where the phone has one and otherwise the file chooser, and shows "could not open" instead of failing silently if neither can start. No permission is needed for either.
+- A failure while building the import preview no longer crashes the screen.
+
 ## [1.6.0] - 2026-12-20
 
 ### Changed

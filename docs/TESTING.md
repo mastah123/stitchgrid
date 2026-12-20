@@ -99,10 +99,11 @@ Use a pattern with several colors, a half stitch and a backstitch, and some tick
 
 ## Manual checklist (1.5.0, New pattern and pixel-art import)
 
-- Library → New pattern: Craft, Size (and for Perler beads Board shape) are drop-down lists. The size list has Standard, 8 × 8 … 250 × 250 and Custom size.
+- Library: a round "+" button. Tap it: a menu with "Image" and "Pattern" appears at the button. Pattern opens New pattern, Image opens the pixel art / normal image choice.
+- New pattern dialog: Craft, Size (and for Perler beads Board shape) are drop-down lists. The size list has Standard, 8 × 8 … 250 × 250 and Custom size.
 - Custom size shows width and height fields; 0 or 251 keeps "Create" disabled. With Circle only a diameter field shows, with Hexagon a width field and the derived height.
 - Create with a preset: the editor opens with that size. Back goes to the library.
-- Library → Import image asks "Import pixel art" or "Import normal image". Cancel closes the dialog.
+- Library → "+" → Image asks "Import pixel art" or "Import normal image". Cancel closes the dialog.
 - Pixel art, picture of scaled-up pixels: "Detected grid: W × H" matches the cell count, craft is Pixel art, preview matches. Also try a chart with grid lines, a bead picture and a stitched-fabric picture, cropped to the grid.
 - Pixel art with a photo shows "No grid found". Turning off "Detect grid automatically" shows the size slider.
 - Changing the crop re-detects the grid. Changing other options does not change the grid.
@@ -304,3 +305,9 @@ Test on a real device or emulator, in both light and dark mode.
 - Without a selection only All and Paste (after a copy) are active; the others are greyed out.
 - Move opens an arrow pad above the button. Each arrow moves the selection one cell. Tapping outside closes the pad.
 - Drawing with no color selected does nothing and shows no message.
+
+## Manual checklist (1.7.0, picking a picture)
+
+- "+" → Image → either choice opens a system picture chooser without any permission prompt. Choose a JPEG and a PNG: both open.
+- Cancel the chooser: the screen offers "Choose picture" again.
+- Test on an older phone (Android 8–12) and a newer one (13+) if possible.

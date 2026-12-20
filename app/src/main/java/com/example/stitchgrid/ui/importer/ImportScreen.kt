@@ -1,5 +1,7 @@
 package com.example.stitchgrid.ui.importer
 
+import android.content.ActivityNotFoundException
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -59,10 +61,27 @@ fun ImportScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
 
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) viewModel.load(uri) else viewModel.pickCancelled()
+    // No permission is needed: the system picker hands over just the chosen picture.
+    val onPicked = { uri: Uri? -> if (uri != null) viewModel.load(uri) else viewModel.pickCancelled() }
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia(), onPicked)
+    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent(), onPicked)
+    val openPicker = {
+        // The photo picker where the phone has one, otherwise (or if it cannot start) the file chooser.
+        val usePhotoPicker = ActivityResultContracts.PickVisualMedia.isPhotoPickerAvailable(context)
+        try {
+            if (usePhotoPicker) {
+                photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            } else {
+                filePicker.launch("image/*")
+            }
+        } catch (e: ActivityNotFoundException) {
+            try {
+                filePicker.launch("image/*")
+            } catch (e2: ActivityNotFoundException) {
+                viewModel.pickUnavailable()
+            }
+        }
     }
-    val openPicker = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
 
     // Open the picker once when the screen opens, not again after a rotation.
     var launched by rememberSaveable { mutableStateOf(false) }

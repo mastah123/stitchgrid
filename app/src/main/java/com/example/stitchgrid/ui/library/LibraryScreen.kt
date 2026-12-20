@@ -17,13 +17,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -64,6 +63,7 @@ fun LibraryScreen(
 
     val reminderDays by viewModel.backupReminderDays.collectAsStateWithLifecycle()
     var menuOpen by remember { mutableStateOf(false) }
+    var addMenuOpen by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { viewModel.refreshReminder() }
 
@@ -88,7 +88,6 @@ fun LibraryScreen(
                 TopAppBar(
                     title = { Text(stringResource(R.string.library_title)) },
                     actions = {
-                        TextButton(onClick = { showImportType = true }) { Text(stringResource(R.string.library_import_image)) }
                         IconButton(onClick = { menuOpen = true }) {
                             Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.menu_more))
                         }
@@ -117,11 +116,27 @@ fun LibraryScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { showCreate = true },
-                icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                text = { Text(stringResource(R.string.library_new_pattern)) },
-            )
+            Box {
+                FloatingActionButton(onClick = { addMenuOpen = true }) {
+                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.library_new_pattern))
+                }
+                DropdownMenu(expanded = addMenuOpen, onDismissRequest = { addMenuOpen = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.add_image)) },
+                        onClick = {
+                            addMenuOpen = false
+                            showImportType = true
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.add_pattern)) },
+                        onClick = {
+                            addMenuOpen = false
+                            showCreate = true
+                        },
+                    )
+                }
+            }
         },
     ) { padding ->
         when (val current = state) {
