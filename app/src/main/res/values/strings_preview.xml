@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_preview">Preview</string>
+    <string name="preview_flat">Flat</string>
+    <string name="preview_stitch">Stitched</string>
+    <string name="preview_bead">Beads</string>
+</resources>

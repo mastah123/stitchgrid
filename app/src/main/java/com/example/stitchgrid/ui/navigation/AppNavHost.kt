@@ -21,6 +21,8 @@ import com.example.stitchgrid.ui.export.ExportViewModel
 import com.example.stitchgrid.ui.importer.ImportScreen
 import com.example.stitchgrid.ui.privacy.PrivacyScreen
 import com.example.stitchgrid.ui.importer.ImportMode
+import com.example.stitchgrid.ui.preview.PreviewScreen
+import com.example.stitchgrid.ui.preview.PreviewViewModel
 import com.example.stitchgrid.ui.importer.ImportViewModel
 import com.example.stitchgrid.ui.library.LibraryScreen
 import com.example.stitchgrid.ui.library.LibraryViewModel
@@ -37,12 +39,15 @@ private object Routes {
     const val ARG_ID = "id"
     const val EXPORT = "export/{$ARG_ID}"
     const val DETAILS = "details/{$ARG_ID}"
+    const val PREVIEW = "preview/{$ARG_ID}"
     const val EDITOR = "editor/{$ARG_ID}"
     const val TRACK = "track/{$ARG_ID}"
 
     fun import(mode: ImportMode) = "import/${mode.name}"
 
     fun details(id: Long) = "details/$id"
+
+    fun preview(id: Long) = "preview/$id"
 
     fun editor(id: Long) = "editor/$id"
 
@@ -68,6 +73,7 @@ fun AppNavHost(container: AppContainer) {
                 viewModel = viewModel,
                 onOpenPattern = { id -> navController.navigate(Routes.editor(id)) },
                 onOpenDetails = { id -> navController.navigate(Routes.details(id)) },
+                onOpenPreview = { id -> navController.navigate(Routes.preview(id)) },
                 onOpenTracker = { id -> navController.navigate(Routes.track(id)) },
                 onImportImage = { mode -> navController.navigate(Routes.import(mode)) },
                 onExport = { id -> navController.navigate(Routes.export(id)) },
@@ -152,6 +158,16 @@ fun AppNavHost(container: AppContainer) {
                     navController.navigate(Routes.editor(patternId)) { popUpTo(Routes.LIBRARY) }
                 },
             )
+        }
+        composable(
+            route = Routes.PREVIEW,
+            arguments = listOf(navArgument(Routes.ARG_ID) { type = NavType.LongType }),
+        ) { entry ->
+            val patternId = entry.arguments?.getLong(Routes.ARG_ID) ?: return@composable
+            val viewModel: PreviewViewModel = viewModel(
+                factory = simpleFactory { PreviewViewModel(container.patternRepository, patternId) },
+            )
+            PreviewScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
         }
         composable(
             route = Routes.DETAILS,

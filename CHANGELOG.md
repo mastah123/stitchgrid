@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-21
+
+### Added
+- Preview: a full-screen, zoomable look at a finished pattern from the pattern menu. Three looks: Flat, Stitched (crossed threads on fabric) and Beads (round beads on a board). It opens in the look that fits the craft. Round and hexagonal boards keep their shape.
+
 ## [1.10.0] - 2026-12-20
 
 ### Added

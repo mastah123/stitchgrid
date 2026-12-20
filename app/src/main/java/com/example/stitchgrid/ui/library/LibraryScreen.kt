@@ -54,6 +54,7 @@ fun LibraryScreen(
     viewModel: LibraryViewModel,
     onOpenPattern: (Long) -> Unit,
     onOpenDetails: (Long) -> Unit,
+    onOpenPreview: (Long) -> Unit,
     onOpenTracker: (Long) -> Unit,
     onImportImage: (ImportMode) -> Unit,
     onExport: (Long) -> Unit,
@@ -224,6 +225,7 @@ fun LibraryScreen(
                                 onLongClick = { summary -> viewModel.toggleSelected(summary.id) },
                                 actionsFor = { summary ->
                                     PatternActions(
+                                        onPreview = { onOpenPreview(summary.id) },
                                         onDetails = { onOpenDetails(summary.id) },
                                         onTrack = { onOpenTracker(summary.id) },
                                         onExport = { onExport(summary.id) },

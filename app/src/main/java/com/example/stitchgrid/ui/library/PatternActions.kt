@@ -11,6 +11,7 @@ import com.example.stitchgrid.domain.capabilities
 
 /** What the menu of one pattern can do. */
 class PatternActions(
+    val onPreview: () -> Unit,
     val onDetails: () -> Unit,
     val onTrack: () -> Unit,
     val onExport: () -> Unit,
@@ -32,6 +33,7 @@ fun PatternMenu(expanded: Boolean, onDismiss: () -> Unit, summary: PatternSummar
         Item(if (summary.favorite) R.string.fav_remove else R.string.fav_add, onDismiss) {
             actions.onFavorite(!summary.favorite)
         }
+        Item(R.string.action_preview, onDismiss, actions.onPreview)
         Item(R.string.menu_export, onDismiss, actions.onExport)
         Item(R.string.action_details, onDismiss, actions.onDetails)
         Item(R.string.action_move, onDismiss, actions.onMove)

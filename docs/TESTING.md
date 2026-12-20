@@ -338,3 +338,12 @@ Test on a real device or emulator, in both light and dark mode.
 - Selection bar: star toggles favorite for all selected; trash asks "Delete N patterns?"; menu → Select all and Move to folder.
 - Rotate the phone while selecting: the selection stays.
 - Backup and restore: favorites come back.
+
+## Manual checklist (1.11.0, preview)
+
+- Pattern menu → Preview opens a full-screen view. Cross stitch opens as Stitched, Perler and Beading as Beads, Pixel art and Other as Flat.
+- The chips Flat, Stitched and Beads change the look. Fit and double-tap return to the whole pattern. Pinch zooms, one finger pans.
+- A circular or hexagonal Perler pattern shows only its board shape.
+- Backstitches show as lines in Flat and Stitched.
+- A pattern with no stitches shows an empty fabric or board without errors. A deleted pattern shows "This pattern no longer exists."
+- The preview does not change the pattern (no save, no progress change).
