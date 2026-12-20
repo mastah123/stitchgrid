@@ -67,6 +67,7 @@ fun AppNavHost(container: AppContainer) {
                         container.patternRepository,
                         container.backupStore,
                         prefs = container.libraryPrefs,
+                        backupService = container.backupService,
                     ) },
             )
             LibraryScreen(

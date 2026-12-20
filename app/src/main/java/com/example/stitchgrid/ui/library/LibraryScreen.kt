@@ -1,5 +1,10 @@
 package com.example.stitchgrid.ui.library
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import com.example.stitchgrid.data.backup.BackupFormat
+import com.example.stitchgrid.domain.export.ExportFileName
+
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,6 +23,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -91,6 +97,18 @@ fun LibraryScreen(
     val selectedIds = remember(selection, loadedPatterns) { loadedPatterns.map { it.id }.filter { it in selection }.toSet() }
     val selecting = selectedIds.isNotEmpty()
 
+    var fileExportId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val saveFileLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/octet-stream"),
+    ) { uri ->
+        val id = fileExportId
+        fileExportId = null
+        if (uri != null && id != null) viewModel.exportFile(id, uri)
+    }
+    val openFileLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) viewModel.importFile(uri)
+    }
+
     LaunchedEffect(viewModel) {
         viewModel.messages.collect { message ->
             snackbarHostState.currentSnackbarData?.dismiss()
@@ -141,8 +159,9 @@ fun LibraryScreen(
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        floatingActionButton = {
-            if (!selecting) Box {
+        bottomBar = {
+            if (!selecting) BottomAppBar {
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 FloatingActionButton(onClick = { addMenuOpen = true }) {
                     Icon(Icons.Default.Add, contentDescription = stringResource(R.string.library_new_pattern))
                 }
@@ -161,6 +180,14 @@ fun LibraryScreen(
                             showCreate = true
                         },
                     )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.add_source_file)) },
+                        onClick = {
+                            addMenuOpen = false
+                            openFileLauncher.launch(arrayOf("*/*"))
+                        },
+                    )
+                }
                 }
             }
         },
@@ -229,6 +256,10 @@ fun LibraryScreen(
                                         onDetails = { onOpenDetails(summary.id) },
                                         onTrack = { onOpenTracker(summary.id) },
                                         onExport = { onExport(summary.id) },
+                                        onExportFile = {
+                                            fileExportId = summary.id
+                                            saveFileLauncher.launch("${ExportFileName.base(summary.name)}.${BackupFormat.EXTENSION}")
+                                        },
                                         onMove = { moveId = summary.id },
                                         onRename = { renameId = summary.id },
                                         onDuplicate = { copyName -> viewModel.duplicate(summary.id, copyName) },
@@ -341,15 +372,14 @@ private fun PatternList(
     actionsFor: (PatternSummary) -> PatternActions,
 ) {
     val selecting = selected.isNotEmpty()
-    // Extra bottom space so the last item is not hidden behind the floating button.
-    val padding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp)
+    val padding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 16.dp)
     if (grid) {
         LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
+            columns = GridCells.Fixed(3),
             modifier = modifier,
             contentPadding = padding,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             items(patterns, key = { it.id }) { summary ->
                 PatternCard(
@@ -391,5 +421,7 @@ private fun LibraryMessage.textRes(): Int = when (this) {
     LibraryMessage.DUPLICATED -> R.string.message_duplicated
     LibraryMessage.DELETED -> R.string.message_deleted
     LibraryMessage.MOVED -> R.string.message_moved
+    LibraryMessage.FILE_SAVED -> R.string.message_file_saved
+    LibraryMessage.FILE_IMPORTED -> R.string.message_file_imported
     LibraryMessage.ERROR -> R.string.message_error
 }

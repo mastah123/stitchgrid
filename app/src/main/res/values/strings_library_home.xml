@@ -16,4 +16,9 @@
     <string name="selection_close">Cancel selection</string>
     <string name="delete_many_title">Delete %1$d patterns?</string>
     <string name="delete_many_message">The selected patterns and their progress will be permanently deleted. This can’t be undone.</string>
+    <string name="action_export_file">Export source file (.stitchgrid)</string>
+    <string name="action_folder">Folder…</string>
+    <string name="add_source_file">Open source file</string>
+    <string name="message_file_saved">File saved</string>
+    <string name="message_file_imported">Pattern added from file</string>
 </resources>

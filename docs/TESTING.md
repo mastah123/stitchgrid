@@ -382,3 +382,10 @@ Test on a real device or emulator, in both light and dark mode.
 
 - [ ] Import a photo (many colors, 100+ cells wide), open it in the tracker with symbols on, and pinch in and out repeatedly, also with many stitches ticked: no crash, symbols stay centred in their cells.
 - [ ] Same in the editor with symbols on. Switching symbols off still hides them.
+
+## 1.15.0 Library layout and source files
+
+- [ ] The library shows three columns of square pictures with the name and a ⋮ button. The + sits centered in a bar at the bottom and is hidden while patterns are selected. The list view still works.
+- [ ] ⋮ opens a bottom sheet with icons. Each entry works: Track, Favorite, Preview, Export…, Export source file, Folder…, Rename, Duplicate, Delete, Details.
+- [ ] Export source file: choose a place; a .stitchgrid file is saved and "File saved" shows.
+- [ ] + > Open source file: choose that file; the pattern is added with its progress. A non-StitchGrid file shows an error and nothing is added.

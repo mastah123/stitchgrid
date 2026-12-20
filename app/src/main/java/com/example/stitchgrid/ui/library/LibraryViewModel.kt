@@ -1,6 +1,9 @@
 package com.example.stitchgrid.ui.library
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
+import com.example.stitchgrid.data.backup.BackupService
+import com.example.stitchgrid.data.backup.RestoreOutcome
 import androidx.lifecycle.viewModelScope
 import com.example.stitchgrid.data.PatternRepository
 import com.example.stitchgrid.domain.CraftType
@@ -31,13 +34,14 @@ sealed interface LibraryUiState {
 }
 
 /** One-off results shown to the person as a short message. */
-enum class LibraryMessage { CREATED, RENAMED, DUPLICATED, DELETED, MOVED, ERROR }
+enum class LibraryMessage { CREATED, RENAMED, DUPLICATED, DELETED, MOVED, FILE_SAVED, FILE_IMPORTED, ERROR }
 
 class LibraryViewModel(
     private val repository: PatternRepository,
     private val backupStore: BackupStore? = null,
     private val clock: () -> Long = System::currentTimeMillis,
     private val prefs: LibraryPrefs? = null,
+    private val backupService: BackupService? = null,
 ) : ViewModel() {
 
     private val _sort = MutableStateFlow(prefs?.sort() ?: LibrarySort.RECENT)
@@ -127,6 +131,21 @@ class LibraryViewModel(
             }
             if (id != null) onCreated(id) else messageChannel.send(LibraryMessage.ERROR)
         }
+    }
+
+    /** Saves one pattern, with its progress, as a .stitchgrid file at [uri]. */
+    fun exportFile(id: Long, uri: Uri) = report(LibraryMessage.FILE_SAVED) {
+        val service = backupService ?: return@report false
+        val pattern = repository.getPattern(id) ?: return@report false
+        service.write(listOf(pattern), uri)
+        true
+    }
+
+    /** Adds the patterns of a .stitchgrid file to the library. */
+    fun importFile(uri: Uri) = report(LibraryMessage.FILE_IMPORTED) {
+        val service = backupService ?: return@report false
+        val outcome = service.restore(uri)
+        outcome is RestoreOutcome.Restored && outcome.count > 0
     }
 
     fun rename(id: Long, name: String) =

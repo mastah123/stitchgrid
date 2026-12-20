@@ -7,6 +7,16 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-12-21
+
+### Added
+- Library: the pattern menu is now a bottom sheet with icons (Track, Favorite, Preview, Export, Export source file, Folder, Rename, Duplicate, Delete, Details).
+- Export source file: saves one pattern with its progress as a `.stitchgrid` file. Open source file (in the + menu) adds the patterns from such a file.
+
+### Changed
+- Library grid has three columns of square pictures with the name and menu button below. A thin progress bar shows under the picture for trackable patterns.
+- The + button sits in a bottom bar, centered.
+
 ## [1.14.2] - 2026-12-21
 
 ### Fixed
