@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.14.2] - 2026-12-21
+
+### Fixed
+- Build error in `GridRenderer.kt`: missing import for `nativeCanvas`.
+
 ## [1.14.1] - 2026-12-21
 
 ### Fixed
