@@ -15,6 +15,12 @@
     <string name="export_backup_title">Backup file</string>
     <string name="export_backup_hint">Saves this pattern, with your progress, as a .stitchgrid file you can restore later.</string>
     <string name="export_backup">Save as backup file</string>
+    <string name="export_share_title">Share or print</string>
+    <string name="export_share_png">Share picture</string>
+    <string name="export_share_pdf">Share PDF chart</string>
+    <string name="export_print">Print chart</string>
+    <string name="share_chooser_title">Share pattern</string>
+    <string name="message_share_unavailable">No app is available to do that</string>
     <string name="message_export_saved">Saved</string>
     <string name="message_export_failed">Could not save the file</string>
 

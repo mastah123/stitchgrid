@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.stitchgrid.R
 import com.example.stitchgrid.data.backup.BackupFormat
+import com.example.stitchgrid.domain.export.ExportFileName
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,6 +61,19 @@ fun ExportScreen(viewModel: ExportViewModel, onBack: () -> Unit) {
     }
     val backupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         if (uri != null) viewModel.saveBackup(uri)
+    }
+
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { event ->
+            val done = when (event) {
+                is ExportEvent.Share -> shareFile(context, event.file, event.mime)
+                is ExportEvent.Print -> printPdf(context, event.file, event.jobName)
+            }
+            if (!done) {
+                snackbarHostState.currentSnackbarData?.dismiss()
+                snackbarHostState.showSnackbar(context.getString(R.string.message_share_unavailable))
+            }
+        }
     }
 
     LaunchedEffect(viewModel) {
@@ -93,7 +107,7 @@ fun ExportScreen(viewModel: ExportViewModel, onBack: () -> Unit) {
                 ExportLoadState.Failed -> CenteredMessage(stringResource(R.string.load_error))
                 is ExportLoadState.Ready -> {
                     val ui = current.ui
-                    val base = fileBase(ui.name)
+                    val base = ExportFileName.base(ui.name)
                     Column(
                         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -105,6 +119,11 @@ fun ExportScreen(viewModel: ExportViewModel, onBack: () -> Unit) {
                         SwitchRow(R.string.option_grid, ui.showGrid, viewModel::setShowGrid)
                         ExportButton(R.string.export_png, !ui.busy) { pngLauncher.launch("$base.png") }
                         ExportButton(R.string.export_pdf, !ui.busy) { pdfLauncher.launch("$base.pdf") }
+
+                        Text(stringResource(R.string.export_share_title), style = MaterialTheme.typography.titleMedium)
+                        ExportButton(R.string.export_share_png, !ui.busy, viewModel::sharePng)
+                        ExportButton(R.string.export_share_pdf, !ui.busy, viewModel::sharePdf)
+                        ExportButton(R.string.export_print, !ui.busy, viewModel::print)
 
                         Text(stringResource(R.string.export_shopping_title), style = MaterialTheme.typography.titleMedium)
                         if (ui.items.isEmpty()) {
@@ -133,10 +152,6 @@ fun ExportScreen(viewModel: ExportViewModel, onBack: () -> Unit) {
         }
     }
 }
-
-/** A file name without characters that file systems dislike. */
-private fun fileBase(name: String): String =
-    name.trim().replace(Regex("[^A-Za-z0-9 _-]"), "_").ifBlank { "pattern" }
 
 @Composable
 private fun ExportButton(labelRes: Int, enabled: Boolean, onClick: () -> Unit) {

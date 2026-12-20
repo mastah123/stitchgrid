@@ -9,7 +9,7 @@
     <string name="privacy_3_heading">Pictures you import</string>
     <string name="privacy_3_body">When you import an image, the system photo picker gives the app only the picture you choose. It is read once to make a pattern and is not stored or sent anywhere.</string>
     <string name="privacy_4_heading">Files you save</string>
-    <string name="privacy_4_body">Exports (PNG, PDF, shopping list) and backup files are saved only where you choose, using the system file picker. The app does not upload them. If you pick a folder that a cloud service syncs, that service\'s own policy applies to the file.</string>
+    <string name="privacy_4_body">Exports (PNG, PDF, shopping list) and backup files are saved only where you choose, using the system file picker. The app does not upload them. If you pick a folder that a cloud service syncs, that service\'s own policy applies to the file. If you use Share or Print, the app makes a temporary copy in its private cache and gives it only to the app or printer you pick; the app itself still sends nothing.</string>
     <string name="privacy_5_heading">Automatic backup</string>
     <string name="privacy_5_body">The app\'s data is not included in Android\'s automatic cloud backup. To keep your patterns safe or move them to another device, use Backup and restore and keep the backup file somewhere you trust.</string>
     <string name="privacy_6_heading">Permissions</string>

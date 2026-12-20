@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import java.io.File
 
 data class ExportUi(
     val name: String,
@@ -38,6 +39,12 @@ sealed interface ExportLoadState {
 
 enum class ExportMessage { SAVED, FAILED }
 
+/** A temporary file is ready to be handed to the share sheet or the print dialog. */
+sealed interface ExportEvent {
+    data class Share(val file: File, val mime: String) : ExportEvent
+    data class Print(val file: File, val jobName: String) : ExportEvent
+}
+
 class ExportViewModel(
     private val repository: PatternRepository,
     private val exporter: PatternExporter,
@@ -57,6 +64,9 @@ class ExportViewModel(
 
     private val messageChannel = Channel<ExportMessage>(Channel.BUFFERED)
     val messages: Flow<ExportMessage> = messageChannel.receiveAsFlow()
+
+    private val eventChannel = Channel<ExportEvent>(Channel.BUFFERED)
+    val events: Flow<ExportEvent> = eventChannel.receiveAsFlow()
 
     init {
         viewModelScope.launch {
@@ -94,7 +104,35 @@ class ExportViewModel(
 
     fun saveShoppingList(uri: Uri) = save { exporter.writeText(text, uri) }
 
+    fun sharePng() = prepare { p ->
+        ExportEvent.Share(exporter.cachePng(p, showSymbols, showGrid), "image/png")
+    }
+
+    fun sharePdf() = prepare { p -> ExportEvent.Share(exporter.cachePdf(p), "application/pdf") }
+
+    fun print() = prepare { p -> ExportEvent.Print(exporter.cachePdf(p), p.name) }
+
     fun saveBackup(uri: Uri) = save { backupService.write(listOf(it), uri) }
+
+    /** Makes the temporary file for sharing or printing, then reports it; shows an error if that fails. */
+    private fun prepare(action: suspend (Pattern) -> ExportEvent) {
+        val current = pattern ?: return
+        if (busy) return
+        busy = true
+        publish()
+        viewModelScope.launch {
+            try {
+                eventChannel.send(action(current))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                messageChannel.send(ExportMessage.FAILED)
+            } finally {
+                busy = false
+                publish()
+            }
+        }
+    }
 
     private fun save(action: suspend (Pattern) -> Unit) {
         val current = pattern ?: return

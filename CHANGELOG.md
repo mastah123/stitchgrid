@@ -7,6 +7,14 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-21
+
+### Added
+- Share and print on the Export screen: share the picture or the PDF chart (with its color legend) through the system share sheet, or print the PDF chart with the system print dialog. No permission is needed; the app only makes a temporary copy that it hands to the app you pick.
+
+### Changed
+- Privacy policy mentions Share and Print.
+
 ## [1.11.0] - 2026-12-21
 
 ### Added

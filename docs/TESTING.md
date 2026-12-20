@@ -347,3 +347,12 @@ Test on a real device or emulator, in both light and dark mode.
 - Backstitches show as lines in Flat and Stitched.
 - A pattern with no stitches shows an empty fabric or board without errors. A deleted pattern shows "This pattern no longer exists."
 - The preview does not change the pattern (no save, no progress change).
+
+## Manual checklist (1.12.0, share and print)
+
+- Library → pattern menu → Export: a "Share or print" section has Share picture, Share PDF chart and Print chart.
+- Share picture: the share sheet opens; send it to another app (messages, mail, Drive) and open it there: it is the chart picture.
+- Share PDF chart: the receiving app opens a PDF with the title, color legend and chart pages.
+- Print chart: the system print dialog shows the chart pages; choose "Save as PDF" or a printer.
+- Buttons are disabled while a file is being made. With no app able to receive, "No app is available to do that" shows.
+- Save as PNG / PDF (file dialog) still work as before.

@@ -14,7 +14,7 @@ When you import an image, the system photo picker gives the app only the picture
 
 ## Files you save
 
-Exports (PNG, PDF, shopping list) and backup files are saved only where you choose, using the system file picker. The app does not upload them. If you pick a folder that a cloud service syncs, that service's own policy applies to the file.
+Exports (PNG, PDF, shopping list) and backup files are saved only where you choose, using the system file picker. The app does not upload them. If you pick a folder that a cloud service syncs, that service's own policy applies to the file. If you use Share or Print, the app makes a temporary copy in its private cache and gives it only to the app or printer you pick; the app itself still sends nothing.
 
 ## Automatic backup
 

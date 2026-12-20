@@ -2,7 +2,7 @@
 
 Design pixel patterns and track your progress, one stitch at a time. Built for cross stitch, crochet, beading, embroidery and any other craft that works from a grid.
 
-**Version 1.11.0** · Android 8.0+ · Kotlin + Jetpack Compose · works fully offline
+**Version 1.12.0** · Android 8.0+ · Kotlin + Jetpack Compose · works fully offline
 
 ## Status
 
@@ -44,7 +44,7 @@ All planned features are implemented. The code has been written without access t
 - View mode: tap to tick stitches, row highlight, touch lock, progress and auto-save
 - New pattern with drop-down choices for craft, board shape and size (presets 8 × 8 to 250 × 250)
 - Image import in two modes: pixel art (the grid is detected automatically) or normal image (size and colors by hand)
-- Export to PNG and PDF, color counts, and a versioned backup file
+- Export to PNG and PDF, share or print the chart, color counts, and a versioned backup file
 
 ## Thread colors
 

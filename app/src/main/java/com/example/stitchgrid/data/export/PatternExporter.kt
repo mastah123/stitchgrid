@@ -9,10 +9,12 @@ import android.graphics.pdf.PdfDocument
 import android.net.Uri
 import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.export.ChartLayout
+import com.example.stitchgrid.domain.export.ExportFileName
 import com.example.stitchgrid.domain.export.ShoppingItem
 import com.example.stitchgrid.domain.export.ShoppingList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.io.IOException
 import java.io.OutputStream
 import java.util.Locale
@@ -107,6 +109,27 @@ class PatternExporter(private val context: Context) {
         }
     }
 
+    /** Writes the picture to a temporary file for sharing. The file is replaced by the next share. */
+    suspend fun cachePng(pattern: Pattern, showSymbols: Boolean, showGrid: Boolean): File {
+        val file = freshCacheFile("${ExportFileName.base(pattern.name)}.png")
+        writePng(pattern, Uri.fromFile(file), showSymbols, showGrid)
+        return file
+    }
+
+    /** Writes the PDF chart to a temporary file for sharing or printing. */
+    suspend fun cachePdf(pattern: Pattern): File {
+        val file = freshCacheFile("${ExportFileName.base(pattern.name)}.pdf")
+        writePdf(pattern, Uri.fromFile(file))
+        return file
+    }
+
+    private suspend fun freshCacheFile(name: String): File = withContext(Dispatchers.IO) {
+        val dir = File(context.cacheDir, SHARE_DIR)
+        if (!dir.exists() && !dir.mkdirs()) throw IOException("Cannot create folder")
+        dir.listFiles()?.forEach { it.delete() }
+        File(dir, name)
+    }
+
     suspend fun writeText(text: String, uri: Uri) = withContext(Dispatchers.IO) {
         open(uri).use { it.write(text.toByteArray(Charsets.UTF_8)) }
     }
@@ -140,5 +163,6 @@ class PatternExporter(private val context: Context) {
         const val NUMBER_SPACE = 22f
         const val CHART_CELL = 14f
         const val LEGEND_ROW = 18f
+        const val SHARE_DIR = "share"
     }
 }
