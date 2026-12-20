@@ -96,6 +96,17 @@ class TrackViewModel(
         }
     }
 
+    fun redo() {
+        val s = session ?: return
+        val rowBefore = s.currentRow
+        if (s.redo()) {
+            timer.onActivity(clock())
+            if (s.currentRow != rowBefore) scrollToken++
+            requestSave()
+            publish()
+        }
+    }
+
     // Rows
 
     fun nextRow() = moveRow(forward = true)
@@ -203,6 +214,7 @@ class TrackViewModel(
                 settings = settings,
                 locked = locked,
                 canUndo = s.canUndo,
+                canRedo = s.canRedo,
                 scrollToken = scrollToken,
                 initialFocus = initialFocus,
                 revision = s.revision,

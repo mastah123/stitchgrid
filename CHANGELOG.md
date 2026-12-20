@@ -7,6 +7,15 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-20
+
+### Changed
+- Tapping a pattern in the library opens the tracker (for crafts that can be tracked; Pixel art opens the editor).
+- Tracker top bar now matches the editor: back, undo, redo, an edit (pencil) icon and the three-dot menu. The display options (highlight, direction, dim done, rows from bottom, symbols, keep screen on, fit) moved into the menu. Below the grid only the row counter, "Mark row done" and Lock remain.
+
+### Added
+- Redo in the tracker.
+
 ## [1.7.0] - 2026-12-20
 
 ### Changed

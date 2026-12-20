@@ -41,6 +41,7 @@ import com.example.stitchgrid.R
 import com.example.stitchgrid.ui.importer.ImportMode
 import com.example.stitchgrid.ui.importer.ImportTypeDialog
 import com.example.stitchgrid.domain.PatternSummary
+import com.example.stitchgrid.domain.capabilities
 import com.example.stitchgrid.domain.library.LibraryFilter
 import androidx.compose.ui.graphics.ImageBitmap
 
@@ -176,7 +177,13 @@ fun LibraryScreen(
                                 patterns = shown,
                                 modifier = Modifier.fillMaxSize(),
                                 loadThumbnail = loadThumbnail,
-                                onOpen = onOpenPattern,
+                                onOpen = { summary ->
+                                    if (summary.craftType.capabilities().tracking) {
+                                        onOpenTracker(summary.id)
+                                    } else {
+                                        onOpenPattern(summary.id)
+                                    }
+                                },
                                 onDetails = onOpenDetails,
                                 onTrack = onOpenTracker,
                                 onExport = onExport,
@@ -258,7 +265,7 @@ fun LibraryScreen(
 private fun PatternList(
     patterns: List<PatternSummary>,
     modifier: Modifier,
-    onOpen: (Long) -> Unit,
+    onOpen: (PatternSummary) -> Unit,
     onDetails: (Long) -> Unit,
     onTrack: (Long) -> Unit,
     onExport: (Long) -> Unit,
@@ -277,7 +284,7 @@ private fun PatternList(
         items(patterns, key = { it.id }) { summary ->
             PatternListItem(
                 summary = summary,
-                onOpen = { onOpen(summary.id) },
+                onOpen = { onOpen(summary) },
                 onDetails = { onDetails(summary.id) },
                 onTrack = { onTrack(summary.id) },
                 onExport = { onExport(summary.id) },

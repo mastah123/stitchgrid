@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -18,8 +16,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -29,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -37,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.stitchgrid.ui.durationText
 import kotlinx.coroutines.delay
 import com.example.stitchgrid.R
+import com.example.stitchgrid.ui.editor.EditorTopBar
 import com.example.stitchgrid.ui.grid.Viewport
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -60,6 +58,15 @@ fun TrackScreen(
     }
 
     val ready = (loadState as? TrackLoadState.Ready)?.ui
+    val menuActions = TrackMenuActions(
+        onHighlight = viewModel::cycleHighlight,
+        onDimDone = viewModel::toggleDimDone,
+        onDirection = viewModel::cycleDirection,
+        onStartFromBottom = viewModel::toggleStartFromBottom,
+        onSymbols = viewModel::toggleSymbols,
+        onKeepAwake = viewModel::toggleKeepScreenOn,
+        onFit = { ready?.let { viewport.fit(it.width, it.height) } },
+    )
 
     // Count stitching time only while this screen is showing.
     LifecycleStartEffect(viewModel) {
@@ -82,18 +89,23 @@ fun TrackScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(text = ready?.name.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
+            EditorTopBar(
+                canUndo = ready?.canUndo == true,
+                canRedo = ready?.canRedo == true,
+                menuEnabled = ready != null,
+                onBack = onBack,
+                onUndo = viewModel::undo,
+                onRedo = viewModel::redo,
+                extraActions = {
+                    IconButton(onClick = onEdit) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.action_back),
+                            painterResource(R.drawable.ic_tool_pencil),
+                            contentDescription = stringResource(R.string.track_edit),
                         )
                     }
                 },
-                actions = {
-                    TextButton(onClick = onEdit) { Text(stringResource(R.string.track_edit)) }
+                menuContent = { dismiss ->
+                    if (ready != null) TrackMenuItems(ready, menuActions, dismiss)
                 },
             )
         },
@@ -125,15 +137,7 @@ private fun TrackBody(state: TrackUiState, viewModel: TrackViewModel, viewport: 
             onPreviousRow = viewModel::previousRow,
             onNextRow = viewModel::nextRow,
             onMarkRow = viewModel::markRowDone,
-            onUndo = viewModel::undo,
             onLock = viewModel::toggleLock,
-            onHighlight = viewModel::cycleHighlight,
-            onDimDone = viewModel::toggleDimDone,
-            onDirection = viewModel::cycleDirection,
-            onStartFromBottom = viewModel::toggleStartFromBottom,
-            onSymbols = viewModel::toggleSymbols,
-            onKeepAwake = viewModel::toggleKeepScreenOn,
-            onFit = { viewport.fit(state.width, state.height) },
         )
     }
 }
@@ -141,6 +145,12 @@ private fun TrackBody(state: TrackUiState, viewModel: TrackViewModel, viewport: 
 @Composable
 private fun ProgressHeader(state: TrackUiState) {
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Text(
+            text = state.name,
+            style = MaterialTheme.typography.titleSmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
         if (state.stitchCount == 0) {
             Text(
                 text = stringResource(R.string.track_no_stitches),

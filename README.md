@@ -2,7 +2,7 @@
 
 Design pixel patterns and track your progress, one stitch at a time. Built for cross stitch, crochet, beading, embroidery and any other craft that works from a grid.
 
-**Version 1.7.0** · Android 8.0+ · Kotlin + Jetpack Compose · works fully offline
+**Version 1.8.0** · Android 8.0+ · Kotlin + Jetpack Compose · works fully offline
 
 ## Status
 

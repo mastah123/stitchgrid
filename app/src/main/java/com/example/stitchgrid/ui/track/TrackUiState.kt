@@ -30,6 +30,7 @@ data class TrackUiState(
     val settings: TrackingSettings,
     val locked: Boolean,
     val canUndo: Boolean,
+    val canRedo: Boolean = false,
     /** Increases when the screen should scroll to the current row. */
     val scrollToken: Int,
     /** Where to zoom in when the screen opens, or null to show the whole grid. */

@@ -31,6 +31,8 @@ fun EditorTopBar(
     onUndo: () -> Unit,
     onRedo: () -> Unit,
     menuContent: @Composable ColumnScope.(dismiss: () -> Unit) -> Unit,
+    /** Extra icon buttons placed just before the three-dot menu. */
+    extraActions: @Composable () -> Unit = {},
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     TopAppBar(
@@ -53,6 +55,7 @@ fun EditorTopBar(
             }
         },
         actions = {
+            extraActions()
             IconButton(onClick = { menuOpen = true }, enabled = menuEnabled) {
                 Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.menu_more))
             }

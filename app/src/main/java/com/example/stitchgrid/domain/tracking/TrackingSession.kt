@@ -35,14 +35,17 @@ class TrackingSession(pattern: Pattern, position: TrackPosition? = null) {
         private set
 
     private val undoStack = ArrayDeque<TickGroup>()
+    private val redoStack = ArrayDeque<TickGroup>()
 
     val canUndo: Boolean get() = undoStack.isNotEmpty()
+
+    val canRedo: Boolean get() = redoStack.isNotEmpty()
 
     /** Whole-number progress from 0 to 100. */
     val percent: Int
         get() = if (stitchCount == 0) 0 else (doneCount * 100L / stitchCount).toInt().coerceIn(0, 100)
 
-    private class TickGroup(val indices: IntArray, val ticked: Boolean, val rowBefore: Int?)
+    private class TickGroup(val indices: IntArray, val ticked: Boolean, val rowBefore: Int?, val rowAfter: Int)
 
     init {
         // Progress on a cell without a stitch makes no sense, so drop it.
@@ -74,7 +77,7 @@ class TrackingSession(pattern: Pattern, position: TrackPosition? = null) {
         val nowDone = !ProgressBits.isSet(progress, index)
         ProgressBits.set(progress, index, nowDone)
         doneCount += if (nowDone) 1 else -1
-        push(TickGroup(intArrayOf(index), nowDone, rowBefore = null))
+        push(TickGroup(intArrayOf(index), nowDone, rowBefore = null, rowAfter = y))
         lastX = x
         lastY = y
         currentRow = y
@@ -94,8 +97,9 @@ class TrackingSession(pattern: Pattern, position: TrackPosition? = null) {
         if (pending.isEmpty()) return 0
         for (index in pending) ProgressBits.set(progress, index, true)
         doneCount += pending.size
-        push(TickGroup(pending.toIntArray(), ticked = true, rowBefore = currentRow))
+        val rowBefore = currentRow
         currentRow = nextRow.coerceIn(0, height - 1)
+        push(TickGroup(pending.toIntArray(), ticked = true, rowBefore = rowBefore, rowAfter = currentRow))
         revision++
         return pending.size
     }
@@ -111,11 +115,24 @@ class TrackingSession(pattern: Pattern, position: TrackPosition? = null) {
         for (index in group.indices) ProgressBits.set(progress, index, !group.ticked)
         doneCount += if (group.ticked) -group.indices.size else group.indices.size
         group.rowBefore?.let { currentRow = it }
+        redoStack.addLast(group)
+        revision++
+        return true
+    }
+
+    /** Applies the change that [undo] took back. Returns false when there is nothing to redo. */
+    fun redo(): Boolean {
+        val group = redoStack.removeLastOrNull() ?: return false
+        for (index in group.indices) ProgressBits.set(progress, index, group.ticked)
+        doneCount += if (group.ticked) group.indices.size else -group.indices.size
+        currentRow = group.rowAfter
+        undoStack.addLast(group)
         revision++
         return true
     }
 
     private fun push(group: TickGroup) {
+        redoStack.clear()
         undoStack.addLast(group)
         while (undoStack.size > MAX_UNDO) undoStack.removeFirst()
     }

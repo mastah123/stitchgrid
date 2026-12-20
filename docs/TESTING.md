@@ -311,3 +311,11 @@ Test on a real device or emulator, in both light and dark mode.
 - "+" → Image → either choice opens a system picture chooser without any permission prompt. Choose a JPEG and a PNG: both open.
 - Cancel the chooser: the screen offers "Choose picture" again.
 - Test on an older phone (Android 8–12) and a newer one (13+) if possible.
+
+## Manual checklist (1.8.0, tracker)
+
+- Library: tapping a Cross stitch, Crochet, Beading, Perler, Embroidery or Other pattern opens the tracker. A Pixel art pattern opens the editor.
+- Tracker top bar: back, undo, redo, pencil, three dots. Pencil opens the editor for this pattern.
+- Tick some cells, Undo, Redo: ticks and the progress percentage follow. A new tick after an undo disables Redo. Mark row done, Undo, Redo restores the row.
+- Three-dot menu: Highlight, Direction, Dim done, Rows from bottom, Symbols, Keep screen on (checkboxes follow the state), Fit.
+- Below the grid: previous/next row, "Mark row done", Lock.

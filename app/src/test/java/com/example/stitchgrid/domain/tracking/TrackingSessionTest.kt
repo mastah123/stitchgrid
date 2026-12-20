@@ -123,4 +123,39 @@ class TrackingSessionTest {
         while (s.undo()) undone++
         assertEquals(TrackingSession.MAX_UNDO, undone)
     }
+
+    @Test
+    fun `redo applies a tick again`() {
+        val s = TrackingSession(pattern())
+        s.toggle(1, 0)
+        s.undo()
+        assertFalse(s.isDone(1, 0))
+        assertTrue(s.canRedo)
+        assertTrue(s.redo())
+        assertTrue(s.isDone(1, 0))
+        assertEquals(1, s.doneCount)
+        assertFalse(s.canRedo)
+        assertFalse(s.redo())
+    }
+
+    @Test
+    fun `redo of a row restores its ticks and the row`() {
+        val s = TrackingSession(pattern())
+        s.markRowDone(0, nextRow = 1)
+        s.undo()
+        assertEquals(0, s.currentRow)
+        assertEquals(0, s.doneCount)
+        assertTrue(s.redo())
+        assertEquals(1, s.currentRow)
+        assertEquals(2, s.doneCount)
+    }
+
+    @Test
+    fun `a new tick clears redo`() {
+        val s = TrackingSession(pattern())
+        s.toggle(0, 0)
+        s.undo()
+        s.toggle(1, 0)
+        assertFalse(s.canRedo)
+    }
 }
