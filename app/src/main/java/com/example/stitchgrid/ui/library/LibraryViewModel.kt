@@ -108,11 +108,26 @@ class LibraryViewModel(
     private val messageChannel = Channel<LibraryMessage>(Channel.BUFFERED)
     val messages: Flow<LibraryMessage> = messageChannel.receiveAsFlow()
 
-    fun createPattern(name: String, craftType: CraftType, width: Int, height: Int, shape: PatternShape) =
-        report(LibraryMessage.CREATED) {
-            repository.create(name, craftType, width, height, shape)
-            true
+    /** Creates an empty pattern and hands its id to [onCreated], so the caller can open it. */
+    fun createPattern(
+        name: String,
+        craftType: CraftType,
+        width: Int,
+        height: Int,
+        shape: PatternShape,
+        onCreated: (Long) -> Unit,
+    ) {
+        viewModelScope.launch {
+            val id = try {
+                repository.create(name, craftType, width, height, shape)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+            if (id != null) onCreated(id) else messageChannel.send(LibraryMessage.ERROR)
         }
+    }
 
     fun rename(id: Long, name: String) =
         report(LibraryMessage.RENAMED) { repository.rename(id, name) }

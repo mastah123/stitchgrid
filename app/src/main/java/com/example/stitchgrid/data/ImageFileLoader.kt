@@ -21,8 +21,9 @@ class ImageFileLoader(private val context: Context) {
     suspend fun load(uri: Uri): RgbaImage = withContext(Dispatchers.IO) {
         val resolver = context.contentResolver
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-            ?: throw IOException("Cannot open image")
+        // With inJustDecodeBounds decodeStream returns null by design; the size is in [bounds].
+        val stream = resolver.openInputStream(uri) ?: throw IOException("Cannot open image")
+        stream.use { BitmapFactory.decodeStream(it, null, bounds) }
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw IOException("Not an image")
 
         val options = BitmapFactory.Options().apply {

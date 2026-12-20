@@ -7,6 +7,14 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.13.2] - 2026-12-22
+
+### Fixed
+- Pictures could never be opened in Import image: the size check treated the normal "no bitmap" result of a bounds-only read as a failure.
+
+### Changed
+- Creating a new pattern now opens it in the editor straight away.
+
 ## [1.13.1] - 2026-12-22
 
 ### Fixed

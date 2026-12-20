@@ -250,7 +250,7 @@ fun LibraryScreen(
             onDismiss = { showCreate = false },
             onCreate = { name, craftType, width, height, shape ->
                 showCreate = false
-                viewModel.createPattern(name, craftType, width, height, shape)
+                viewModel.createPattern(name, craftType, width, height, shape, onOpenPattern)
             },
         )
     }

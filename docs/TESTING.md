@@ -366,3 +366,8 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Rotate ×4 on a square grid: one stroke appears four times, turned a quarter each.
 - [ ] Menu > Repeat cycles Off, 2 × 2, 3 × 3, 4 × 4. With 2 × 2 on a 10×10 grid, one pencil dot appears in each quarter at the same spot. Undo removes all copies at once.
 - [ ] Repeat and symmetry can be on together.
+
+## 1.13.2 Import and new pattern
+
+- [ ] Library > + > Pattern > Create: the new empty pattern opens in the editor (back returns to the library, where it is listed).
+- [ ] Library > + > Image: pick a PNG, a JPEG and a large photo; each opens with a preview instead of "That picture could not be opened".
