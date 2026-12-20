@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.15.1] - 2026-12-21
+
+### Fixed
+- Build error in `LibraryScreen.kt`: missing import for `fillMaxWidth`.
+
 ## [1.15.0] - 2026-12-21
 
 ### Added
