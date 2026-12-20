@@ -65,6 +65,19 @@ class FakePatternDao : PatternDao {
         return changed
     }
 
+    override suspend fun setFavorite(id: Long, favorite: Boolean): Int {
+        var changed = 0
+        rows.value = rows.value.map {
+            if (it.id == id) {
+                changed++
+                it.copy(favorite = favorite)
+            } else {
+                it
+            }
+        }
+        return changed
+    }
+
     override suspend fun addTrackedTime(id: Long, millis: Long): Int {
         var changed = 0
         rows.value = rows.value.map {
@@ -90,5 +103,6 @@ class FakePatternDao : PatternDao {
         doneCount = doneCount,
         folder = folder,
         trackedMillis = trackedMillis,
+        favorite = favorite,
     )
 }

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sort_label">Sort: %1$s</string>
+    <string name="sort_recent">Recent</string>
+    <string name="sort_name">Name</string>
+    <string name="sort_progress">Progress</string>
+    <string name="sort_created">Newest</string>
+    <string name="library_favorites">Favorites</string>
+    <string name="fav_add">Add to favorites</string>
+    <string name="fav_remove">Remove from favorites</string>
+    <string name="fav_badge">Favorite</string>
+    <string name="view_grid">Show as grid</string>
+    <string name="view_list">Show as list</string>
+    <string name="selected_count">%1$d selected</string>
+    <string name="select_all">Select all</string>
+    <string name="selection_close">Cancel selection</string>
+    <string name="delete_many_title">Delete %1$d patterns?</string>
+    <string name="delete_many_message">The selected patterns and their progress will be permanently deleted. This can’t be undone.</string>
+</resources>

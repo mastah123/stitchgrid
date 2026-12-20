@@ -28,4 +28,5 @@ data class PatternEntity(
     @ColumnInfo(defaultValue = "''") val folder: String = "",
     @ColumnInfo(defaultValue = "0") val trackedMillis: Long = 0,
     @ColumnInfo(defaultValue = "'SQUARE'") val shape: String = "SQUARE",
+    @ColumnInfo(defaultValue = "0") val favorite: Boolean = false,
 )

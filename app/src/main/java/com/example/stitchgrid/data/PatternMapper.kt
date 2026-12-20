@@ -27,6 +27,7 @@ fun Pattern.toEntity(): PatternEntity = PatternEntity(
     folder = folder,
     trackedMillis = trackedMillis,
     shape = shape.name,
+    favorite = favorite,
 )
 
 fun PatternEntity.toDomain(): Pattern = Pattern(
@@ -45,6 +46,7 @@ fun PatternEntity.toDomain(): Pattern = Pattern(
     folder = folder,
     trackedMillis = trackedMillis,
     shape = PatternShape.fromName(shape),
+    favorite = favorite,
 )
 
 fun PatternSummaryRow.toDomain(): PatternSummary = PatternSummary(
@@ -59,4 +61,5 @@ fun PatternSummaryRow.toDomain(): PatternSummary = PatternSummary(
     doneCount = doneCount,
     folder = folder,
     trackedMillis = trackedMillis,
+    favorite = favorite,
 )

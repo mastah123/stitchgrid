@@ -327,3 +327,14 @@ Test on a real device or emulator, in both light and dark mode.
 - Long names are cut with "…". Cards in one row may differ slightly in height; none is cut off.
 - Search, folder filter and the "+" button still work; the last row is not hidden behind "+".
 - Check portrait and landscape, and a large font size.
+
+## Manual checklist (1.10.0, library home)
+
+- Update from 1.9.x: all patterns are still there, none is a favorite.
+- Pattern menu → Add to favorites: a star appears (card and list), the pattern moves to the top, and a "Favorites" chip appears. The chip shows only favorites. Removing the last favorite hides the chip.
+- Sort chip: Recent, Name, Progress, Newest reorder the list; favorites stay first. Close and reopen the app: the choice is kept.
+- List/grid button: switches the layout; the choice is kept after reopening.
+- Long-press a pattern: selection mode (round marks, count in the top bar, "+" hidden, menus hidden). Tap to select or unselect; deselecting the last one leaves selection mode.
+- Selection bar: star toggles favorite for all selected; trash asks "Delete N patterns?"; menu → Select all and Move to folder.
+- Rotate the phone while selecting: the selection stays.
+- Backup and restore: favorites come back.

@@ -59,6 +59,7 @@ object BackupFormat {
         val folder: String = "",
         val trackedMillis: Long = 0,
         val shape: String = "SQUARE",
+        val favorite: Boolean = false,
     )
 
     private val json = Json {
@@ -88,6 +89,7 @@ object BackupFormat {
                     folder = p.folder,
                     trackedMillis = p.trackedMillis,
                     shape = p.shape.name,
+                    favorite = p.favorite,
                 )
             },
         )
@@ -160,6 +162,7 @@ object BackupFormat {
             folder = PatternRules.normalizeFolder(p.folder),
             trackedMillis = p.trackedMillis.coerceAtLeast(0),
             shape = shape,
+            favorite = p.favorite,
         )
         return base.withProgress(decoder.decode(p.progress), p.updatedAt)
     }

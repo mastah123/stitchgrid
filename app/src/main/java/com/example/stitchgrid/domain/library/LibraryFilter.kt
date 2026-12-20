@@ -16,9 +16,14 @@ object LibraryFilter {
 
     /**
      * Patterns whose name or folder contains every word of [query] (ignoring case), limited to
-     * [folder]: null for all patterns, [UNFILED] for those without a folder, otherwise that folder.
+     * favorites when [favoritesOnly] is set and to [folder]: null for all patterns, [UNFILED] for those without a folder, otherwise that folder.
      */
-    fun apply(patterns: List<PatternSummary>, query: String, folder: String?): List<PatternSummary> {
+    fun apply(
+        patterns: List<PatternSummary>,
+        query: String,
+        folder: String?,
+        favoritesOnly: Boolean = false,
+    ): List<PatternSummary> {
         val words = query.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
         return patterns.filter { p ->
             val inFolder = when (folder) {
@@ -26,7 +31,7 @@ object LibraryFilter {
                 UNFILED -> p.folder.isBlank()
                 else -> p.folder == folder
             }
-            inFolder && words.all { w -> p.name.lowercase().contains(w) || p.folder.lowercase().contains(w) }
+            (!favoritesOnly || p.favorite) && inFolder && words.all { w -> p.name.lowercase().contains(w) || p.folder.lowercase().contains(w) }
         }
     }
 

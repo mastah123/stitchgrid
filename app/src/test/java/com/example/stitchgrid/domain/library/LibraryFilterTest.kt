@@ -69,4 +69,11 @@ class LibraryFilterTest {
         assertNull(LibraryFilter.validFolder(LibraryFilter.UNFILED, patterns.filter { it.folder.isNotBlank() }))
         assertNull(LibraryFilter.validFolder(LibraryFilter.UNFILED, patterns.filter { it.folder.isBlank() }))
     }
+
+    @Test
+    fun `favorites only keeps favorites`() {
+        val list = patterns.map { if (it.id == 2L) it.copy(favorite = true) else it }
+        assertEquals(listOf(2L), LibraryFilter.apply(list, "", null, favoritesOnly = true).map { it.id })
+        assertEquals(4, LibraryFilter.apply(list, "", null).size)
+    }
 }

@@ -58,7 +58,11 @@ fun AppNavHost(container: AppContainer) {
     NavHost(navController = navController, startDestination = Routes.LIBRARY) {
         composable(Routes.LIBRARY) {
             val viewModel: LibraryViewModel = viewModel(
-                factory = simpleFactory { LibraryViewModel(container.patternRepository, container.backupStore) },
+                factory = simpleFactory { LibraryViewModel(
+                        container.patternRepository,
+                        container.backupStore,
+                        prefs = container.libraryPrefs,
+                    ) },
             )
             LibraryScreen(
                 viewModel = viewModel,

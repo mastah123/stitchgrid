@@ -13,4 +13,5 @@ data class PatternSummaryRow(
     val doneCount: Int,
     val folder: String,
     val trackedMillis: Long,
+    val favorite: Boolean,
 )

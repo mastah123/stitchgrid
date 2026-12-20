@@ -28,6 +28,8 @@ class Pattern(
     val trackedMillis: Long = 0,
     /** The outline of the board. Cells outside it hold nothing. */
     val shape: PatternShape = PatternShape.SQUARE,
+    /** Marked as a favorite in the library. */
+    val favorite: Boolean = false,
 ) {
     init {
         require(width in PatternRules.MIN_SIZE..PatternRules.MAX_SIZE) { "Invalid width: $width" }
@@ -81,6 +83,7 @@ class Pattern(
             folder = folder,
             trackedMillis = trackedMillis,
             shape = shape,
+            favorite = favorite,
         )
         val occupied = updated.occupancy()
         for (i in occupied.indices) {
@@ -113,6 +116,7 @@ class Pattern(
             folder = folder,
             trackedMillis = trackedMillis,
             shape = shape,
+            favorite = favorite,
         )
         val occupied = updated.occupancy()
         for (i in occupied.indices) {

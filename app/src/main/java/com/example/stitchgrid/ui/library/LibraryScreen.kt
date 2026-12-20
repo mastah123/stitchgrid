@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -76,6 +78,17 @@ fun LibraryScreen(
     var moveId by rememberSaveable { mutableStateOf<Long?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
     var folderFilter by rememberSaveable { mutableStateOf<String?>(null) }
+    var favoritesOnly by rememberSaveable { mutableStateOf(false) }
+    var moveSelected by rememberSaveable { mutableStateOf(false) }
+    var deleteSelected by rememberSaveable { mutableStateOf(false) }
+
+    val sort by viewModel.sort.collectAsStateWithLifecycle()
+    val gridView by viewModel.gridView.collectAsStateWithLifecycle()
+    val selection by viewModel.selection.collectAsStateWithLifecycle()
+    // Ignore selected patterns that no longer exist.
+    val loadedPatterns = (state as? LibraryUiState.Loaded)?.patterns.orEmpty()
+    val selectedIds = remember(selection, loadedPatterns) { loadedPatterns.map { it.id }.filter { it in selection }.toSet() }
+    val selecting = selectedIds.isNotEmpty()
 
     LaunchedEffect(viewModel) {
         viewModel.messages.collect { message ->
@@ -87,7 +100,17 @@ fun LibraryScreen(
     Scaffold(
         topBar = {
             Column {
-                TopAppBar(
+                if (selecting) {
+                    LibrarySelectionBar(
+                        count = selectedIds.size,
+                        allFavorites = loadedPatterns.filter { it.id in selectedIds }.all { it.favorite },
+                        onClose = viewModel::clearSelection,
+                        onFavorite = { viewModel.favoriteSelected(it) },
+                        onMove = { moveSelected = true },
+                        onSelectAll = { viewModel.selectAll(loadedPatterns.map { it.id }) },
+                        onDelete = { deleteSelected = true },
+                    )
+                } else TopAppBar(
                     title = { Text(stringResource(R.string.library_title)) },
                     actions = {
                         IconButton(onClick = { menuOpen = true }) {
@@ -118,7 +141,7 @@ fun LibraryScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
-            Box {
+            if (!selecting) Box {
                 FloatingActionButton(onClick = { addMenuOpen = true }) {
                     Icon(Icons.Default.Add, contentDescription = stringResource(R.string.library_new_pattern))
                 }
@@ -158,8 +181,10 @@ fun LibraryScreen(
                 } else {
                     val folders = LibraryFilter.folders(current.patterns)
                     val activeFolder = LibraryFilter.validFolder(folderFilter, current.patterns)
-                    val shown = remember(current.patterns, query, activeFolder) {
-                        LibraryFilter.apply(current.patterns, query, activeFolder)
+                    val hasFavorites = current.patterns.any { it.favorite }
+                    val onlyFavorites = favoritesOnly && hasFavorites
+                    val shown = remember(current.patterns, query, activeFolder, onlyFavorites, sort) {
+                        sort.apply(LibraryFilter.apply(current.patterns, query, activeFolder, onlyFavorites))
                     }
                     Column(modifier = Modifier.fillMaxSize().padding(padding)) {
                         LibraryFilterBar(
@@ -169,6 +194,15 @@ fun LibraryScreen(
                             selectedFolder = activeFolder,
                             onSelectFolder = { folderFilter = it },
                         )
+                        LibraryToolbar(
+                            sort = sort,
+                            onSort = viewModel::setSort,
+                            hasFavorites = hasFavorites,
+                            favoritesOnly = onlyFavorites,
+                            onFavoritesOnly = { favoritesOnly = it },
+                            gridView = gridView,
+                            onGridView = viewModel::setGridView,
+                        )
                         if (shown.isEmpty()) {
                             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                 Text(stringResource(R.string.library_no_match))
@@ -176,22 +210,30 @@ fun LibraryScreen(
                         } else {
                             PatternList(
                                 patterns = shown,
+                                grid = gridView,
+                                selected = selectedIds,
                                 modifier = Modifier.fillMaxSize(),
                                 loadThumbnail = loadThumbnail,
-                                onOpen = { summary ->
-                                    if (summary.craftType.capabilities().tracking) {
-                                        onOpenTracker(summary.id)
-                                    } else {
-                                        onOpenPattern(summary.id)
+                                onClick = { summary ->
+                                    when {
+                                        selecting -> viewModel.toggleSelected(summary.id)
+                                        summary.craftType.capabilities().tracking -> onOpenTracker(summary.id)
+                                        else -> onOpenPattern(summary.id)
                                     }
                                 },
-                                onDetails = onOpenDetails,
-                                onTrack = onOpenTracker,
-                                onExport = onExport,
-                                onMove = { moveId = it },
-                                onRename = { renameId = it },
-                                onDuplicate = viewModel::duplicate,
-                                onDelete = { deleteId = it },
+                                onLongClick = { summary -> viewModel.toggleSelected(summary.id) },
+                                actionsFor = { summary ->
+                                    PatternActions(
+                                        onDetails = { onOpenDetails(summary.id) },
+                                        onTrack = { onOpenTracker(summary.id) },
+                                        onExport = { onExport(summary.id) },
+                                        onMove = { moveId = summary.id },
+                                        onRename = { renameId = summary.id },
+                                        onDuplicate = { copyName -> viewModel.duplicate(summary.id, copyName) },
+                                        onDelete = { deleteId = summary.id },
+                                        onFavorite = { viewModel.setFavorite(summary.id, it) },
+                                    )
+                                },
                             )
                         }
                     }
@@ -248,6 +290,29 @@ fun LibraryScreen(
         }
     }
 
+    if (moveSelected && selecting) {
+        MoveToFolderDialog(
+            currentFolder = "",
+            folders = LibraryFilter.folders(patterns),
+            onDismiss = { moveSelected = false },
+            onConfirm = { folder ->
+                moveSelected = false
+                viewModel.moveSelected(folder)
+            },
+        )
+    }
+
+    if (deleteSelected && selecting) {
+        DeletePatternsDialog(
+            count = selectedIds.size,
+            onDismiss = { deleteSelected = false },
+            onConfirm = {
+                deleteSelected = false
+                viewModel.deleteSelected()
+            },
+        )
+    }
+
     deleteId?.let { id ->
         patterns.firstOrNull { it.id == id }?.let { target ->
             DeletePatternDialog(
@@ -265,38 +330,54 @@ fun LibraryScreen(
 @Composable
 private fun PatternList(
     patterns: List<PatternSummary>,
+    grid: Boolean,
+    selected: Set<Long>,
     modifier: Modifier,
-    onOpen: (PatternSummary) -> Unit,
-    onDetails: (Long) -> Unit,
-    onTrack: (Long) -> Unit,
-    onExport: (Long) -> Unit,
-    onMove: (Long) -> Unit,
     loadThumbnail: suspend (PatternSummary) -> ImageBitmap?,
-    onRename: (Long) -> Unit,
-    onDuplicate: (Long, String) -> Unit,
-    onDelete: (Long) -> Unit,
+    onClick: (PatternSummary) -> Unit,
+    onLongClick: (PatternSummary) -> Unit,
+    actionsFor: (PatternSummary) -> PatternActions,
 ) {
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
-        modifier = modifier,
-        // Extra bottom space so the last card is not hidden behind the floating button.
-        contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        items(patterns, key = { it.id }) { summary ->
-            PatternCard(
-                summary = summary,
-                onOpen = { onOpen(summary) },
-                onDetails = { onDetails(summary.id) },
-                onTrack = { onTrack(summary.id) },
-                onExport = { onExport(summary.id) },
-                onMove = { onMove(summary.id) },
-                loadThumbnail = loadThumbnail,
-                onRename = { onRename(summary.id) },
-                onDuplicate = { copyName -> onDuplicate(summary.id, copyName) },
-                onDelete = { onDelete(summary.id) },
-            )
+    val selecting = selected.isNotEmpty()
+    // Extra bottom space so the last item is not hidden behind the floating button.
+    val padding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp)
+    if (grid) {
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            modifier = modifier,
+            contentPadding = padding,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            items(patterns, key = { it.id }) { summary ->
+                PatternCard(
+                    summary = summary,
+                    selected = summary.id in selected,
+                    selecting = selecting,
+                    onClick = { onClick(summary) },
+                    onLongClick = { onLongClick(summary) },
+                    actions = actionsFor(summary),
+                    loadThumbnail = loadThumbnail,
+                )
+            }
+        }
+    } else {
+        LazyColumn(
+            modifier = modifier,
+            contentPadding = padding,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            items(patterns, key = { it.id }) { summary ->
+                PatternRow(
+                    summary = summary,
+                    selected = summary.id in selected,
+                    selecting = selecting,
+                    onClick = { onClick(summary) },
+                    onLongClick = { onLongClick(summary) },
+                    actions = actionsFor(summary),
+                    loadThumbnail = loadThumbnail,
+                )
+            }
         }
     }
 }

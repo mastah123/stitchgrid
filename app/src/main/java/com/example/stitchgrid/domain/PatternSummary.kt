@@ -13,6 +13,7 @@ data class PatternSummary(
     val doneCount: Int,
     val folder: String = "",
     val trackedMillis: Long = 0,
+    val favorite: Boolean = false,
 ) {
     /** Whole-number progress from 0 to 100. */
     val progressPercent: Int

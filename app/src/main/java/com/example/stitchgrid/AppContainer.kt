@@ -5,6 +5,8 @@ import androidx.room.Room
 import com.example.stitchgrid.data.ImageFileLoader
 import com.example.stitchgrid.data.PatternRepository
 import com.example.stitchgrid.data.SharedPrefsBackupStore
+import com.example.stitchgrid.data.SharedPrefsLibraryPrefs
+import com.example.stitchgrid.domain.library.LibraryPrefs
 import com.example.stitchgrid.data.backup.BackupService
 import com.example.stitchgrid.data.export.PatternExporter
 import com.example.stitchgrid.domain.backup.BackupStore
@@ -21,7 +23,8 @@ class AppContainer(context: Context) {
         context.applicationContext,
         StitchGridDatabase::class.java,
         StitchGridDatabase.NAME,
-    ).addMigrations(Migrations.MIGRATION_1_2, Migrations.MIGRATION_2_3, Migrations.MIGRATION_3_4).build()
+    ).addMigrations(Migrations.MIGRATION_1_2, Migrations.MIGRATION_2_3, Migrations.MIGRATION_3_4, Migrations.MIGRATION_4_5)
+        .build()
 
     val trackingStore: TrackingStore = SharedPrefsTrackingStore(context.applicationContext)
 
@@ -37,6 +40,8 @@ class AppContainer(context: Context) {
     val thumbnailLoader: ThumbnailLoader = ThumbnailLoader(patternRepository)
 
     val backupStore: BackupStore = SharedPrefsBackupStore(context.applicationContext)
+
+    val libraryPrefs: LibraryPrefs = SharedPrefsLibraryPrefs(context.applicationContext)
 
     val patternExporter: PatternExporter = PatternExporter(context.applicationContext)
 

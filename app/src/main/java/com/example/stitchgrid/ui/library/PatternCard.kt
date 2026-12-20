@@ -1,16 +1,17 @@
 package com.example.stitchgrid.ui.library
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -25,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -37,28 +39,36 @@ import com.example.stitchgrid.ui.progressText
 import com.example.stitchgrid.ui.sizeText
 
 /** One pattern in the library grid: a large picture, then name, size, craft, progress, time and folder. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PatternCard(
     summary: PatternSummary,
-    onOpen: () -> Unit,
-    onDetails: () -> Unit,
-    onTrack: () -> Unit,
-    onExport: () -> Unit,
-    onMove: () -> Unit,
+    selected: Boolean,
+    selecting: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    actions: PatternActions,
     loadThumbnail: suspend (PatternSummary) -> ImageBitmap?,
-    onRename: () -> Unit,
-    onDuplicate: (copyName: String) -> Unit,
-    onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
-    val copyName = stringResource(R.string.library_copy_name, summary.name)
     val tracking = summary.craftType.capabilities().tracking
 
     ElevatedCard(
+        colors = CardDefaults.elevatedCardColors(
+            containerColor = if (selected) {
+                MaterialTheme.colorScheme.primaryContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerLow
+            },
+        ),
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClickLabel = stringResource(R.string.pattern_open_action), onClick = onOpen),
+            .combinedClickable(
+                onClickLabel = stringResource(R.string.pattern_open_action),
+                onClick = onClick,
+                onLongClick = onLongClick,
+            ),
     ) {
         Box {
             PatternThumbnail(
@@ -67,65 +77,25 @@ fun PatternCard(
                 modifier = Modifier.fillMaxWidth().aspectRatio(1f),
                 cornerRadius = 0.dp,
             )
-            Box(modifier = Modifier.align(Alignment.TopEnd)) {
-                IconButton(onClick = { menuOpen = true }) {
-                    Icon(
-                        imageVector = Icons.Default.MoreVert,
-                        contentDescription = stringResource(R.string.pattern_menu_description, summary.name),
-                    )
-                }
-                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                    if (summary.craftType.capabilities().tracking) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.action_track)) },
-                            onClick = {
-                                menuOpen = false
-                                onTrack()
-                            },
+            if (summary.favorite && !selecting) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_star),
+                    contentDescription = stringResource(R.string.fav_badge),
+                    tint = MaterialTheme.colorScheme.tertiary,
+                    modifier = Modifier.align(Alignment.TopStart).padding(8.dp).size(20.dp),
+                )
+            }
+            if (selecting) {
+                SelectionMark(selected, Modifier.align(Alignment.TopStart).padding(8.dp))
+            } else {
+                Box(modifier = Modifier.align(Alignment.TopEnd)) {
+                    IconButton(onClick = { menuOpen = true }) {
+                        Icon(
+                            imageVector = Icons.Default.MoreVert,
+                            contentDescription = stringResource(R.string.pattern_menu_description, summary.name),
                         )
                     }
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.menu_export)) },
-                        onClick = {
-                            menuOpen = false
-                            onExport()
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.action_details)) },
-                        onClick = {
-                            menuOpen = false
-                            onDetails()
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.action_move)) },
-                        onClick = {
-                            menuOpen = false
-                            onMove()
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.action_rename)) },
-                        onClick = {
-                            menuOpen = false
-                            onRename()
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.action_duplicate)) },
-                        onClick = {
-                            menuOpen = false
-                            onDuplicate(copyName)
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.action_delete)) },
-                        onClick = {
-                            menuOpen = false
-                            onDelete()
-                        },
-                    )
+                    PatternMenu(menuOpen, { menuOpen = false }, summary, actions)
                 }
             }
         }

@@ -7,6 +7,18 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-20
+
+### Added
+- Favorites: mark a pattern from its menu; favorites show a star, come first in every order, and have a "Favorites" filter chip.
+- Sort the library by Recent, Name, Progress or Newest. The choice is remembered.
+- Grid/list switch: the two-column grid of cards or a compact list. The choice is remembered.
+- Multi-select: long-press a pattern, tap others, then favorite, move to a folder or delete them together. "Select all" is in the bar's menu.
+- Backups keep the favorite mark; older backups restore as not favorite.
+
+### Changed
+- Database version 5 (adds the favorite column; existing patterns are kept).
+
 ## [1.9.0] - 2026-12-20
 
 ### Changed
