@@ -10,7 +10,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ScrollableTabRow
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.horizontalScroll
@@ -25,7 +32,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -139,65 +145,100 @@ private fun BoxScope.Prompt(messageRes: Int, buttonRes: Int, onClick: () -> Unit
     }
 }
 
+private enum class ImportTab(val label: Int) {
+    PREVIEW(R.string.import_tab_preview),
+    SIZE(R.string.import_tab_size),
+    COLORS(R.string.import_tab_colors),
+    CLEANUP(R.string.import_tab_cleanup),
+    DETAILS(R.string.import_tab_details),
+}
+
 @Composable
 private fun ReadyContent(ui: ImportReady, viewModel: ImportViewModel, onChooseOther: () -> Unit) {
     val result = ui.result
     val canCreate = result != null && result.palette.isNotEmpty() && PatternRules.isValidName(ui.name) && !ui.creating
+    var tabIndex by rememberSaveable { mutableStateOf(0) }
+    val tab = ImportTab.entries[tabIndex]
 
-    Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(stringResource(R.string.import_crop_hint), style = MaterialTheme.typography.bodyMedium)
-        CropView(ui.image, ui.crop, onCrop = viewModel::setCrop, modifier = Modifier.fillMaxWidth())
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = viewModel::resetCrop) { Text(stringResource(R.string.import_crop_reset)) }
-            OutlinedButton(onClick = onChooseOther) { Text(stringResource(R.string.import_choose_other)) }
+    Column(modifier = Modifier.fillMaxSize()) {
+        // The picture with its crop frame takes the room above the tabs.
+        Box(modifier = Modifier.weight(1f).fillMaxWidth().background(Color.Black)) {
+            CropView(ui.image, ui.crop, onCrop = viewModel::setCrop, modifier = Modifier.fillMaxSize())
         }
-
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.import_preview_title), style = MaterialTheme.typography.titleMedium)
-            if (ui.busy) CircularProgressIndicator(modifier = Modifier.padding(2.dp), strokeWidth = 2.dp)
-        }
-        if (result != null) {
-            PatternPreview(result, modifier = Modifier.fillMaxWidth())
-            Text(
-                stringResource(R.string.import_preview_info, result.width, result.height, result.palette.size),
-                style = MaterialTheme.typography.labelLarge,
-            )
-            if (result.palette.isEmpty()) {
-                Text(
-                    stringResource(R.string.import_empty_result),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-        }
-
-        ImportOptionsPanel(ui, viewModel, modifier = Modifier.fillMaxWidth())
-
-        OutlinedTextField(
-            value = ui.name,
-            onValueChange = viewModel::setName,
-            label = { Text(stringResource(R.string.field_name)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Text(stringResource(R.string.field_craft), style = MaterialTheme.typography.labelLarge)
         Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            CraftType.entries.forEach { type ->
-                FilterChip(
-                    selected = ui.craft == type,
-                    onClick = { viewModel.setCraft(type) },
-                    label = { Text(stringResource(type.labelRes())) },
-                )
+            TextButton(onClick = onChooseOther) { Text(stringResource(R.string.import_choose_other)) }
+            if (ui.busy) CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+            TextButton(onClick = viewModel::resetCrop) { Text(stringResource(R.string.import_crop_reset)) }
+        }
+        ScrollableTabRow(selectedTabIndex = tabIndex, edgePadding = 8.dp) {
+            ImportTab.entries.forEachIndexed { index, entry ->
+                Tab(selected = index == tabIndex, onClick = { tabIndex = index }, text = { Text(stringResource(entry.label)) })
             }
         }
-        Button(onClick = viewModel::create, enabled = canCreate, modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.heightIn(min = 120.dp, max = 260.dp).fillMaxWidth()
+                .verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            when (tab) {
+                ImportTab.PREVIEW -> PreviewTab(ui)
+                ImportTab.SIZE -> SizeOptions(ui, viewModel, Modifier.fillMaxWidth())
+                ImportTab.COLORS -> ColorOptions(ui, viewModel, Modifier.fillMaxWidth())
+                ImportTab.CLEANUP -> CleanupOptions(ui, viewModel, Modifier.fillMaxWidth())
+                ImportTab.DETAILS -> DetailsTab(ui, viewModel)
+            }
+        }
+        Button(
+            onClick = viewModel::create,
+            enabled = canCreate,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        ) {
             Text(stringResource(R.string.action_create_pattern))
+        }
+    }
+}
+
+@Composable
+private fun PreviewTab(ui: ImportReady) {
+    val result = ui.result ?: return
+    PatternPreview(result, modifier = Modifier.fillMaxWidth())
+    Text(
+        stringResource(R.string.import_preview_info, result.width, result.height, result.palette.size),
+        style = MaterialTheme.typography.labelLarge,
+    )
+    if (result.palette.isEmpty()) {
+        Text(
+            stringResource(R.string.import_empty_result),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error,
+        )
+    }
+}
+
+@Composable
+private fun DetailsTab(ui: ImportReady, viewModel: ImportViewModel) {
+    OutlinedTextField(
+        value = ui.name,
+        onValueChange = viewModel::setName,
+        label = { Text(stringResource(R.string.field_name)) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    Text(stringResource(R.string.field_craft), style = MaterialTheme.typography.labelLarge)
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        CraftType.entries.forEach { type ->
+            FilterChip(
+                selected = ui.craft == type,
+                onClick = { viewModel.setCraft(type) },
+                label = { Text(stringResource(type.labelRes())) },
+            )
         }
     }
 }

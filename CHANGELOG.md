@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.14.0] - 2026-12-22
+
+### Changed
+- Import image: the picture fills the top of the screen with a crop frame. Drag a corner to resize it, or drag inside it to move it. The options below are in tabs: Preview, Size, Colors, Clean-up and Details, with Create pattern always visible.
+- Editor: tap the active tool button again to switch the tools off. Then one finger pans and zooms and nothing can be drawn. Tap any tool (or pick a color) to draw again.
+
 ## [1.13.2] - 2026-12-22
 
 ### Fixed

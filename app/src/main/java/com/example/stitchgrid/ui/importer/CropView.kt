@@ -3,11 +3,12 @@ package com.example.stitchgrid.ui.importer
 import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -22,11 +23,21 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.example.stitchgrid.R
+import com.example.stitchgrid.domain.imaging.CropDrag
+import com.example.stitchgrid.domain.imaging.CropHandle
 import com.example.stitchgrid.domain.imaging.CropRect
 import com.example.stitchgrid.domain.imaging.RgbaImage
+import kotlin.math.min
 import kotlin.math.roundToInt
 
-/** The picture with the chosen part highlighted. Drag on it to choose a new part. */
+private const val PADDING_DP = 24f
+private const val GRAB_DP = 40f
+private const val HANDLE_DP = 8f
+
+/**
+ * The picture, fitted to the space it is given, with a frame around the part to use. Drag a
+ * corner to resize the frame, or drag inside it to move it.
+ */
 @Composable
 fun CropView(
     image: RgbaImage,
@@ -39,46 +50,78 @@ fun CropView(
     }
     var drag by remember { mutableStateOf<CropRect?>(null) }
     val shown = drag ?: crop
+    val latestCrop by rememberUpdatedState(crop)
     val description = stringResource(R.string.import_crop_description, image.width, image.height)
 
     Canvas(
         modifier = modifier
-            .aspectRatio(image.width.toFloat() / image.height)
+            .fillMaxSize()
             .semantics { contentDescription = description }
             .pointerInput(image) {
-                var start = Offset.Zero
-                fun toImage(p: Offset): Offset =
-                    Offset(p.x / size.width * image.width, p.y / size.height * image.height)
-                fun rectFor(a: Offset, b: Offset): CropRect? = CropRect.between(
-                    a.x.roundToInt(), a.y.roundToInt(), b.x.roundToInt(), b.y.roundToInt(), image.width, image.height,
-                )
+                val pad = PADDING_DP * density
+                fun scale() = min((size.width - 2 * pad) / image.width, (size.height - 2 * pad) / image.height)
+                fun originX() = (size.width - image.width * scale()) / 2f
+                fun originY() = (size.height - image.height * scale()) / 2f
+                var handle: CropHandle? = null
+                var start = latestCrop
+                var from = Offset.Zero
                 detectDragGestures(
-                    onDragStart = { start = toImage(it) },
+                    onDragStart = { p ->
+                        start = latestCrop
+                        from = p
+                        val s = scale()
+                        handle = CropDrag.hit(
+                            start,
+                            (p.x - originX()) / s.toDouble(),
+                            (p.y - originY()) / s.toDouble(),
+                            GRAB_DP * density / s.toDouble(),
+                        )
+                    },
                     onDrag = { change, _ ->
+                        val h = handle ?: return@detectDragGestures
                         change.consume()
-                        drag = rectFor(start, toImage(change.position))
+                        val s = scale()
+                        val dx = ((change.position.x - from.x) / s).roundToInt()
+                        val dy = ((change.position.y - from.y) / s).roundToInt()
+                        drag = CropDrag.apply(h, start, dx, dy, image.width, image.height)
                     },
                     onDragEnd = {
                         drag?.let(onCrop)
                         drag = null
+                        handle = null
                     },
-                    onDragCancel = { drag = null },
+                    onDragCancel = {
+                        drag = null
+                        handle = null
+                    },
                 )
             },
     ) {
-        drawImage(bitmap, dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()), dstOffset = IntOffset.Zero)
-        val sx = size.width / image.width
-        val sy = size.height / image.height
-        val left = shown.x * sx
-        val top = shown.y * sy
-        val w = shown.width * sx
-        val h = shown.height * sy
-        val shade = Color.Black.copy(alpha = 0.5f)
+        val pad = PADDING_DP * density
+        val scale = min((size.width - 2 * pad) / image.width, (size.height - 2 * pad) / image.height)
+        val ox = (size.width - image.width * scale) / 2f
+        val oy = (size.height - image.height * scale) / 2f
+        drawImage(
+            bitmap,
+            dstSize = IntSize((image.width * scale).roundToInt(), (image.height * scale).roundToInt()),
+            dstOffset = IntOffset(ox.roundToInt(), oy.roundToInt()),
+        )
+        val left = ox + shown.x * scale
+        val top = oy + shown.y * scale
+        val w = shown.width * scale
+        val h = shown.height * scale
+        val shade = Color.Black.copy(alpha = 0.55f)
+        val picW = image.width * scale
+        val picH = image.height * scale
         // Dim everything outside the chosen part.
-        drawRect(shade, Offset.Zero, Size(size.width, top))
-        drawRect(shade, Offset(0f, top + h), Size(size.width, size.height - top - h))
-        drawRect(shade, Offset(0f, top), Size(left, h))
-        drawRect(shade, Offset(left + w, top), Size(size.width - left - w, h))
+        drawRect(shade, Offset(ox, oy), Size(picW, top - oy))
+        drawRect(shade, Offset(ox, top + h), Size(picW, oy + picH - top - h))
+        drawRect(shade, Offset(ox, top), Size(left - ox, h))
+        drawRect(shade, Offset(left + w, top), Size(ox + picW - left - w, h))
         drawRect(Color.White, Offset(left, top), Size(w, h), style = Stroke(width = 3f))
+        val r = HANDLE_DP * density
+        for (corner in listOf(Offset(left, top), Offset(left + w, top), Offset(left, top + h), Offset(left + w, top + h))) {
+            drawCircle(Color.White, r, corner)
+        }
     }
 }

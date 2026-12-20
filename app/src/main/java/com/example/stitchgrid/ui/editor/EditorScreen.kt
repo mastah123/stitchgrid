@@ -225,7 +225,12 @@ private fun EditorBody(
             selectionActions = selectionActions,
             modifier = Modifier.padding(bottom = 8.dp),
         )
-        EditorBottomBar(state = state, onTool = viewModel::selectTool, onColor = onAddColor)
+        EditorBottomBar(
+            state = state,
+            onTool = viewModel::selectTool,
+            onDeselect = viewModel::deselectTool,
+            onColor = onAddColor,
+        )
     }
 }
 

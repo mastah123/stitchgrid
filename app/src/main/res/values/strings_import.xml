@@ -5,9 +5,8 @@
     <string name="import_choose">Choose picture</string>
     <string name="import_choose_other">Choose another picture</string>
     <string name="import_failed">That picture could not be opened.</string>
-    <string name="import_crop_hint">Drag on the picture to choose the part to use.</string>
-    <string name="import_crop_description">Picture, %1$d by %2$d pixels. Drag to choose the part to use.</string>
-    <string name="import_crop_reset">Use whole picture</string>
+    <string name="import_crop_description">Picture, %1$d by %2$d pixels. Drag a corner to resize the frame, or drag inside it to move it.</string>
+    <string name="import_crop_reset">Whole picture</string>
     <string name="import_preview_title">Preview</string>
     <string name="import_preview_description">Pattern preview, %1$d by %2$d cells, %3$d colors</string>
     <string name="import_preview_info">%1$d × %2$d cells · %3$d colors</string>
@@ -23,4 +22,9 @@
     <string name="import_default_name">Imported pattern</string>
     <string name="action_create_pattern">Create pattern</string>
     <string name="message_import_create_failed">Could not create the pattern</string>
+    <string name="import_tab_preview">Preview</string>
+    <string name="import_tab_size">Size</string>
+    <string name="import_tab_colors">Colors</string>
+    <string name="import_tab_cleanup">Clean-up</string>
+    <string name="import_tab_details">Details</string>
 </resources>

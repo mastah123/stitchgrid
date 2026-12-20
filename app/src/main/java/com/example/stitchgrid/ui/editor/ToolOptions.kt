@@ -44,7 +44,7 @@ fun ToolOptions(
     modifier: Modifier = Modifier,
 ) {
     val group = state.tool.group()
-    if (!group.hasOptions) return
+    if (!state.toolActive || !group.hasOptions) return
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (state.tool == Tool.PARTIAL || state.tool == Tool.BACKSTITCH) StitchToolOptions(state, onPartialKind)
         when (group) {

@@ -36,6 +36,7 @@ import com.example.stitchgrid.domain.editor.Tool
 fun EditorBottomBar(
     state: EditorUiState,
     onTool: (Tool) -> Unit,
+    onDeselect: () -> Unit,
     onColor: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -48,18 +49,24 @@ fun EditorBottomBar(
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        GroupButton(ToolGroup.DRAW, state, current, onTool)
-        GroupButton(ToolGroup.ERASE, state, current, onTool)
-        GroupButton(ToolGroup.PICK, state, current, onTool)
+        GroupButton(ToolGroup.DRAW, state, current, onTool, onDeselect)
+        GroupButton(ToolGroup.ERASE, state, current, onTool, onDeselect)
+        GroupButton(ToolGroup.PICK, state, current, onTool, onDeselect)
         ColorButton(state, onColor)
-        GroupButton(ToolGroup.SHAPE, state, current, onTool)
-        GroupButton(ToolGroup.AREA, state, current, onTool)
+        GroupButton(ToolGroup.SHAPE, state, current, onTool, onDeselect)
+        GroupButton(ToolGroup.AREA, state, current, onTool, onDeselect)
     }
 }
 
 @Composable
-private fun GroupButton(group: ToolGroup, state: EditorUiState, current: ToolGroup, onTool: (Tool) -> Unit) {
-    val active = current == group
+private fun GroupButton(
+    group: ToolGroup,
+    state: EditorUiState,
+    current: ToolGroup,
+    onTool: (Tool) -> Unit,
+    onDeselect: () -> Unit,
+) {
+    val active = state.toolActive && current == group
     val tool = if (active) state.tool else group.tools.first()
     val description = stringResource(if (active) tool.labelRes() else group.label)
     Box(
@@ -67,7 +74,7 @@ private fun GroupButton(group: ToolGroup, state: EditorUiState, current: ToolGro
             .size(48.dp)
             .clip(CircleShape)
             .background(if (active) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
-            .clickable(role = Role.Button) { if (!active) onTool(group.tools.first()) }
+            .clickable(role = Role.Button) { if (active) onDeselect() else onTool(if (current == group) state.tool else group.tools.first()) }
             .semantics {
                 contentDescription = description
                 selected = active

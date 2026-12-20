@@ -371,3 +371,9 @@ Test on a real device or emulator, in both light and dark mode.
 
 - [ ] Library > + > Pattern > Create: the new empty pattern opens in the editor (back returns to the library, where it is listed).
 - [ ] Library > + > Image: pick a PNG, a JPEG and a large photo; each opens with a preview instead of "That picture could not be opened".
+
+## 1.14.0 Import layout and tools off
+
+- [ ] Import (either type): the picture fills the top; drag a corner and the frame resizes, drag inside and it moves. "Whole picture" resets it. The preview and grid size update after each change.
+- [ ] Tabs Preview, Size, Colors, Clean-up, Details each show their options; Create pattern stays visible. Name and craft type are under Details.
+- [ ] Editor: tap the highlighted tool button; it un-highlights, the options row disappears, and dragging with one finger moves the grid without drawing. Tap a tool or the color button to draw again.

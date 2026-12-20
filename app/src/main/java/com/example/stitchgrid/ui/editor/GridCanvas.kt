@@ -59,6 +59,7 @@ fun GridCanvas(
 
     val gridWidth by rememberUpdatedState(state.width)
     val gridHeight by rememberUpdatedState(state.height)
+    val toolActive by rememberUpdatedState(state.toolActive)
     val currentStart by rememberUpdatedState(onStrokeStart)
     val currentMove by rememberUpdatedState(onStrokeMove)
     val currentEnd by rememberUpdatedState(onStrokeEnd)
@@ -74,13 +75,14 @@ fun GridCanvas(
             .pointerInput(Unit) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
-                    var drawing = true
-                    currentStart(viewport.touchAt(down.position.x, down.position.y))
+                    // With the tools off a touch never draws: one finger pans, two pan and zoom.
+                    var drawing = toolActive
+                    if (drawing) currentStart(viewport.touchAt(down.position.x, down.position.y))
                     down.consume()
                     do {
                         val event = awaitPointerEvent()
                         val pressedCount = event.changes.count { it.pressed }
-                        if (pressedCount >= 2) {
+                        if (pressedCount >= 2 || !drawing) {
                             if (drawing) {
                                 // A second finger means pan or zoom, so undo the stroke it started.
                                 drawing = false

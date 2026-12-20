@@ -27,6 +27,8 @@ data class EditorUiState(
     val partialKind: PartialKind,
     val selectedColor: Int,
     val tool: Tool,
+    /** False when the tools are switched off: the grid only pans and zooms. */
+    val toolActive: Boolean,
     val mirror: MirrorMode,
     /** Pattern repeat across and down while drawing: 1 (off) to [com.example.stitchgrid.domain.editor.Mirror.MAX_TILES]. */
     val tiles: Int,

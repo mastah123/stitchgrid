@@ -17,13 +17,9 @@ import com.example.stitchgrid.R
 import com.example.stitchgrid.domain.PatternRules
 import com.example.stitchgrid.domain.SymbolPool
 
-/** Size, colors, matching and background options. Every change updates the preview. */
+/** Size options: automatic size or grid detection, or a chosen longest side. */
 @Composable
-fun ImportOptionsPanel(
-    ui: ImportReady,
-    viewModel: ImportViewModel,
-    modifier: Modifier = Modifier,
-) {
+fun SizeOptions(ui: ImportReady, viewModel: ImportViewModel, modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         ToggleRow(
             if (ui.pixelArt) R.string.import_grid_detect else R.string.import_size_auto,
@@ -54,7 +50,13 @@ fun ImportOptionsPanel(
                 valueRange = ImportViewModel.MIN_SIDE.toFloat()..PatternRules.MAX_SIZE.toFloat(),
             )
         }
+    }
+}
 
+/** Color options: how many colors, and matching to DMC threads. */
+@Composable
+fun ColorOptions(ui: ImportReady, viewModel: ImportViewModel, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         ToggleRow(R.string.import_colors_auto, ui.autoColors, onChange = viewModel::setAutoColors)
         if (!ui.autoColors) {
             Text(stringResource(R.string.import_colors_label, ui.colorCount), style = MaterialTheme.typography.bodyMedium)
@@ -64,13 +66,19 @@ fun ImportOptionsPanel(
                 valueRange = ImportViewModel.MIN_COLORS.toFloat()..SymbolPool.MAX_COLORS.toFloat(),
             )
         }
-
         ToggleRow(
             labelRes = R.string.import_match_threads,
             checked = ui.matchThreads,
             enabled = ui.threadsAvailable,
             onChange = viewModel::setMatchThreads,
         )
+    }
+}
+
+/** Clean-up options: dithering and background removal. */
+@Composable
+fun CleanupOptions(ui: ImportReady, viewModel: ImportViewModel, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         ToggleRow(R.string.import_dither, ui.dither, onChange = viewModel::setDither)
         ToggleRow(R.string.import_remove_bg, ui.removeBackground, onChange = viewModel::setRemoveBackground)
         if (ui.removeBackground) {

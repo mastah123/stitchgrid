@@ -42,6 +42,7 @@ class EditorViewModel(
     private var name = ""
     private var selectedColor = -1
     private var tool = Tool.PENCIL
+    private var toolActive = true
     private var toolBeforePicker = Tool.PENCIL
     private var mirror = MirrorMode.NONE
     private var tiles = 1
@@ -95,7 +96,15 @@ class EditorViewModel(
 
     // Tools and options
 
+    /** Turns the tools off, so a touch on the grid only pans and zooms and can not change the pattern. */
+    fun deselectTool() {
+        selection?.deselect()
+        toolActive = false
+        publish()
+    }
+
     fun selectTool(newTool: Tool) {
+        toolActive = true
         if (newTool != Tool.SELECT) selection?.deselect()
         if (newTool == Tool.EYEDROPPER && tool != Tool.EYEDROPPER) toolBeforePicker = tool
         tool = newTool
@@ -104,6 +113,7 @@ class EditorViewModel(
 
     fun selectColor(index: Int) {
         selectedColor = index
+        toolActive = true
         if (tool == Tool.ERASER || tool == Tool.EYEDROPPER) tool = Tool.PENCIL
         publish()
     }
@@ -405,6 +415,7 @@ class EditorViewModel(
                 partialKind = partialKind,
                 selectedColor = selectedColor,
                 tool = tool,
+                toolActive = toolActive,
                 mirror = mirror,
                 tiles = tiles,
                 filledShapes = filledShapes,
