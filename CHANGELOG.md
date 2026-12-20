@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-20
+
+### Changed
+- The library shows patterns as a two-column grid of cards: a large picture on top, then name, size and craft, a progress bar with percentage, the time stitched and the folder. The card menu moved onto the picture's corner.
+
 ## [1.8.1] - 2026-12-20
 
 ### Fixed

@@ -319,3 +319,11 @@ Test on a real device or emulator, in both light and dark mode.
 - Tick some cells, Undo, Redo: ticks and the progress percentage follow. A new tick after an undo disables Redo. Mark row done, Undo, Redo restores the row.
 - Three-dot menu: Highlight, Direction, Dim done, Rows from bottom, Symbols, Keep screen on (checkboxes follow the state), Fit.
 - Below the grid: previous/next row, "Mark row done", Lock.
+
+## Manual checklist (1.9.0, library grid)
+
+- The library shows two columns of cards. Each card: large picture, name, "size · craft", progress bar and percentage (trackable crafts), "Time: ..." once time was tracked, and the folder when set.
+- Tap a card: opens the tracker (editor for Pixel art). The three dots on the picture open the same menu as before.
+- Long names are cut with "…". Cards in one row may differ slightly in height; none is cut off.
+- Search, folder filter and the "+" button still work; the last row is not hidden behind "+".
+- Check portrait and landscape, and a large font size.

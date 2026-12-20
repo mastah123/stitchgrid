@@ -3,12 +3,10 @@ package com.example.stitchgrid.ui.library
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
@@ -33,12 +31,14 @@ import androidx.compose.ui.unit.dp
 import com.example.stitchgrid.R
 import com.example.stitchgrid.domain.PatternSummary
 import com.example.stitchgrid.domain.capabilities
+import com.example.stitchgrid.ui.durationText
 import com.example.stitchgrid.ui.labelRes
 import com.example.stitchgrid.ui.progressText
 import com.example.stitchgrid.ui.sizeText
 
+/** One pattern in the library grid: a large picture, then name, size, craft, progress, time and folder. */
 @Composable
-fun PatternListItem(
+fun PatternCard(
     summary: PatternSummary,
     onOpen: () -> Unit,
     onDetails: () -> Unit,
@@ -53,47 +53,21 @@ fun PatternListItem(
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     val copyName = stringResource(R.string.library_copy_name, summary.name)
+    val tracking = summary.craftType.capabilities().tracking
 
     ElevatedCard(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClickLabel = stringResource(R.string.pattern_open_action), onClick = onOpen),
     ) {
-        Row(
-            modifier = Modifier.padding(start = 12.dp, top = 12.dp, end = 4.dp, bottom = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            PatternThumbnail(summary = summary, load = loadThumbnail)
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = summary.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = stringResource(
-                        R.string.pattern_summary_format,
-                        summary.sizeText(),
-                        stringResource(summary.craftType.labelRes()),
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (summary.folder.isNotBlank()) {
-                    Text(
-                        text = stringResource(R.string.library_in_folder, summary.folder),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                Spacer(modifier = Modifier.height(8.dp))
-                if (summary.craftType.capabilities().tracking) ProgressRow(summary)
-            }
-            Box {
+        Box {
+            PatternThumbnail(
+                summary = summary,
+                load = loadThumbnail,
+                modifier = Modifier.fillMaxWidth().aspectRatio(1f),
+                cornerRadius = 0.dp,
+            )
+            Box(modifier = Modifier.align(Alignment.TopEnd)) {
                 IconButton(onClick = { menuOpen = true }) {
                     Icon(
                         imageVector = Icons.Default.MoreVert,
@@ -155,28 +129,56 @@ fun PatternListItem(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun ProgressRow(summary: PatternSummary) {
-    if (summary.stitchCount == 0) {
-        Text(
-            text = summary.progressText(),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    } else {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            LinearProgressIndicator(
-                progress = { summary.progressPercent / 100f },
-                modifier = Modifier.weight(1f),
-            )
-            Spacer(modifier = Modifier.width(12.dp))
+        Column(
+            modifier = Modifier.heightIn(min = 112.dp).padding(horizontal = 12.dp, vertical = 10.dp),
+        ) {
             Text(
-                text = summary.progressText(),
-                style = MaterialTheme.typography.labelMedium,
+                text = summary.name,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
+            Text(
+                text = stringResource(
+                    R.string.pattern_summary_format,
+                    summary.sizeText(),
+                    stringResource(summary.craftType.labelRes()),
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (tracking) {
+                if (summary.stitchCount > 0) {
+                    LinearProgressIndicator(
+                        progress = { summary.progressPercent / 100f },
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    )
+                }
+                Text(
+                    text = summary.progressText(),
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+                if (summary.trackedMillis > 0) {
+                    Text(
+                        text = stringResource(R.string.track_time, durationText(summary.trackedMillis)),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            if (summary.folder.isNotBlank()) {
+                Text(
+                    text = stringResource(R.string.library_in_folder, summary.folder),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
         }
     }
 }
