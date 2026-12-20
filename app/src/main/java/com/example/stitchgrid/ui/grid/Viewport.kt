@@ -61,6 +61,10 @@ class Viewport {
 
     /** Applies a gesture: zoom around [centroid], then pan by [pan]. */
     fun transform(centroid: Offset, pan: Offset, zoom: Float, gridWidth: Int, gridHeight: Int) {
+        // Ignore a broken gesture reading (NaN, infinity, zero) instead of corrupting the view.
+        if (!zoom.isFinite() || zoom <= 0f || !centroid.x.isFinite() || !centroid.y.isFinite() ||
+            !pan.x.isFinite() || !pan.y.isFinite()
+        ) return
         val newCell = (cellPx * zoom).coerceIn(minCellPx, MAX_CELL_PX)
         val factor = newCell / cellPx
         offset = centroid - (centroid - offset) * factor + pan

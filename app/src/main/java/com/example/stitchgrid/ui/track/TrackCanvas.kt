@@ -44,7 +44,7 @@ fun TrackCanvas(
     modifier: Modifier = Modifier,
 ) {
     val colors = rememberGridColors()
-    val visuals = rememberPaletteVisuals(state.palette, state.settings.showSymbols, viewport.cellPx)
+    val visuals = rememberPaletteVisuals(state.palette, state.settings.showSymbols)
     val measurer = rememberTextMeasurer()
     val focus = state.initialFocus
 

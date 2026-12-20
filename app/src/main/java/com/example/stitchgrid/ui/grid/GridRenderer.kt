@@ -3,16 +3,12 @@ package com.example.stitchgrid.ui.grid
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.rememberTextMeasurer
 import com.example.stitchgrid.domain.ColorMath
 import com.example.stitchgrid.domain.PaletteColor
 import kotlin.math.ceil
@@ -57,32 +53,24 @@ fun rememberGridColors(): GridColors {
     }
 }
 
-/** Colors and symbol layouts derived from the palette. */
+/** Colors and symbols derived from the palette. Symbols are drawn only when [showSymbols] is true. */
 class PaletteVisuals(
     val colors: List<Color>,
     val symbolColors: List<Color>,
-    val symbolLayouts: List<TextLayoutResult>,
+    val symbols: List<String>,
+    val showSymbols: Boolean,
 )
 
-/** Symbol layouts are measured again when the palette changes or the zoom changes by a pixel. */
 @Composable
-fun rememberPaletteVisuals(palette: List<PaletteColor>, showSymbols: Boolean, cellPx: Float): PaletteVisuals {
-    val textMeasurer = rememberTextMeasurer()
-    val density = LocalDensity.current
+fun rememberPaletteVisuals(palette: List<PaletteColor>, showSymbols: Boolean): PaletteVisuals {
     val colors = remember(palette) { palette.map { Color(it.argb) } }
     val symbolColors = remember(palette) {
         palette.map { if (ColorMath.isLight(it.argb)) Color.Black else Color.White }
     }
-    val sizeKey = if (showSymbols) cellPx.toInt() else 0
-    val layouts = remember(palette, sizeKey) {
-        if (sizeKey < MIN_SYMBOL_CELL_PX) {
-            emptyList()
-        } else {
-            val fontSize = with(density) { (sizeKey * 0.6f).toSp() }
-            palette.map { textMeasurer.measure(it.symbol, TextStyle(fontSize = fontSize)) }
-        }
+    val symbols = remember(palette) { palette.map { it.symbol } }
+    return remember(colors, symbolColors, symbols, showSymbols) {
+        PaletteVisuals(colors, symbolColors, symbols, showSymbols)
     }
-    return remember(colors, symbolColors, layouts) { PaletteVisuals(colors, symbolColors, layouts) }
 }
 
 /** The range of cells (x0 until x1, y0 until y1) that is on screen. */
@@ -144,23 +132,7 @@ fun DrawScope.drawPatternGrid(
             }
         }
 
-        if (visuals.symbolLayouts.isNotEmpty()) {
-            for (y in range.y0 until range.y1) {
-                for (x in range.x0 until range.x1) {
-                    val v = cells[y * gridWidth + x].toInt()
-                    if (v <= 0 || v > visuals.symbolLayouts.size) continue
-                    val layout = visuals.symbolLayouts[v - 1]
-                    drawText(
-                        textLayoutResult = layout,
-                        color = visuals.symbolColors[v - 1],
-                        topLeft = Offset(
-                            ox + x * cell + (cell - layout.size.width) / 2f,
-                            oy + y * cell + (cell - layout.size.height) / 2f,
-                        ),
-                    )
-                }
-            }
-        }
+        if (visuals.showSymbols && cell >= MIN_SYMBOL_CELL_PX) drawSymbols(viewport, gridWidth, cells, visuals, range)
 
         if (cell >= MIN_GUIDE_CELL_PX) {
             val thin = showGrid && cell >= MIN_GRID_CELL_PX
@@ -190,4 +162,40 @@ fun DrawScope.drawPatternGrid(
     }
 
     drawRect(colors.outline, topLeft = Offset(ox, oy), size = gridSize, style = Stroke(width = 2f))
+}
+
+/**
+ * Draws the symbol of every visible stitch straight on the canvas. This avoids building a text
+ * layout per cell, which made large pictures slow and memory hungry when zoomed in.
+ */
+private fun DrawScope.drawSymbols(
+    viewport: Viewport,
+    gridWidth: Int,
+    cells: ShortArray,
+    visuals: PaletteVisuals,
+    range: VisibleCells,
+) {
+    val cell = viewport.cellPx
+    val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        textSize = cell * 0.6f
+        textAlign = android.graphics.Paint.Align.CENTER
+    }
+    val metrics = paint.fontMetrics
+    val baselineShift = -(metrics.ascent + metrics.descent) / 2f
+    val canvas = drawContext.canvas.nativeCanvas
+    val ox = viewport.offset.x
+    val oy = viewport.offset.y
+    for (y in range.y0 until range.y1) {
+        for (x in range.x0 until range.x1) {
+            val v = cells[y * gridWidth + x].toInt()
+            if (v <= 0 || v > visuals.symbols.size) continue
+            paint.color = visuals.symbolColors[v - 1].toArgb()
+            canvas.drawText(
+                visuals.symbols[v - 1],
+                ox + (x + 0.5f) * cell,
+                oy + (y + 0.5f) * cell + baselineShift,
+                paint,
+            )
+        }
+    }
 }

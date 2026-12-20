@@ -50,7 +50,7 @@ fun GridCanvas(
     modifier: Modifier = Modifier,
 ) {
     val colors = rememberGridColors()
-    val visuals = rememberPaletteVisuals(state.palette, state.showSymbols, viewport.cellPx)
+    val visuals = rememberPaletteVisuals(state.palette, state.showSymbols)
     val measurer = rememberTextMeasurer()
 
     LaunchedEffect(viewport.canvasSize, state.width, state.height) {

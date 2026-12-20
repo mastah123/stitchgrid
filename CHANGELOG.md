@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.14.1] - 2026-12-21
+
+### Fixed
+- Zooming a large, many-colored pattern (such as one made from an image) in the tracker could close the app. Symbols are now drawn directly instead of building a text layout per cell, check marks on done stitches are drawn as one path per color, and a broken pinch reading is ignored. The same drawing is used in the editor.
+
 ## [1.14.0] - 2026-12-22
 
 ### Changed

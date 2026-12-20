@@ -2,12 +2,15 @@ package com.example.stitchgrid.ui.track
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import com.example.stitchgrid.domain.ProgressBits
 import com.example.stitchgrid.domain.tracking.HighlightMode
 import com.example.stitchgrid.ui.grid.GridColors
 import com.example.stitchgrid.ui.grid.PaletteVisuals
+import com.example.stitchgrid.ui.grid.VisibleCells
 import com.example.stitchgrid.ui.grid.Viewport
 import com.example.stitchgrid.ui.grid.visibleCells
 import kotlin.math.max
@@ -47,19 +50,7 @@ fun DrawScope.drawTrackingOverlay(
             }
         }
     } else if (cell >= MIN_MARK_CELL_PX) {
-        for (y in range.y0 until range.y1) {
-            for (x in range.x0 until range.x1) {
-                val index = y * gw + x
-                if (!ProgressBits.isSet(state.progress, index)) continue
-                val v = state.cells[index].toInt()
-                val markColor = if (v > 0 && v <= visuals.symbolColors.size) visuals.symbolColors[v - 1] else colors.outline
-                val left = ox + x * cell
-                val top = oy + y * cell
-                val width = max(1.5f, cell * 0.08f)
-                drawLine(markColor, Offset(left + cell * 0.25f, top + cell * 0.55f), Offset(left + cell * 0.42f, top + cell * 0.72f), strokeWidth = width)
-                drawLine(markColor, Offset(left + cell * 0.42f, top + cell * 0.72f), Offset(left + cell * 0.75f, top + cell * 0.30f), strokeWidth = width)
-            }
-        }
+        drawCheckMarks(viewport, state, visuals, colors, range)
     }
 
     val highlight = state.settings.highlight
@@ -100,4 +91,35 @@ fun DrawScope.drawTrackingOverlay(
         drawLine(colors.accent, Offset(left, oy), Offset(left, oy + columnHeight), strokeWidth = 2f)
         drawLine(colors.accent, Offset(left + cell, oy), Offset(left + cell, oy + columnHeight), strokeWidth = 2f)
     }
+}
+
+/** Check marks on done stitches, built as one path per color so big areas stay cheap to draw. */
+private fun DrawScope.drawCheckMarks(
+    viewport: Viewport,
+    state: TrackUiState,
+    visuals: PaletteVisuals,
+    colors: GridColors,
+    range: VisibleCells,
+) {
+    val cell = viewport.cellPx
+    val ox = viewport.offset.x
+    val oy = viewport.offset.y
+    val gw = state.width
+    val paths = HashMap<Color, Path>()
+    for (y in range.y0 until range.y1) {
+        for (x in range.x0 until range.x1) {
+            val index = y * gw + x
+            if (!ProgressBits.isSet(state.progress, index)) continue
+            val v = state.cells[index].toInt()
+            val markColor = if (v > 0 && v <= visuals.symbolColors.size) visuals.symbolColors[v - 1] else colors.outline
+            val path = paths.getOrPut(markColor) { Path() }
+            val left = ox + x * cell
+            val top = oy + y * cell
+            path.moveTo(left + cell * 0.25f, top + cell * 0.55f)
+            path.lineTo(left + cell * 0.42f, top + cell * 0.72f)
+            path.lineTo(left + cell * 0.75f, top + cell * 0.30f)
+        }
+    }
+    val style = Stroke(width = max(1.5f, cell * 0.08f))
+    for ((color, path) in paths) drawPath(path, color, style = style)
 }

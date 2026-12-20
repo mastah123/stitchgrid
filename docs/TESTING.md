@@ -377,3 +377,8 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Import (either type): the picture fills the top; drag a corner and the frame resizes, drag inside and it moves. "Whole picture" resets it. The preview and grid size update after each change.
 - [ ] Tabs Preview, Size, Colors, Clean-up, Details each show their options; Create pattern stays visible. Name and craft type are under Details.
 - [ ] Editor: tap the highlighted tool button; it un-highlights, the options row disappears, and dragging with one finger moves the grid without drawing. Tap a tool or the color button to draw again.
+
+## 1.14.1 Zoom on large patterns
+
+- [ ] Import a photo (many colors, 100+ cells wide), open it in the tracker with symbols on, and pinch in and out repeatedly, also with many stitches ticked: no crash, symbols stay centred in their cells.
+- [ ] Same in the editor with symbols on. Switching symbols off still hides them.
