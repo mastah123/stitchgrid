@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.13.1] - 2026-12-22
+
+### Fixed
+- Unit test for the mirror cycle now expects the six modes.
+
 ## [1.13.0] - 2026-12-22
 
 ### Added

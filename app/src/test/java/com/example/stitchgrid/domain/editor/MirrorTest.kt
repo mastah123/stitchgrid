@@ -39,15 +39,15 @@ class MirrorTest {
     }
 
     @Test
-    fun `mode cycles through all four and back`() {
+    fun `mode cycles through all six and back`() {
         var mode = MirrorMode.NONE
         val seen = mutableListOf<MirrorMode>()
-        repeat(4) {
+        repeat(6) {
             mode = mode.next()
             seen.add(mode)
         }
         assertEquals(
-            listOf(MirrorMode.LEFT_RIGHT, MirrorMode.TOP_BOTTOM, MirrorMode.BOTH, MirrorMode.NONE),
+            listOf(MirrorMode.LEFT_RIGHT, MirrorMode.TOP_BOTTOM, MirrorMode.BOTH, MirrorMode.DIAGONAL, MirrorMode.ROTATE, MirrorMode.NONE),
             seen,
         )
     }
