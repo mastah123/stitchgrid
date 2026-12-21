@@ -119,7 +119,7 @@ fun GridCanvas(
         } else {
             null
         }
-        drawPatternGrid(viewport, state.width, state.height, state.cells, visuals, state.showGrid, colors, underlay)
+        drawPatternGrid(viewport, state.width, state.height, state.cells, visuals, state.showGrid, colors, state.cellStyle, underlay)
         drawOutsideShape(viewport, state.width, state.height, state.shape, colors)
         drawPartials(viewport, state.partials, visuals.colors, colors)
         drawBackstitches(viewport, state.backstitches, visuals.colors, colors)

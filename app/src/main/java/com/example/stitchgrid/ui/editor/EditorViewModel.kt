@@ -11,6 +11,7 @@ import com.example.stitchgrid.domain.reference.ReferenceSettings
 import com.example.stitchgrid.domain.Anchor
 import com.example.stitchgrid.domain.CraftType
 import com.example.stitchgrid.domain.capabilities
+import com.example.stitchgrid.domain.cellStyle
 import com.example.stitchgrid.domain.PartialKind
 import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.PatternShape
@@ -484,6 +485,7 @@ class EditorViewModel(
                 brushSize = brushSize,
                 craft = craft.capabilities(),
                 shape = shape,
+                cellStyle = craft.cellStyle(),
             ),
         )
     }

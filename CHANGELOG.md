@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.21.0] - 2026-12-21
+
+### Added
+- Each craft draws its cells in its own style in the editor and tracker: cross stitch as crosses, Perler as round beads, beading as seed beads, crochet as rounded stitches, embroidery as thread strokes. Pixel art stays square.
+
 ## [1.20.2] - 2026-12-21
 
 ### Fixed

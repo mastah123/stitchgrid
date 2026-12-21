@@ -10,6 +10,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import com.example.stitchgrid.domain.CellStyle
 import com.example.stitchgrid.domain.ColorMath
 import com.example.stitchgrid.domain.PaletteColor
 import kotlin.math.ceil
@@ -104,6 +105,7 @@ fun DrawScope.drawPatternGrid(
     visuals: PaletteVisuals,
     showGrid: Boolean,
     colors: GridColors,
+    style: CellStyle = CellStyle.SQUARE,
     /** Drawn over the empty background and under the stitches, for example a reference picture. */
     underlay: (DrawScope.() -> Unit)? = null,
 ) {
@@ -117,7 +119,18 @@ fun DrawScope.drawPatternGrid(
 
     val range = visibleCells(viewport, gridWidth, gridHeight)
     if (!range.isEmpty) {
+        if (style != CellStyle.SQUARE && cell >= MIN_STYLE_CELL_PX) {
+            for (y in range.y0 until range.y1) {
+                for (x in range.x0 until range.x1) {
+                    val v = cells[y * gridWidth + x].toInt()
+                    if (v <= 0 || v > visuals.colors.size) continue
+                    drawStyledCell(style, visuals.colors[v - 1], ox + x * cell, oy + y * cell, cell, colors.empty)
+                }
+            }
+        }
+        val plain = style == CellStyle.SQUARE || cell < MIN_STYLE_CELL_PX
         for (y in range.y0 until range.y1) {
+            if (!plain) break
             var x = range.x0
             while (x < range.x1) {
                 val v = cells[y * gridWidth + x].toInt()

@@ -3,6 +3,7 @@ package com.example.stitchgrid.ui.track
 import com.example.stitchgrid.domain.Backstitch
 import com.example.stitchgrid.domain.PaletteColor
 import com.example.stitchgrid.domain.PartialStitch
+import com.example.stitchgrid.domain.CellStyle
 import com.example.stitchgrid.domain.PatternShape
 import com.example.stitchgrid.domain.editor.GridPoint
 import com.example.stitchgrid.domain.tracking.TrackingSettings
@@ -41,6 +42,7 @@ data class TrackUiState(
     /** False while the timer is stopped because nothing has been tapped for a while. */
     val timerRunning: Boolean = false,
     val shape: PatternShape = PatternShape.SQUARE,
+    val cellStyle: CellStyle = CellStyle.SQUARE,
     /** Notes by row index (starting at 0). */
     val rowNotes: Map<Int, String> = emptyMap(),
     /** Stitches done today, over all patterns. */

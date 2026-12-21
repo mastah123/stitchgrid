@@ -7,6 +7,7 @@ import com.example.stitchgrid.domain.capabilities
 import com.example.stitchgrid.domain.PaletteColor
 import com.example.stitchgrid.domain.PartialKind
 import androidx.compose.ui.graphics.ImageBitmap
+import com.example.stitchgrid.domain.CellStyle
 import com.example.stitchgrid.domain.PatternShape
 import com.example.stitchgrid.domain.reference.ReferenceSettings
 import com.example.stitchgrid.domain.PartialStitch
@@ -49,6 +50,7 @@ data class EditorUiState(
     val craft: CraftCapabilities = CraftType.CROSS_STITCH.capabilities(),
     /** The outline of the board; cells outside it are drawn as background and can not be edited. */
     val shape: PatternShape = PatternShape.SQUARE,
+    val cellStyle: CellStyle = CellStyle.SQUARE,
     /** The reference picture behind the grid, or null when there is none. */
     val reference: ImageBitmap? = null,
     val referenceSettings: ReferenceSettings = ReferenceSettings(),

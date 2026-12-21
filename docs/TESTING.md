@@ -434,3 +434,8 @@ Test on a real device or emulator, in both light and dark mode.
 
 ## 1.20.2 Open in tracker
 - Tap a pixel-art or imported-image pattern in the library: the tracker opens. The pencil opens the editor.
+
+## 1.21.0 Craft cell styles
+- Make a pattern of each craft, draw a few cells: cross stitch shows X marks, Perler round beads with a hole, beading tall seed beads, crochet rounded blocks, embroidery slanted strokes, pixel art squares.
+- Open each in the tracker: same style, check marks and dimming still readable.
+- Zoom far out: cells fall back to plain squares and stay fast.
