@@ -61,7 +61,7 @@ import com.example.stitchgrid.ui.labelRes
 fun ImportScreen(
     viewModel: ImportViewModel,
     onBack: () -> Unit,
-    onCreated: (Long) -> Unit,
+    onCreated: (CreatedPattern) -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }

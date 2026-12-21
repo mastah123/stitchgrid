@@ -7,6 +7,14 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.20.0] - 2026-12-21
+
+### Changed
+- Library title is now "StitchGrid"; the top-bar ⋮ became a menu (hamburger) button.
+- Search and sort are behind a funnel button and hidden until tapped; closing the panel clears its filters.
+- A pattern created from an image opens in the tracker (editor for crafts without tracking).
+- Tracker menu now has Preview, Export and Details.
+
 ## [1.19.0] - 2026-12-21
 
 ### Changed

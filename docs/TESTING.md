@@ -420,3 +420,10 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Editor: the tool bar at the bottom is 80 dp tall with the same look as before; all tool buttons still work. The grid area is a little larger than before at the top.
 - [ ] Library cards: the ⋮ button is easy to hit and the menu sheet opens.
 - [ ] Status bar area is filled by the top bar on every screen, in light and dark theme.
+
+## 1.20.0 Library header and tracker menu
+- Library title reads "StitchGrid"; top bar shows a funnel and a menu (hamburger) button.
+- Funnel hidden by default: tap shows search, folders and sort; tap again hides them and clears filters.
+- Menu button opens Backup and Privacy.
+- Import an image from the home: after Create the tracker opens; back returns to the library.
+- Tracker ⋮ menu: Preview, Export and Details open the matching screens and return to the tracker.

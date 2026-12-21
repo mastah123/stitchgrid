@@ -3,7 +3,7 @@
     <string name="app_name">StitchGrid</string>
 
     <!-- Library -->
-    <string name="library_title">My patterns</string>
+    <string name="library_title">StitchGrid</string>
     <string name="library_new_pattern">New pattern</string>
     <string name="library_empty_title">No patterns yet</string>
     <string name="library_empty_body">Create your first pattern to start designing and tracking your stitches.</string>

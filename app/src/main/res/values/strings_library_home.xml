@@ -21,4 +21,6 @@
     <string name="add_source_file">Open source file</string>
     <string name="message_file_saved">File saved</string>
     <string name="message_file_imported">Pattern added from file</string>
+    <string name="menu_main">Menu</string>
+    <string name="action_search_sort">Search and sort</string>
 </resources>

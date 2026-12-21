@@ -137,8 +137,9 @@ fun AppNavHost(container: AppContainer) {
             ImportScreen(
                 viewModel = viewModel,
                 onBack = { navController.popBackStack() },
-                onCreated = { id ->
-                    navController.navigate(Routes.editor(id)) { popUpTo(Routes.LIBRARY) }
+                onCreated = { created ->
+                    val route = if (created.tracking) Routes.track(created.id) else Routes.editor(created.id)
+                    navController.navigate(route) { popUpTo(Routes.LIBRARY) }
                 },
             )
         }
@@ -158,6 +159,9 @@ fun AppNavHost(container: AppContainer) {
                 onEdit = {
                     navController.navigate(Routes.editor(patternId)) { popUpTo(Routes.LIBRARY) }
                 },
+                onPreview = { navController.navigate(Routes.preview(patternId)) },
+                onExport = { navController.navigate(Routes.export(patternId)) },
+                onDetails = { navController.navigate(Routes.details(patternId)) },
             )
         }
         composable(

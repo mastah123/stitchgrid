@@ -3,6 +3,7 @@ package com.example.stitchgrid.ui.track
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -19,6 +20,9 @@ class TrackMenuActions(
     val onFit: () -> Unit,
     val onColorProgress: () -> Unit,
     val onGoal: () -> Unit,
+    val onPreview: () -> Unit,
+    val onExport: () -> Unit,
+    val onDetails: () -> Unit,
 )
 
 /** The tracker's display options, as items of the three-dot menu. */
@@ -44,6 +48,10 @@ fun ColumnScope.TrackMenuItems(state: TrackUiState, actions: TrackMenuActions, d
     DropdownMenuItem(text = { Text(stringResource(R.string.goal_title)) }, onClick = run(actions.onGoal))
     DropdownMenuItem(text = { Text(stringResource(R.string.color_progress_title)) }, onClick = run(actions.onColorProgress))
     DropdownMenuItem(text = { Text(stringResource(R.string.action_fit)) }, onClick = run(actions.onFit))
+    HorizontalDivider()
+    DropdownMenuItem(text = { Text(stringResource(R.string.action_preview)) }, onClick = run(actions.onPreview))
+    DropdownMenuItem(text = { Text(stringResource(R.string.menu_export)) }, onClick = run(actions.onExport))
+    DropdownMenuItem(text = { Text(stringResource(R.string.action_details)) }, onClick = run(actions.onDetails))
 }
 
 @Composable

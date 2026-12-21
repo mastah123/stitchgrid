@@ -46,6 +46,9 @@ fun TrackScreen(
     viewModel: TrackViewModel,
     onBack: () -> Unit,
     onEdit: () -> Unit,
+    onPreview: () -> Unit,
+    onExport: () -> Unit,
+    onDetails: () -> Unit,
 ) {
     val loadState by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -74,6 +77,9 @@ fun TrackScreen(
         onFit = { ready?.let { viewport.fit(it.width, it.height) } },
         onColorProgress = { showColors = true },
         onGoal = { showGoal = true },
+        onPreview = onPreview,
+        onExport = onExport,
+        onDetails = onDetails,
     )
 
     // Count stitching time only while this screen is showing.

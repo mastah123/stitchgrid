@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
@@ -29,6 +28,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -44,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -85,6 +87,7 @@ fun LibraryScreen(
     var deleteId by rememberSaveable { mutableStateOf<Long?>(null) }
     var moveId by rememberSaveable { mutableStateOf<Long?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
+    var showFilters by rememberSaveable { mutableStateOf(false) }
     var folderFilter by rememberSaveable { mutableStateOf<String?>(null) }
     var favoritesOnly by rememberSaveable { mutableStateOf(false) }
     var moveSelected by rememberSaveable { mutableStateOf(false) }
@@ -133,8 +136,26 @@ fun LibraryScreen(
                 } else AppTopBar(
                     title = { Text(stringResource(R.string.library_title)) },
                     actions = {
+                        IconButton(
+                            onClick = {
+                                // Closing the panel also clears what was typed or picked in it, so
+                                // no filter stays active out of sight.
+                                if (showFilters) {
+                                    query = ""
+                                    folderFilter = null
+                                    favoritesOnly = false
+                                }
+                                showFilters = !showFilters
+                            },
+                        ) {
+                            Icon(
+                                painterResource(R.drawable.ic_filter),
+                                contentDescription = stringResource(R.string.action_search_sort),
+                                tint = if (showFilters) MaterialTheme.colorScheme.primary else LocalContentColor.current,
+                            )
+                        }
                         IconButton(onClick = { menuOpen = true }) {
-                            Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.menu_more))
+                            Icon(painterResource(R.drawable.ic_menu_lines), contentDescription = stringResource(R.string.menu_main))
                         }
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                             DropdownMenuItem(
@@ -216,22 +237,24 @@ fun LibraryScreen(
                         sort.apply(LibraryFilter.apply(current.patterns, query, activeFolder, onlyFavorites))
                     }
                     Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-                        LibraryFilterBar(
-                            query = query,
-                            onQueryChange = { query = it },
-                            folders = folders,
-                            selectedFolder = activeFolder,
-                            onSelectFolder = { folderFilter = it },
-                        )
-                        LibraryToolbar(
-                            sort = sort,
-                            onSort = viewModel::setSort,
-                            hasFavorites = hasFavorites,
-                            favoritesOnly = onlyFavorites,
-                            onFavoritesOnly = { favoritesOnly = it },
-                            gridView = gridView,
-                            onGridView = viewModel::setGridView,
-                        )
+                        if (showFilters) {
+                            LibraryFilterBar(
+                                query = query,
+                                onQueryChange = { query = it },
+                                folders = folders,
+                                selectedFolder = activeFolder,
+                                onSelectFolder = { folderFilter = it },
+                            )
+                            LibraryToolbar(
+                                sort = sort,
+                                onSort = viewModel::setSort,
+                                hasFavorites = hasFavorites,
+                                favoritesOnly = onlyFavorites,
+                                onFavoritesOnly = { favoritesOnly = it },
+                                gridView = gridView,
+                                onGridView = viewModel::setGridView,
+                            )
+                        }
                         if (shown.isEmpty()) {
                             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                 Text(stringResource(R.string.library_no_match))

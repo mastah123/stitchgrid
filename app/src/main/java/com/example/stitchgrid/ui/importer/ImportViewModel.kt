@@ -7,6 +7,7 @@ import com.example.stitchgrid.data.ImageFileLoader
 import com.example.stitchgrid.data.PatternRepository
 import com.example.stitchgrid.data.ThreadPalettes
 import com.example.stitchgrid.domain.CraftType
+import com.example.stitchgrid.domain.capabilities
 import com.example.stitchgrid.domain.PatternRules
 import com.example.stitchgrid.domain.ThreadColor
 import com.example.stitchgrid.domain.imaging.CropRect
@@ -43,10 +44,10 @@ class ImportViewModel(
     private val messageChannel = Channel<ImportMessage>(Channel.BUFFERED)
     val messages: Flow<ImportMessage> = messageChannel.receiveAsFlow()
 
-    private val createdChannel = Channel<Long>(Channel.BUFFERED)
+    private val createdChannel = Channel<CreatedPattern>(Channel.BUFFERED)
 
     /** The id of a pattern that was just created. */
-    val created: Flow<Long> = createdChannel.receiveAsFlow()
+    val created: Flow<CreatedPattern> = createdChannel.receiveAsFlow()
 
     private val pixelArt = mode == ImportMode.PIXEL_ART
     private var threads: List<ThreadColor> = emptyList()
@@ -157,7 +158,7 @@ class ImportViewModel(
                 val id = repository.createFromImport(
                     current.name, current.craft, result.width, result.height, result.palette, result.cells,
                 )
-                createdChannel.send(id)
+                createdChannel.send(CreatedPattern(id, current.craft.capabilities().tracking))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -239,3 +240,6 @@ class ImportViewModel(
 
     }
 }
+
+/** A pattern made by the import; [tracking] tells whether it can be opened in the tracker. */
+data class CreatedPattern(val id: Long, val tracking: Boolean)
