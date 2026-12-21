@@ -33,7 +33,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import com.example.stitchgrid.ui.AppTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -130,7 +130,7 @@ fun LibraryScreen(
                         onSelectAll = { viewModel.selectAll(loadedPatterns.map { it.id }) },
                         onDelete = { deleteSelected = true },
                     )
-                } else TopAppBar(
+                } else AppTopBar(
                     title = { Text(stringResource(R.string.library_title)) },
                     actions = {
                         IconButton(onClick = { menuOpen = true }) {

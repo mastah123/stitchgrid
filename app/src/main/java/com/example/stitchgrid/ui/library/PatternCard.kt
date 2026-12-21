@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.example.stitchgrid.R
 import com.example.stitchgrid.domain.PatternSummary
 import com.example.stitchgrid.domain.capabilities
+import com.example.stitchgrid.ui.Dimens
 
 /** One pattern in the three-column library grid: a square picture, then the name and a menu button. */
 @OptIn(ExperimentalFoundationApi::class)
@@ -95,7 +96,7 @@ fun PatternCard(
                 modifier = Modifier.weight(1f).padding(start = 4.dp),
             )
             if (!selecting) {
-                IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(36.dp)) {
+                IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(Dimens.CardMenuButton)) {
                     Icon(
                         imageVector = Icons.Default.MoreVert,
                         contentDescription = stringResource(R.string.pattern_menu_description, summary.name),

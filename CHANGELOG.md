@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.19.0] - 2026-12-21
+
+### Changed
+- Standard sizes from the editor layout on every screen: one shared top bar (56 dp high) for the library, selection, tracker, editor, import, preview, details, export, backup and privacy screens; the editor tool bar is 80 dp high like the library's bottom bar; the menu button on pattern cards is 40 dp.
+- The shared values live in `ui/Dimens.kt`.
+
 ## [1.18.0] - 2026-12-22
 
 ### Added

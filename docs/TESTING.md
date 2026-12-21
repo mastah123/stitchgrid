@@ -412,3 +412,11 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Close and reopen the editor: the picture and settings are still there. Replace picture works. Remove deletes it.
 - [ ] Draw over the picture: stitches are fully solid. The picture does not appear in the tracker, preview or exports.
 - [ ] Delete the pattern: no error. A file that is not a picture shows "That picture could not be used".
+
+## 1.19.0 Standard sizes
+
+- [ ] Open the library, a pattern in the editor and the tracker, Import, Preview, Details, Export, Backup and Privacy: every top bar has the same height, back button position, title size and three-dot menu where it had one.
+- [ ] Library selection mode (long press a pattern): the bar shows the count and the actions at the same height.
+- [ ] Editor: the tool bar at the bottom is 80 dp tall with the same look as before; all tool buttons still work. The grid area is a little larger than before at the top.
+- [ ] Library cards: the ⋮ button is easy to hit and the menu sheet opens.
+- [ ] Status bar area is filled by the top bar on every screen, in light and dark theme.
