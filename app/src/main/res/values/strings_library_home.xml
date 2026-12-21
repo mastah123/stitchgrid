@@ -23,4 +23,7 @@
     <string name="message_file_imported">Pattern added from file</string>
     <string name="menu_main">Menu</string>
     <string name="action_search_sort">Search and sort</string>
+    <string name="menu_welcome">StitchGrid</string>
+    <string name="menu_folders">My folders</string>
+    <string name="menu_version">Version</string>
 </resources>

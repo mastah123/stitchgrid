@@ -7,6 +7,14 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.22.0] - 2026-12-21
+
+### Changed
+- The + choices (Image, Pattern, Open source file) are centered above the button.
+- The menu button opens a side panel from the right with My folders, Backup and restore, Privacy policy and the app version. My folders opens the folder chips.
+- Sort and grid/list stay above the patterns; the funnel now only shows or hides search and folders.
+- New outlined funnel icon.
+
 ## [1.21.0] - 2026-12-21
 
 ### Added

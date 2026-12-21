@@ -439,3 +439,9 @@ Test on a real device or emulator, in both light and dark mode.
 - Make a pattern of each craft, draw a few cells: cross stitch shows X marks, Perler round beads with a hole, beading tall seed beads, crochet rounded blocks, embroidery slanted strokes, pixel art squares.
 - Open each in the tracker: same style, check marks and dimming still readable.
 - Zoom far out: cells fall back to plain squares and stay fast.
+
+## 1.22.0 Library menus
+- Tap +: the three choices appear centered right above the button; each one works; tap outside closes it.
+- Tap the menu button: a panel slides from the right; tap the dimmed left strip or Back to close.
+- Panel: My folders shows the folder chips, Backup and Privacy open their screens, version matches the app.
+- Sort and grid/list are always visible above the patterns; the funnel toggles only search and folders.

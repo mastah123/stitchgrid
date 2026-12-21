@@ -18,8 +18,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.CircularProgressIndicator
@@ -141,7 +139,6 @@ fun LibraryScreen(
                                 if (showFilters) {
                                     query = ""
                                     folderFilter = null
-                                    favoritesOnly = false
                                 }
                                 showFilters = !showFilters
                             },
@@ -155,17 +152,18 @@ fun LibraryScreen(
                         IconButton(onClick = { menuOpen = true }) {
                             Icon(painterResource(R.drawable.ic_menu_lines), contentDescription = stringResource(R.string.menu_main))
                         }
-                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.menu_backup)) },
-                                onClick = {
+                        if (menuOpen) {
+                            LibraryMenuPanel(
+                                onDismiss = { menuOpen = false },
+                                onFolders = {
+                                    menuOpen = false
+                                    showFilters = true
+                                },
+                                onBackup = {
                                     menuOpen = false
                                     onOpenBackup()
                                 },
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.menu_privacy)) },
-                                onClick = {
+                                onPrivacy = {
                                     menuOpen = false
                                     onOpenPrivacy()
                                 },
@@ -186,24 +184,18 @@ fun LibraryScreen(
                 FloatingActionButton(onClick = { addMenuOpen = true }) {
                     Icon(Icons.Default.Add, contentDescription = stringResource(R.string.library_new_pattern))
                 }
-                DropdownMenu(expanded = addMenuOpen, onDismissRequest = { addMenuOpen = false }) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.add_image)) },
-                        onClick = {
+                if (addMenuOpen) {
+                    AddMenuPopup(
+                        onDismiss = { addMenuOpen = false },
+                        onImage = {
                             addMenuOpen = false
                             showImportType = true
                         },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.add_pattern)) },
-                        onClick = {
+                        onPattern = {
                             addMenuOpen = false
                             showCreate = true
                         },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.add_source_file)) },
-                        onClick = {
+                        onSourceFile = {
                             addMenuOpen = false
                             openFileLauncher.launch(arrayOf("*/*"))
                         },
@@ -244,16 +236,16 @@ fun LibraryScreen(
                                 selectedFolder = activeFolder,
                                 onSelectFolder = { folderFilter = it },
                             )
-                            LibraryToolbar(
-                                sort = sort,
-                                onSort = viewModel::setSort,
-                                hasFavorites = hasFavorites,
-                                favoritesOnly = onlyFavorites,
-                                onFavoritesOnly = { favoritesOnly = it },
-                                gridView = gridView,
-                                onGridView = viewModel::setGridView,
-                            )
                         }
+                        LibraryToolbar(
+                            sort = sort,
+                            onSort = viewModel::setSort,
+                            hasFavorites = hasFavorites,
+                            favoritesOnly = onlyFavorites,
+                            onFavoritesOnly = { favoritesOnly = it },
+                            gridView = gridView,
+                            onGridView = viewModel::setGridView,
+                        )
                         if (shown.isEmpty()) {
                             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                 Text(stringResource(R.string.library_no_match))
