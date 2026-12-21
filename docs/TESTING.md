@@ -445,3 +445,10 @@ Test on a real device or emulator, in both light and dark mode.
 - Tap the menu button: a panel slides from the right; tap the dimmed left strip or Back to close.
 - Panel: My folders shows the folder chips, Backup and Privacy open their screens, version matches the app.
 - Sort and grid/list are always visible above the patterns; the funnel toggles only search and folders.
+
+## 1.23.0 Crop canvas and floating options
+- Pick a tool with options (pencil, shapes): the option pill floats over the canvas; the canvas does not move or resize.
+- Editor menu: Crop canvas… opens a full-screen frame. Drag an edge outwards to add cells, inwards to remove; the size line updates.
+- − and + buttons change each side by one cell; Reset clears; Apply keeps content in place (check partials, backstitches, tracker progress).
+- Removing cells shows the warning; undo history starts again after Apply.
+- Editor and tracker ⋮ menu opens under the button at the right edge.

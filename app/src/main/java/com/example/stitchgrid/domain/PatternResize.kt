@@ -12,9 +12,19 @@ fun Pattern.resized(
     anchorY: Anchor,
     updatedAt: Long,
 ): Pattern {
-    val offX = anchorX.offset(width, newWidth)
-    val offY = anchorY.offset(height, newHeight)
+    return reshaped(newWidth, newHeight, anchorX.offset(width, newWidth), anchorY.offset(height, newHeight), updatedAt)
+}
 
+/**
+ * A copy of this pattern with the edges moved by [margins]: positive values add empty rows or
+ * columns, negative values remove them. Content, progress, partials, backstitches and row notes
+ * keep their place relative to the pattern.
+ */
+fun Pattern.cropped(margins: CropMargins, updatedAt: Long): Pattern =
+    reshaped(margins.newWidth(width), margins.newHeight(height), margins.left, margins.top, updatedAt)
+
+/** Moves all content by ([offX], [offY]) into a grid of the new size; what falls outside is dropped. */
+private fun Pattern.reshaped(newWidth: Int, newHeight: Int, offX: Int, offY: Int, updatedAt: Long): Pattern {
     val newCells = ShortArray(newWidth * newHeight)
     val newProgress = ProgressBits.create(newWidth * newHeight)
     for (y in 0 until height) {

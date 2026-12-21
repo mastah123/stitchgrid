@@ -16,6 +16,7 @@ class EditorMenuActions(
     val onTrack: () -> Unit,
     val onExport: () -> Unit,
     val onResize: () -> Unit,
+    val onCrop: () -> Unit,
     val onReplaceColor: () -> Unit,
     val onReference: () -> Unit,
     val onMirror: () -> Unit,
@@ -32,6 +33,7 @@ fun ColumnScope.EditorMenuItems(state: EditorUiState, actions: EditorMenuActions
     if (state.craft.tracking) MenuItem(stringResource(R.string.action_track), dismiss = dismiss, onClick = actions.onTrack)
     MenuItem(stringResource(R.string.menu_export), dismiss = dismiss, onClick = actions.onExport)
     MenuItem(stringResource(R.string.menu_resize), dismiss = dismiss, onClick = actions.onResize)
+    MenuItem(stringResource(R.string.menu_crop), dismiss = dismiss, onClick = actions.onCrop)
     MenuItem(
         stringResource(R.string.menu_replace_color),
         enabled = state.palette.size > 1,

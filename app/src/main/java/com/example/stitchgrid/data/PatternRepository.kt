@@ -2,6 +2,8 @@ package com.example.stitchgrid.data
 
 import com.example.stitchgrid.data.db.PatternDao
 import com.example.stitchgrid.domain.Anchor
+import com.example.stitchgrid.domain.CropMargins
+import com.example.stitchgrid.domain.cropped
 import com.example.stitchgrid.domain.Backstitch
 import com.example.stitchgrid.domain.CraftType
 import com.example.stitchgrid.domain.PaletteColor
@@ -131,6 +133,17 @@ class PatternRepository(
         require(newHeight in PatternRules.MIN_SIZE..PatternRules.MAX_SIZE) { "Invalid height: $newHeight" }
         val current = dao.getById(id)?.toDomain() ?: return false
         dao.update(current.resized(newWidth, newHeight, anchorX, anchorY, clock()).toEntity())
+        return true
+    }
+
+    /**
+     * Moves the edges of the grid (see [cropped]). Throws if the new size is outside the allowed
+     * range. Returns false when the pattern no longer exists.
+     */
+    suspend fun crop(id: Long, margins: CropMargins): Boolean {
+        val current = dao.getById(id)?.toDomain() ?: return false
+        require(margins.isValid(current.width, current.height)) { "Invalid crop: $margins" }
+        dao.update(current.cropped(margins, clock()).toEntity())
         return true
     }
 

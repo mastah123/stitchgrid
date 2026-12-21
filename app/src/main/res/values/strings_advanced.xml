@@ -23,6 +23,7 @@
     <!-- Menu -->
     <string name="menu_more">More</string>
     <string name="menu_resize">Resize grid…</string>
+    <string name="menu_crop">Crop canvas…</string>
     <string name="menu_replace_color">Replace color…</string>
 
     <!-- Resize dialog -->

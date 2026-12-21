@@ -9,6 +9,7 @@ import com.example.stitchgrid.data.ReferenceImageStore
 import com.example.stitchgrid.data.ThreadPalettes
 import com.example.stitchgrid.domain.reference.ReferenceSettings
 import com.example.stitchgrid.domain.Anchor
+import com.example.stitchgrid.domain.CropMargins
 import com.example.stitchgrid.domain.CraftType
 import com.example.stitchgrid.domain.capabilities
 import com.example.stitchgrid.domain.cellStyle
@@ -416,7 +417,13 @@ class EditorViewModel(
      * Saves the current design, changes the grid size and reloads the editor from storage.
      * Undo history starts again because it refers to the old grid.
      */
-    fun resize(newWidth: Int, newHeight: Int, anchorX: Anchor, anchorY: Anchor) {
+    fun resize(newWidth: Int, newHeight: Int, anchorX: Anchor, anchorY: Anchor) =
+        reshape { repository.resize(patternId, newWidth, newHeight, anchorX, anchorY) }
+
+    /** Moves the grid edges by [margins] (see [CropMargins]); otherwise like [resize]. */
+    fun crop(margins: CropMargins) = reshape { repository.crop(patternId, margins) }
+
+    private fun reshape(change: suspend () -> Boolean) {
         val e = active() ?: return
         val snapshot = e.snapshot()
         busy = true
@@ -426,7 +433,7 @@ class EditorViewModel(
                 val updated = withContext(NonCancellable) {
                     saveMutex.withLock {
                         repository.saveDesign(patternId, snapshot.palette, snapshot.cells, snapshot.partials, snapshot.backstitches)
-                        repository.resize(patternId, newWidth, newHeight, anchorX, anchorY)
+                        change()
                     }
                     repository.getPattern(patternId)
                 }

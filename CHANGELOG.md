@@ -7,6 +7,15 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.23.0] - 2026-12-21
+
+### Added
+- Crop canvas (editor menu): drag the frame edges or use the − and + buttons to add or remove rows and columns on any side.
+
+### Changed
+- The tool options (brush size, shapes, selection actions) float over the bottom of the canvas, so the canvas no longer moves when they open.
+- The three-dot menu opens under its button at the right edge (editor and tracker).
+
 ## [1.22.0] - 2026-12-21
 
 ### Changed

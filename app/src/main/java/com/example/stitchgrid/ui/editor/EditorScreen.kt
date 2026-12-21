@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +44,7 @@ fun EditorScreen(
     var showAdd by rememberSaveable { mutableStateOf(false) }
     var editIndex by rememberSaveable { mutableStateOf<Int?>(null) }
     var showResize by rememberSaveable { mutableStateOf(false) }
+    var showCrop by rememberSaveable { mutableStateOf(false) }
     var showReplace by rememberSaveable { mutableStateOf(false) }
     var showReference by rememberSaveable { mutableStateOf(false) }
     var stripExpanded by rememberSaveable { mutableStateOf(true) }
@@ -73,6 +75,7 @@ fun EditorScreen(
             onTrack = onOpenTracker,
             onExport = onOpenExport,
             onResize = { showResize = true },
+            onCrop = { showCrop = true },
             onReplaceColor = { showReplace = true },
             onReference = { showReference = true },
             onMirror = viewModel::cycleMirror,
@@ -141,6 +144,19 @@ fun EditorScreen(
         )
     }
 
+    if (showCrop && ready != null) {
+        CropDialog(
+            width = ready.width,
+            height = ready.height,
+            cells = ready.cells,
+            palette = ready.palette,
+            onDismiss = { showCrop = false },
+            onApply = { margins ->
+                showCrop = false
+                viewModel.crop(margins)
+            },
+        )
+    }
     if (showResize && ready != null) {
         ResizeDialog(
             currentWidth = ready.width,
@@ -221,24 +237,27 @@ private fun EditorBody(
             onSelect = viewModel::selectColor,
             onEdit = onEditColor,
         )
-        GridCanvas(
-            state = state,
-            viewport = viewport,
-            onStrokeStart = viewModel::beginStroke,
-            onStrokeMove = viewModel::moveStroke,
-            onStrokeEnd = viewModel::endStroke,
-            onStrokeCancel = viewModel::cancelStroke,
-            modifier = Modifier.weight(1f),
-        )
-        ToolOptions(
-            state = state,
-            onTool = viewModel::selectTool,
-            onBrushSize = viewModel::setBrushSize,
-            onPartialKind = viewModel::selectPartialKind,
-            onFilled = viewModel::toggleFilledShapes,
-            selectionActions = selectionActions,
-            modifier = Modifier.padding(bottom = 8.dp),
-        )
+        // The tool options float over the bottom of the canvas, so the canvas never moves.
+        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            GridCanvas(
+                state = state,
+                viewport = viewport,
+                onStrokeStart = viewModel::beginStroke,
+                onStrokeMove = viewModel::moveStroke,
+                onStrokeEnd = viewModel::endStroke,
+                onStrokeCancel = viewModel::cancelStroke,
+                modifier = Modifier.fillMaxSize(),
+            )
+            ToolOptions(
+                state = state,
+                onTool = viewModel::selectTool,
+                onBrushSize = viewModel::setBrushSize,
+                onPartialKind = viewModel::selectPartialKind,
+                onFilled = viewModel::toggleFilledShapes,
+                selectionActions = selectionActions,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp),
+            )
+        }
         EditorBottomBar(
             state = state,
             onTool = viewModel::selectTool,
