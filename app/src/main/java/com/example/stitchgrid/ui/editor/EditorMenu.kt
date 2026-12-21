@@ -17,6 +17,7 @@ class EditorMenuActions(
     val onExport: () -> Unit,
     val onResize: () -> Unit,
     val onReplaceColor: () -> Unit,
+    val onReference: () -> Unit,
     val onMirror: () -> Unit,
     val onTiles: () -> Unit,
     val onSymbols: () -> Unit,
@@ -37,6 +38,7 @@ fun ColumnScope.EditorMenuItems(state: EditorUiState, actions: EditorMenuActions
         dismiss = dismiss,
         onClick = actions.onReplaceColor,
     )
+    MenuItem(stringResource(R.string.menu_reference), dismiss = dismiss, onClick = actions.onReference)
     HorizontalDivider()
     MenuItem(
         stringResource(R.string.mirror_label, stringResource(state.mirror.labelRes())),

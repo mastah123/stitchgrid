@@ -54,6 +54,7 @@ fun TrackScreen(
     val viewport = remember { Viewport() }
     var showColors by rememberSaveable { mutableStateOf(false) }
     var showNote by rememberSaveable { mutableStateOf(false) }
+    var showGoal by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(viewModel) {
         viewModel.messages.collect { message ->
@@ -72,6 +73,7 @@ fun TrackScreen(
         onKeepAwake = viewModel::toggleKeepScreenOn,
         onFit = { ready?.let { viewport.fit(it.width, it.height) } },
         onColorProgress = { showColors = true },
+        onGoal = { showGoal = true },
     )
 
     // Count stitching time only while this screen is showing.
@@ -98,6 +100,8 @@ fun TrackScreen(
         viewModel = viewModel,
         showColors = showColors,
         showNote = showNote,
+        showGoal = showGoal,
+        onCloseGoal = { showGoal = false },
         onCloseColors = { showColors = false },
         onCloseNote = { showNote = false },
     )
@@ -143,11 +147,23 @@ private fun TrackDialogs(
     viewModel: TrackViewModel,
     showColors: Boolean,
     showNote: Boolean,
+    showGoal: Boolean,
+    onCloseGoal: () -> Unit,
     onCloseColors: () -> Unit,
     onCloseNote: () -> Unit,
 ) {
     if (ready == null) return
     if (showColors) ColorProgressDialog(ready, onCloseColors)
+    if (showGoal) {
+        GoalDialog(
+            initial = ready.goal,
+            onDismiss = onCloseGoal,
+            onSave = {
+                onCloseGoal()
+                viewModel.setGoal(it)
+            },
+        )
+    }
     if (showNote) {
         RowNoteDialog(
             rowNumber = ready.rowNumber,
@@ -208,6 +224,17 @@ private fun ProgressHeader(state: TrackUiState) {
                 modifier = Modifier.padding(top = 4.dp),
             )
         }
+        Text(
+            text = dayLine(state),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (state.goal > 0) {
+            LinearProgressIndicator(
+                progress = { (state.todayCount.toFloat() / state.goal).coerceIn(0f, 1f) },
+                modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+            )
+        }
         val time = durationText(state.trackedMillis)
         Text(
             text = if (state.timerRunning) {
@@ -219,6 +246,18 @@ private fun ProgressHeader(state: TrackUiState) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+@Composable
+private fun dayLine(state: TrackUiState): String {
+    val today = if (state.goal > 0) {
+        stringResource(R.string.day_today_goal, state.todayCount, state.goal)
+    } else {
+        stringResource(R.string.day_today, state.todayCount)
+    }
+    if (state.streak <= 0) return today
+    val streak = LocalContext.current.resources.getQuantityString(R.plurals.day_streak, state.streak, state.streak)
+    return stringResource(R.string.day_line, today, streak)
 }
 
 private const val TIMER_TICK_MS = 15_000L

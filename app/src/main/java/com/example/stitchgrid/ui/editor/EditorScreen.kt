@@ -44,6 +44,7 @@ fun EditorScreen(
     var editIndex by rememberSaveable { mutableStateOf<Int?>(null) }
     var showResize by rememberSaveable { mutableStateOf(false) }
     var showReplace by rememberSaveable { mutableStateOf(false) }
+    var showReference by rememberSaveable { mutableStateOf(false) }
     var stripExpanded by rememberSaveable { mutableStateOf(true) }
     val selectionActions = remember(viewModel) {
         SelectionActions(
@@ -73,6 +74,7 @@ fun EditorScreen(
             onExport = onOpenExport,
             onResize = { showResize = true },
             onReplaceColor = { showReplace = true },
+            onReference = { showReference = true },
             onMirror = viewModel::cycleMirror,
             onTiles = viewModel::cycleTiles,
             onSymbols = viewModel::toggleSymbols,
@@ -148,6 +150,18 @@ fun EditorScreen(
                 showResize = false
                 viewModel.resize(w, h, ax, ay)
             },
+        )
+    }
+    if (showReference && ready != null) {
+        ReferenceDialog(
+            hasImage = ready.reference != null,
+            settings = ready.referenceSettings,
+            onPick = viewModel::setReferenceImage,
+            onVisible = viewModel::setReferenceVisible,
+            onOpacity = viewModel::setReferenceOpacity,
+            onStretch = viewModel::setReferenceStretch,
+            onRemove = viewModel::removeReference,
+            onDismiss = { showReference = false },
         )
     }
     if (showReplace && ready != null && ready.palette.size > 1) {

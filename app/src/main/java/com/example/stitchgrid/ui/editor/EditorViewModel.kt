@@ -1,9 +1,13 @@
 package com.example.stitchgrid.ui.editor
 
+import android.net.Uri
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.stitchgrid.data.PatternRepository
+import com.example.stitchgrid.data.ReferenceImageStore
 import com.example.stitchgrid.data.ThreadPalettes
+import com.example.stitchgrid.domain.reference.ReferenceSettings
 import com.example.stitchgrid.domain.Anchor
 import com.example.stitchgrid.domain.CraftType
 import com.example.stitchgrid.domain.capabilities
@@ -36,6 +40,7 @@ class EditorViewModel(
     private val repository: PatternRepository,
     private val threadPalettes: ThreadPalettes,
     private val patternId: Long,
+    private val referenceStore: ReferenceImageStore? = null,
 ) : ViewModel() {
 
     private var editor: PatternEditor? = null
@@ -57,6 +62,8 @@ class EditorViewModel(
     private var backstitchStart: GridTouch? = null
     private var backstitchMoved = false
     private var selection: SelectionController? = null
+    private var reference: ImageBitmap? = null
+    private var referenceSettings = ReferenceSettings()
 
     /** True while the grid is being resized; edits are ignored until the new grid is loaded. */
     private var busy = false
@@ -84,6 +91,14 @@ class EditorViewModel(
                     craft = pattern.craftType
                     shape = pattern.shape
                     selectedColor = if (pattern.palette.isEmpty()) -1 else 0
+                    referenceStore?.let {
+                        reference = try {
+                            it.load(patternId)
+                        } catch (e: Exception) {
+                            null
+                        }
+                        referenceSettings = it.settings(patternId)
+                    }
                     publish()
                 }
             } catch (e: CancellationException) {
@@ -125,6 +140,43 @@ class EditorViewModel(
 
     fun cycleTiles() {
         tiles = if (tiles >= Mirror.MAX_TILES) 1 else tiles + 1
+        publish()
+    }
+
+    // Reference picture
+
+    /** Stores the picture at [uri] as the reference for this pattern and shows it. */
+    fun setReferenceImage(uri: Uri) {
+        val store = referenceStore ?: return
+        viewModelScope.launch {
+            try {
+                store.save(patternId, uri)
+                reference = store.load(patternId)
+                changeReference { it.copy(visible = true) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                messageChannel.trySend(EditorMessage.REFERENCE_FAILED)
+            }
+        }
+    }
+
+    fun setReferenceVisible(visible: Boolean) = changeReference { it.copy(visible = visible) }
+
+    fun setReferenceOpacity(percent: Int) = changeReference { it.withOpacity(percent) }
+
+    fun setReferenceStretch(stretch: Boolean) = changeReference { it.copy(stretch = stretch) }
+
+    fun removeReference() {
+        referenceStore?.delete(patternId)
+        reference = null
+        referenceSettings = ReferenceSettings()
+        publish()
+    }
+
+    private fun changeReference(change: (ReferenceSettings) -> ReferenceSettings) {
+        referenceSettings = change(referenceSettings)
+        referenceStore?.saveSettings(patternId, referenceSettings)
         publish()
     }
 
@@ -418,6 +470,8 @@ class EditorViewModel(
                 toolActive = toolActive,
                 mirror = mirror,
                 tiles = tiles,
+                reference = reference,
+                referenceSettings = referenceSettings,
                 filledShapes = filledShapes,
                 showSymbols = showSymbols,
                 showGrid = showGrid,

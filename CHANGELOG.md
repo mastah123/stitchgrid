@@ -7,6 +7,24 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-12-22
+
+### Added
+- Reference image: Editor menu > Reference image… puts a faded picture behind the grid so you can trace over it. Choose or replace the picture, show or hide it, set its strength (10–90%), and choose Fit inside (keeps its shape) or Stretch to grid. Remove deletes it.
+
+### Notes
+- The picture is shrunk and kept in the app's private storage, per pattern. It is not part of backups or source files, and it is deleted with the pattern.
+- It is shown in the editor only, not in the tracker, preview or exports.
+
+## [1.17.0] - 2026-12-21
+
+### Added
+- Daily goal: set it in the tracker menu (Daily goal), in stitches per day over all patterns. Leave it empty for no goal.
+- The tracker header shows today's stitches (with a bar when there is a goal) and your streak: days in a row on which you reached the goal, or did any stitch when there is no goal. Today not yet reaching the goal does not break the streak.
+
+### Notes
+- Counts are kept on the device only (not in backups) and follow the net change: unticking or undoing lowers today's count. The last 400 days are kept.
+
 ## [1.16.0] - 2026-12-21
 
 ### Added

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_reference">Reference image…</string>
+    <string name="reference_hint">A faded picture behind the grid to trace over. It stays on this device and is not part of backups.</string>
+    <string name="reference_show">Show picture</string>
+    <string name="reference_strength">Strength: %1$d%%</string>
+    <string name="reference_fit">Fit inside</string>
+    <string name="reference_stretch">Stretch to grid</string>
+    <string name="reference_choose">Choose picture</string>
+    <string name="reference_replace">Replace picture</string>
+    <string name="reference_remove">Remove</string>
+    <string name="message_reference_failed">That picture could not be used</string>
+</resources>

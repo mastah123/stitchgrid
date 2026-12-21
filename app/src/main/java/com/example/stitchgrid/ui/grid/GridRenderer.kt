@@ -104,6 +104,8 @@ fun DrawScope.drawPatternGrid(
     visuals: PaletteVisuals,
     showGrid: Boolean,
     colors: GridColors,
+    /** Drawn over the empty background and under the stitches, for example a reference picture. */
+    underlay: (DrawScope.() -> Unit)? = null,
 ) {
     val cell = viewport.cellPx
     val ox = viewport.offset.x
@@ -111,6 +113,7 @@ fun DrawScope.drawPatternGrid(
     val gridSize = Size(gridWidth * cell, gridHeight * cell)
 
     drawRect(colors.empty, topLeft = Offset(ox, oy), size = gridSize)
+    underlay?.invoke(this)
 
     val range = visibleCells(viewport, gridWidth, gridHeight)
     if (!range.isEmpty) {

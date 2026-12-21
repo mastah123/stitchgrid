@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -34,6 +35,7 @@ import com.example.stitchgrid.ui.grid.drawGridNumbers
 import com.example.stitchgrid.ui.grid.drawOutsideShape
 import com.example.stitchgrid.ui.grid.drawPatternGrid
 import com.example.stitchgrid.ui.grid.rememberGridColors
+import com.example.stitchgrid.ui.grid.drawReference
 import com.example.stitchgrid.ui.grid.rememberPaletteVisuals
 
 /**
@@ -108,7 +110,16 @@ fun GridCanvas(
                 }
             },
     ) {
-        drawPatternGrid(viewport, state.width, state.height, state.cells, visuals, state.showGrid, colors)
+        val image = state.reference
+        val underlay: (DrawScope.() -> Unit)? = if (image != null && state.referenceSettings.visible) {
+            val block: DrawScope.() -> Unit = {
+                drawReference(viewport, state.width, state.height, image, state.referenceSettings)
+            }
+            block
+        } else {
+            null
+        }
+        drawPatternGrid(viewport, state.width, state.height, state.cells, visuals, state.showGrid, colors, underlay)
         drawOutsideShape(viewport, state.width, state.height, state.shape, colors)
         drawPartials(viewport, state.partials, visuals.colors, colors)
         drawBackstitches(viewport, state.backstitches, visuals.colors, colors)

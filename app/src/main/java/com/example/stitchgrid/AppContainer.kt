@@ -3,6 +3,7 @@ package com.example.stitchgrid
 import android.content.Context
 import androidx.room.Room
 import com.example.stitchgrid.data.ImageFileLoader
+import com.example.stitchgrid.data.ReferenceImageStore
 import com.example.stitchgrid.data.PatternRepository
 import com.example.stitchgrid.data.SharedPrefsBackupStore
 import com.example.stitchgrid.data.SharedPrefsLibraryPrefs
@@ -11,8 +12,10 @@ import com.example.stitchgrid.data.backup.BackupService
 import com.example.stitchgrid.data.export.PatternExporter
 import com.example.stitchgrid.domain.backup.BackupStore
 import com.example.stitchgrid.ui.library.ThumbnailLoader
+import com.example.stitchgrid.data.SharedPrefsStitchLog
 import com.example.stitchgrid.data.SharedPrefsTrackingStore
 import com.example.stitchgrid.data.ThreadPalettes
+import com.example.stitchgrid.domain.tracking.StitchLogStore
 import com.example.stitchgrid.domain.tracking.TrackingStore
 import com.example.stitchgrid.data.db.Migrations
 import com.example.stitchgrid.data.db.StitchGridDatabase
@@ -28,14 +31,22 @@ class AppContainer(context: Context) {
 
     val trackingStore: TrackingStore = SharedPrefsTrackingStore(context.applicationContext)
 
+    val stitchLog: StitchLogStore = SharedPrefsStitchLog(context.applicationContext)
+
+    val imageLoader: ImageFileLoader = ImageFileLoader(context.applicationContext)
+
+    val referenceStore: ReferenceImageStore = ReferenceImageStore(context.applicationContext, imageLoader)
+
     val patternRepository: PatternRepository = PatternRepository(
         dao = database.patternDao(),
-        onDeleted = { id -> trackingStore.clearPosition(id) },
+        onDeleted = { id ->
+            trackingStore.clearPosition(id)
+            referenceStore.delete(id)
+        },
     )
 
     val threadPalettes: ThreadPalettes = ThreadPalettes(context.applicationContext)
 
-    val imageLoader: ImageFileLoader = ImageFileLoader(context.applicationContext)
 
     val thumbnailLoader: ThumbnailLoader = ThumbnailLoader(patternRepository)
 

@@ -51,4 +51,5 @@ fun EditorMessage.text(context: Context): String = when (this) {
     EditorMessage.ROTATE_NO_FIT -> context.getString(R.string.message_rotate_no_fit)
     EditorMessage.NOTHING_TO_REPLACE -> context.getString(R.string.message_replace_nothing)
     EditorMessage.RESIZE_FAILED -> context.getString(R.string.message_resize_failed)
+    EditorMessage.REFERENCE_FAILED -> context.getString(R.string.message_reference_failed)
 }

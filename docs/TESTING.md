@@ -397,3 +397,18 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Close and reopen the app: notes are still there. Back up, delete the pattern and restore: notes are restored. Resize the grid anchored at the bottom: notes stay with their rows.
 - [ ] Menu > Color progress lists every color with done / total and a bar; the numbers change as you tick stitches. Close returns to the tracker.
 - [ ] Upgrade test: install over an older version; existing patterns open and keep their progress.
+
+## 1.17.0 Daily goal and streak
+
+- [ ] Tracker header shows "Today: 0 stitches". Tick some stitches: the number rises; untick or undo: it falls (not below 0).
+- [ ] Menu > Daily goal: enter 50 and save. The header shows "Today: n / 50 stitches" with a bar. Empty the field and save: the goal is off.
+- [ ] Reach the goal: after the first goal day the header adds "1 day streak". Change the phone date to the next day and reach it again: the streak says 2. Skip a day: it resets.
+- [ ] Ticking in a different pattern counts toward the same day. Close and reopen the app: the numbers are kept.
+
+## 1.18.0 Reference image
+
+- [ ] Editor menu > Reference image…: with none set you only see Choose picture. Pick a photo: it appears faded behind the grid, under your stitches, and moves and zooms with the grid.
+- [ ] Strength slider changes how strong it looks. Show picture off hides it, on shows it again. Fit inside keeps the picture's shape centred; Stretch to grid fills the whole grid.
+- [ ] Close and reopen the editor: the picture and settings are still there. Replace picture works. Remove deletes it.
+- [ ] Draw over the picture: stitches are fully solid. The picture does not appear in the tracker, preview or exports.
+- [ ] Delete the pattern: no error. A file that is not a picture shows "That picture could not be used".

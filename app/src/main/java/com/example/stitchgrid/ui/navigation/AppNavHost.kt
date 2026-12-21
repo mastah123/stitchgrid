@@ -90,7 +90,7 @@ fun AppNavHost(container: AppContainer) {
             val patternId = entry.arguments?.getLong(Routes.ARG_ID) ?: return@composable
             val viewModel: EditorViewModel = viewModel(
                 factory = simpleFactory {
-                    EditorViewModel(container.patternRepository, container.threadPalettes, patternId)
+                    EditorViewModel(container.patternRepository, container.threadPalettes, patternId, container.referenceStore)
                 },
             )
             EditorScreen(
@@ -149,7 +149,7 @@ fun AppNavHost(container: AppContainer) {
             val patternId = entry.arguments?.getLong(Routes.ARG_ID) ?: return@composable
             val viewModel: TrackViewModel = viewModel(
                 factory = simpleFactory {
-                    TrackViewModel(container.patternRepository, container.trackingStore, patternId)
+                    TrackViewModel(container.patternRepository, container.trackingStore, patternId, stitchLog = container.stitchLog)
                 },
             )
             TrackScreen(

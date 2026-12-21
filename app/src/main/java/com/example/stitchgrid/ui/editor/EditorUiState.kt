@@ -6,7 +6,9 @@ import com.example.stitchgrid.domain.CraftType
 import com.example.stitchgrid.domain.capabilities
 import com.example.stitchgrid.domain.PaletteColor
 import com.example.stitchgrid.domain.PartialKind
+import androidx.compose.ui.graphics.ImageBitmap
 import com.example.stitchgrid.domain.PatternShape
+import com.example.stitchgrid.domain.reference.ReferenceSettings
 import com.example.stitchgrid.domain.PartialStitch
 import com.example.stitchgrid.domain.editor.MirrorMode
 import com.example.stitchgrid.domain.editor.Selection
@@ -47,6 +49,9 @@ data class EditorUiState(
     val craft: CraftCapabilities = CraftType.CROSS_STITCH.capabilities(),
     /** The outline of the board; cells outside it are drawn as background and can not be edited. */
     val shape: PatternShape = PatternShape.SQUARE,
+    /** The reference picture behind the grid, or null when there is none. */
+    val reference: ImageBitmap? = null,
+    val referenceSettings: ReferenceSettings = ReferenceSettings(),
 )
 
 sealed interface EditorLoadState {
@@ -57,4 +62,4 @@ sealed interface EditorLoadState {
 }
 
 /** One-off results shown to the person as a short message. */
-enum class EditorMessage { PALETTE_FULL, COLOR_IN_USE, SAVE_FAILED, THREADS_FAILED, ROTATE_NO_FIT, NOTHING_TO_REPLACE, RESIZE_FAILED }
+enum class EditorMessage { PALETTE_FULL, COLOR_IN_USE, SAVE_FAILED, THREADS_FAILED, ROTATE_NO_FIT, NOTHING_TO_REPLACE, RESIZE_FAILED, REFERENCE_FAILED }
