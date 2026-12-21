@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.20.2] - 2026-12-21
+
+### Fixed
+- Tapping any pattern in the library (including pixel art and imported images) opens the tracker; the editor is reached with the pencil button.
+
 ## [1.20.1] - 2026-12-21
 
 ### Fixed

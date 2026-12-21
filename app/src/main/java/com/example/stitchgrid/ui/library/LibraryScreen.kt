@@ -52,7 +52,6 @@ import com.example.stitchgrid.R
 import com.example.stitchgrid.ui.importer.ImportMode
 import com.example.stitchgrid.ui.importer.ImportTypeDialog
 import com.example.stitchgrid.domain.PatternSummary
-import com.example.stitchgrid.domain.capabilities
 import com.example.stitchgrid.domain.library.LibraryFilter
 import androidx.compose.ui.graphics.ImageBitmap
 
@@ -267,11 +266,7 @@ fun LibraryScreen(
                                 modifier = Modifier.fillMaxSize(),
                                 loadThumbnail = loadThumbnail,
                                 onClick = { summary ->
-                                    when {
-                                        selecting -> viewModel.toggleSelected(summary.id)
-                                        summary.craftType.capabilities().tracking -> onOpenTracker(summary.id)
-                                        else -> onOpenPattern(summary.id)
-                                    }
+                                    if (selecting) viewModel.toggleSelected(summary.id) else onOpenTracker(summary.id)
                                 },
                                 onLongClick = { summary -> viewModel.toggleSelected(summary.id) },
                                 actionsFor = { summary ->

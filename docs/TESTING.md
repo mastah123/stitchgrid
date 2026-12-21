@@ -431,3 +431,6 @@ Test on a real device or emulator, in both light and dark mode.
 ## 1.20.1 Import and library fixes
 - Import a pixel-art image: Create opens the tracker.
 - Library shows no bar behind the +; the last row can scroll clear of it.
+
+## 1.20.2 Open in tracker
+- Tap a pixel-art or imported-image pattern in the library: the tracker opens. The pencil opens the editor.
