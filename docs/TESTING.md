@@ -427,3 +427,7 @@ Test on a real device or emulator, in both light and dark mode.
 - Menu button opens Backup and Privacy.
 - Import an image from the home: after Create the tracker opens; back returns to the library.
 - Tracker ⋮ menu: Preview, Export and Details open the matching screens and return to the tracker.
+
+## 1.20.1 Import and library fixes
+- Import a pixel-art image: Create opens the tracker.
+- Library shows no bar behind the +; the last row can scroll clear of it.

@@ -138,8 +138,7 @@ fun AppNavHost(container: AppContainer) {
                 viewModel = viewModel,
                 onBack = { navController.popBackStack() },
                 onCreated = { created ->
-                    val route = if (created.tracking) Routes.track(created.id) else Routes.editor(created.id)
-                    navController.navigate(route) { popUpTo(Routes.LIBRARY) }
+                    navController.navigate(Routes.track(created.id)) { popUpTo(Routes.LIBRARY) }
                 },
             )
         }

@@ -8,7 +8,6 @@ import com.example.stitchgrid.domain.export.ExportFileName
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -23,9 +22,9 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -181,9 +180,10 @@ fun LibraryScreen(
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        bottomBar = {
-            if (!selecting) BottomAppBar {
-                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        floatingActionButtonPosition = FabPosition.Center,
+        floatingActionButton = {
+            if (!selecting) {
+                Box {
                 FloatingActionButton(onClick = { addMenuOpen = true }) {
                     Icon(Icons.Default.Add, contentDescription = stringResource(R.string.library_new_pattern))
                 }
@@ -396,7 +396,7 @@ private fun PatternList(
     actionsFor: (PatternSummary) -> PatternActions,
 ) {
     val selecting = selected.isNotEmpty()
-    val padding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 16.dp)
+    val padding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp)
     if (grid) {
         LazyVerticalGrid(
             columns = GridCells.Fixed(3),

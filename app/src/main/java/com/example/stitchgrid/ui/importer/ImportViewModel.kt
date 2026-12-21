@@ -7,7 +7,6 @@ import com.example.stitchgrid.data.ImageFileLoader
 import com.example.stitchgrid.data.PatternRepository
 import com.example.stitchgrid.data.ThreadPalettes
 import com.example.stitchgrid.domain.CraftType
-import com.example.stitchgrid.domain.capabilities
 import com.example.stitchgrid.domain.PatternRules
 import com.example.stitchgrid.domain.ThreadColor
 import com.example.stitchgrid.domain.imaging.CropRect
@@ -158,7 +157,7 @@ class ImportViewModel(
                 val id = repository.createFromImport(
                     current.name, current.craft, result.width, result.height, result.palette, result.cells,
                 )
-                createdChannel.send(CreatedPattern(id, current.craft.capabilities().tracking))
+                createdChannel.send(CreatedPattern(id))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -241,5 +240,5 @@ class ImportViewModel(
     }
 }
 
-/** A pattern made by the import; [tracking] tells whether it can be opened in the tracker. */
-data class CreatedPattern(val id: Long, val tracking: Boolean)
+/** A pattern made by the import. */
+data class CreatedPattern(val id: Long)

@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.20.1] - 2026-12-21
+
+### Fixed
+- An image imported from the home screen now always opens in the tracker (pixel-art patterns opened in the editor before).
+- The library no longer has a bottom bar; only the floating + remains.
+
 ## [1.20.0] - 2026-12-21
 
 ### Changed
