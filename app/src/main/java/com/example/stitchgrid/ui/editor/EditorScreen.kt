@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -22,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -51,7 +54,6 @@ fun EditorScreen(
     val selectionActions = remember(viewModel) {
         SelectionActions(
             onCopy = viewModel::copySelection,
-            onCut = viewModel::cutSelection,
             onDelete = viewModel::deleteSelection,
             onPaste = viewModel::pasteClipboard,
             onFlipHorizontal = viewModel::flipSelectionHorizontally,
@@ -72,7 +74,6 @@ fun EditorScreen(
 
     val ready = (loadState as? EditorLoadState.Ready)?.ui
     val menuActions = EditorMenuActions(
-            onTrack = onOpenTracker,
             onExport = onOpenExport,
             onResize = { showResize = true },
             onCrop = { showCrop = true },
@@ -95,6 +96,13 @@ fun EditorScreen(
                 onBack = onBack,
                 onUndo = viewModel::undo,
                 onRedo = viewModel::redo,
+                extraActions = {
+                    if (ready?.craft?.tracking == true) {
+                        IconButton(onClick = onOpenTracker) {
+                            Icon(painterResource(R.drawable.ic_track), contentDescription = stringResource(R.string.action_track))
+                        }
+                    }
+                },
             ) { dismiss ->
                 if (ready != null) EditorMenuItems(ready, menuActions, dismiss)
             }
@@ -228,16 +236,7 @@ private fun EditorBody(
     selectionActions: SelectionActions,
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
-        ColorStrip(
-            palette = state.palette,
-            selectedIndex = state.selectedColor,
-            showSymbols = state.showSymbols,
-            expanded = stripExpanded,
-            onToggle = onToggleStrip,
-            onSelect = viewModel::selectColor,
-            onEdit = onEditColor,
-        )
-        // The tool options float over the bottom of the canvas, so the canvas never moves.
+        // The color strip and the tool options float over the canvas, so the canvas never moves.
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             GridCanvas(
                 state = state,
@@ -247,6 +246,17 @@ private fun EditorBody(
                 onStrokeEnd = viewModel::endStroke,
                 onStrokeCancel = viewModel::cancelStroke,
                 modifier = Modifier.fillMaxSize(),
+            )
+            ColorStrip(
+                palette = state.palette,
+                selectedIndex = state.selectedColor,
+                showSymbols = state.showSymbols,
+                expanded = stripExpanded,
+                onToggle = onToggleStrip,
+                onSelect = viewModel::selectColor,
+                onEdit = onEditColor,
+                onColor = onAddColor,
+                modifier = Modifier.align(Alignment.TopCenter),
             )
             ToolOptions(
                 state = state,
@@ -262,7 +272,6 @@ private fun EditorBody(
             state = state,
             onTool = viewModel::selectTool,
             onDeselect = viewModel::deselectTool,
-            onColor = onAddColor,
         )
     }
 }

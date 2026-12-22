@@ -187,13 +187,16 @@ private fun TrackDialogs(
 private fun TrackBody(state: TrackUiState, viewModel: TrackViewModel, viewport: Viewport, onNote: () -> Unit) {
     Column(modifier = Modifier.fillMaxSize()) {
         ProgressHeader(state)
-        TrackCanvas(
-            state = state,
-            viewport = viewport,
-            onTap = viewModel::tap,
-            modifier = Modifier.weight(1f),
-        )
-        TrackControls(
+        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            TrackCanvas(
+                state = state,
+                viewport = viewport,
+                onTap = viewModel::tap,
+                modifier = Modifier.fillMaxSize(),
+            )
+            TrackRowInfo(state, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp))
+        }
+        TrackBottomBar(
             state = state,
             onPreviousRow = viewModel::previousRow,
             onNextRow = viewModel::nextRow,

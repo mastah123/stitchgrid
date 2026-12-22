@@ -49,7 +49,7 @@ class EditorViewModel(
     private var name = ""
     private var selectedColor = -1
     private var tool = Tool.PENCIL
-    private var toolActive = true
+    private var toolActive = false
     private var toolBeforePicker = Tool.PENCIL
     private var mirror = MirrorMode.NONE
     private var tiles = 1
@@ -372,7 +372,6 @@ class EditorViewModel(
 
     fun copySelection() = runSelection { it.copy() }
 
-    fun cutSelection() = runSelection { it.cut() }
 
     fun deleteSelection() = runSelection { it.delete() }
 

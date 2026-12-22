@@ -452,3 +452,10 @@ Test on a real device or emulator, in both light and dark mode.
 - − and + buttons change each side by one cell; Reset clears; Apply keeps content in place (check partials, backstitches, tracker progress).
 - Removing cells shows the warning; undo history starts again after Apply.
 - Editor and tracker ⋮ menu opens under the button at the right edge.
+
+## 1.24.0 Editor and tracker layout
+- Open a pattern in the editor: no tool is highlighted; touching the grid only pans.
+- Track icon beside the three dots opens the tracker (crafts with tracking only); the menu has no Track item.
+- Color strip floats over the top of the canvas; the first circle opens the color dialog; the arrow hides the row.
+- Area tool: two rows of small icons; no Cut; move arrows shift the selection one cell.
+- Tracker: bottom bar icons previous/next row, mark row done, note, lock; row card floats over the canvas.

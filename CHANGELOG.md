@@ -7,6 +7,14 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.24.0] - 2026-12-21
+
+### Changed
+- Editor: Track is an icon next to the three dots; the color strip floats over the canvas and its color button is the first circle of the strip; the bottom bar no longer has a color button.
+- Area selector: Cut removed; all options in two small-icon rows (all, none, copy, paste, delete, rotate / flip H, flip V, move left, up, down, right).
+- The editor opens with no tool active.
+- Tracker matches the editor: a bottom bar of icons (previous row, next row, mark row done, note, lock) and the row card floating over the canvas.
+
 ## [1.23.0] - 2026-12-21
 
 ### Added

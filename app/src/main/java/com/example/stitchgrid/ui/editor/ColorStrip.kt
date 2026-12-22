@@ -8,6 +8,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -15,6 +16,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -47,19 +50,22 @@ fun ColorStrip(
     onToggle: () -> Unit,
     onSelect: (Int) -> Unit,
     onEdit: (Int) -> Unit,
+    onColor: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant)) {
+    Column(modifier = modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f))) {
         if (expanded) {
-            if (palette.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.palette_empty_hint),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                )
-            } else {
-                LazyRow(
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                AddColorButton(palette.getOrNull(selectedIndex), onColor)
+                if (palette.isEmpty()) {
+                    Text(
+                        text = stringResource(R.string.palette_empty_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(end = 16.dp, top = 8.dp, bottom = 8.dp),
+                    )
+                } else LazyRow(
+                    modifier = Modifier.weight(1f),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
@@ -138,5 +144,24 @@ private fun ColorCircle(
                 color = if (ColorMath.isLight(color.argb)) Color.Black else Color.White,
             )
         }
+    }
+}
+
+/** A circle in the current color, at the start of the strip. It opens the color dialog. */
+@Composable
+private fun AddColorButton(current: PaletteColor?, onClick: () -> Unit) {
+    val description = stringResource(R.string.editor_color_button)
+    Box(
+        modifier = Modifier
+            .padding(start = 12.dp, end = 4.dp)
+            .size(34.dp)
+            .clip(CircleShape)
+            .background(if (current != null) Color(current.argb) else Color.Transparent)
+            .border(2.dp, MaterialTheme.colorScheme.outline, CircleShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.outline)
     }
 }
