@@ -51,7 +51,7 @@ fun EditorScreen(
     var showCrop by rememberSaveable { mutableStateOf(false) }
     var showReplace by rememberSaveable { mutableStateOf(false) }
     var showReference by rememberSaveable { mutableStateOf(false) }
-    var stripExpanded by rememberSaveable { mutableStateOf(true) }
+    var stripExpanded by rememberSaveable { mutableStateOf(viewModel.startWithStripOpen) }
     val selectionActions = remember(viewModel) {
         SelectionActions(
             onCopy = viewModel::copySelection,

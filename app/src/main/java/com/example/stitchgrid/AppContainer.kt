@@ -13,6 +13,8 @@ import com.example.stitchgrid.data.export.PatternExporter
 import com.example.stitchgrid.domain.backup.BackupStore
 import com.example.stitchgrid.ui.library.ThumbnailLoader
 import com.example.stitchgrid.data.SharedPrefsStitchLog
+import com.example.stitchgrid.data.SettingsRepository
+import com.example.stitchgrid.data.SharedPrefsSettingsStore
 import com.example.stitchgrid.data.SharedPrefsTrackingStore
 import com.example.stitchgrid.data.ThreadPalettes
 import com.example.stitchgrid.domain.tracking.StitchLogStore
@@ -51,6 +53,8 @@ class AppContainer(context: Context) {
     val thumbnailLoader: ThumbnailLoader = ThumbnailLoader(patternRepository)
 
     val backupStore: BackupStore = SharedPrefsBackupStore(context.applicationContext)
+
+    val settings: SettingsRepository = SettingsRepository(SharedPrefsSettingsStore(context.applicationContext))
 
     val libraryPrefs: LibraryPrefs = SharedPrefsLibraryPrefs(context.applicationContext)
 

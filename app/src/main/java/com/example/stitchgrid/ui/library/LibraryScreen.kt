@@ -47,6 +47,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.stitchgrid.R
+import com.example.stitchgrid.domain.CraftType
 import com.example.stitchgrid.ui.importer.ImportMode
 import com.example.stitchgrid.ui.importer.ImportTypeDialog
 import com.example.stitchgrid.domain.PatternSummary
@@ -65,6 +66,8 @@ fun LibraryScreen(
     onExport: (Long) -> Unit,
     onOpenBackup: () -> Unit,
     onOpenPrivacy: () -> Unit,
+    onOpenSettings: () -> Unit,
+    defaultCraft: CraftType,
     loadThumbnail: suspend (PatternSummary) -> ImageBitmap?,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -158,6 +161,10 @@ fun LibraryScreen(
                                 onFolders = {
                                     menuOpen = false
                                     showFilters = true
+                                },
+                                onSettings = {
+                                    menuOpen = false
+                                    onOpenSettings()
                                 },
                                 onBackup = {
                                     menuOpen = false
@@ -289,6 +296,7 @@ fun LibraryScreen(
 
     if (showCreate) {
         NewPatternDialog(
+            initialCraft = defaultCraft,
             onDismiss = { showCreate = false },
             onCreate = { name, craftType, width, height, shape ->
                 showCreate = false

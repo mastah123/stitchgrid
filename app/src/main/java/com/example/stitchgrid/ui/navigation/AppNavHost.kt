@@ -26,6 +26,8 @@ import com.example.stitchgrid.ui.preview.PreviewViewModel
 import com.example.stitchgrid.ui.importer.ImportViewModel
 import com.example.stitchgrid.ui.library.LibraryScreen
 import com.example.stitchgrid.ui.library.LibraryViewModel
+import com.example.stitchgrid.ui.settings.SettingsScreen
+import com.example.stitchgrid.ui.settings.SettingsViewModel
 import com.example.stitchgrid.ui.simpleFactory
 import com.example.stitchgrid.ui.track.TrackScreen
 import com.example.stitchgrid.ui.track.TrackViewModel
@@ -36,6 +38,7 @@ private object Routes {
     const val IMPORT = "import/{$ARG_MODE}"
     const val BACKUP = "backup"
     const val PRIVACY = "privacy"
+    const val SETTINGS = "settings"
     const val ARG_ID = "id"
     const val EXPORT = "export/{$ARG_ID}"
     const val DETAILS = "details/{$ARG_ID}"
@@ -80,6 +83,8 @@ fun AppNavHost(container: AppContainer) {
                 onExport = { id -> navController.navigate(Routes.export(id)) },
                 onOpenBackup = { navController.navigate(Routes.BACKUP) },
                 onOpenPrivacy = { navController.navigate(Routes.PRIVACY) },
+                onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                defaultCraft = container.settings.settings.value.defaultCraft,
                 loadThumbnail = container.thumbnailLoader::load,
             )
         }
@@ -90,7 +95,7 @@ fun AppNavHost(container: AppContainer) {
             val patternId = entry.arguments?.getLong(Routes.ARG_ID) ?: return@composable
             val viewModel: EditorViewModel = viewModel(
                 factory = simpleFactory {
-                    EditorViewModel(container.patternRepository, container.threadPalettes, patternId, container.referenceStore)
+                    EditorViewModel(container.patternRepository, container.threadPalettes, patternId, container.referenceStore, container.settings.settings.value)
                 },
             )
             EditorScreen(
@@ -99,6 +104,14 @@ fun AppNavHost(container: AppContainer) {
                 onOpenTracker = { navController.navigate(Routes.track(patternId)) },
                 onOpenExport = { navController.navigate(Routes.export(patternId)) },
             )
+        }
+        composable(Routes.SETTINGS) {
+            val viewModel: SettingsViewModel = viewModel(
+                factory = simpleFactory {
+                    SettingsViewModel(container.settings, container.trackingStore, container.stitchLog, container.backupStore)
+                },
+            )
+            SettingsScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
         }
         composable(Routes.PRIVACY) {
             PrivacyScreen(onBack = { navController.popBackStack() })

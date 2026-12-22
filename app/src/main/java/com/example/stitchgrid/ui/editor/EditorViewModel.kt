@@ -28,6 +28,8 @@ import com.example.stitchgrid.domain.editor.PatternEditor
 import com.example.stitchgrid.domain.editor.SelectionController
 import com.example.stitchgrid.domain.editor.SelectionResult
 import com.example.stitchgrid.domain.editor.Tool
+import com.example.stitchgrid.domain.settings.AppSettings
+import com.example.stitchgrid.domain.settings.StartTool
 import com.example.stitchgrid.ui.grid.GridTouch
 import com.example.stitchgrid.domain.editor.Brush
 import kotlinx.coroutines.CancellationException
@@ -48,7 +50,12 @@ class EditorViewModel(
     private val threadPalettes: ThreadPalettes,
     private val patternId: Long,
     private val referenceStore: ReferenceImageStore? = null,
+    private val settings: AppSettings = AppSettings(),
 ) : ViewModel() {
+
+    /** Whether the color strip starts expanded (a setting). */
+    val startWithStripOpen: Boolean = settings.colorStripOpen
+
 
     private var editor: PatternEditor? = null
 
@@ -57,15 +64,15 @@ class EditorViewModel(
     private var activeLayer = 0
     private var name = ""
     private var selectedColor = -1
-    private var tool = Tool.PENCIL
-    private var toolActive = false
+    private var tool = if (settings.startTool == StartTool.ERASER) Tool.ERASER else Tool.PENCIL
+    private var toolActive = settings.startTool != StartTool.NONE
     private var toolBeforePicker = Tool.PENCIL
     private var mirror = MirrorMode.NONE
     private var tiles = 1
     private var filledShapes = false
     private var showSymbols = false
-    private var showGrid = true
-    private var showNumbers = true
+    private var showGrid = settings.showGrid
+    private var showNumbers = settings.showNumbers
     private var partialKind = PartialKind.HALF_SLASH
     private var brushSize = 1
     private var craft = CraftType.OTHER

@@ -474,3 +474,11 @@ Test on a real device or emulator, in both light and dark mode.
 - Light and dark theme: cream or warm dark background, ink primary buttons, yellow selected states; check text is readable everywhere (dialogs, sheets, bars, tracker).
 - Cards, dialogs, sheets and buttons have rounder corners; headings are bold.
 - Editor tool icons, undo/redo, selection icons, layers, lock, track, funnel, menu and arrows are outline icons and still tint correctly when active or disabled.
+
+## 1.27.0 Settings
+- Right menu > Settings opens a screen with Editor, Tracker and App groups; back returns to the library.
+- Turn grid, numbers and color strip off, set the tool to Pencil: open a pattern in the editor and check each.
+- Change keep awake, dim, direction and goal here; open the tracker and check they match, then change one in the tracker menu and check Settings.
+- Theme: Light and Dark switch at once; System follows the phone.
+- Default craft: + > Pattern opens with that craft and its standard size.
+- Backup reminder choice is also shown on the Backup screen.

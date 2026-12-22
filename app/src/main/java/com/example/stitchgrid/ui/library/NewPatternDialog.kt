@@ -34,15 +34,16 @@ private const val SIZE_CUSTOM = "custom"
 /** Name, craft, size and (for Perler beads) board shape, each chosen from a drop-down list. */
 @Composable
 fun NewPatternDialog(
+    initialCraft: CraftType,
     onDismiss: () -> Unit,
     onCreate: (name: String, craftType: CraftType, width: Int, height: Int, shape: PatternShape) -> Unit,
 ) {
     var name by rememberSaveable { mutableStateOf("") }
-    var craftName by rememberSaveable { mutableStateOf(CraftType.CROSS_STITCH.name) }
+    var craftName by rememberSaveable { mutableStateOf(initialCraft.name) }
     var shapeName by rememberSaveable { mutableStateOf(PatternShape.SQUARE.name) }
     var sizeKey by rememberSaveable { mutableStateOf(SIZE_STANDARD) }
-    var widthText by rememberSaveable { mutableStateOf(CraftType.CROSS_STITCH.defaultWidth.toString()) }
-    var heightText by rememberSaveable { mutableStateOf(CraftType.CROSS_STITCH.defaultHeight.toString()) }
+    var widthText by rememberSaveable { mutableStateOf(initialCraft.defaultWidth.toString()) }
+    var heightText by rememberSaveable { mutableStateOf(initialCraft.defaultHeight.toString()) }
 
     val craft = CraftType.fromName(craftName)
     // Only Perler beads come on boards of different shapes.

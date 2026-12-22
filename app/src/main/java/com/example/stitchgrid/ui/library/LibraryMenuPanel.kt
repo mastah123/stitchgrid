@@ -36,6 +36,7 @@ import com.example.stitchgrid.R
 fun LibraryMenuPanel(
     onDismiss: () -> Unit,
     onFolders: () -> Unit,
+    onSettings: () -> Unit,
     onBackup: () -> Unit,
     onPrivacy: () -> Unit,
 ) {
@@ -66,6 +67,7 @@ fun LibraryMenuPanel(
                     )
                     HorizontalDivider()
                     MenuRow(stringResource(R.string.menu_folders), null, onFolders)
+                    MenuRow(stringResource(R.string.menu_settings), null, onSettings)
                     MenuRow(stringResource(R.string.menu_backup), null, onBackup)
                     MenuRow(stringResource(R.string.menu_privacy), null, onPrivacy)
                     Spacer(Modifier.padding(top = 16.dp))

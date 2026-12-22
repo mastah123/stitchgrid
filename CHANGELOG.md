@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.27.0] - 2026-12-22
+
+### Added
+- Settings screen, opened from the right menu. Editor: grid, numbers, color strip open, tool when the editor opens. Tracker: keep screen awake, dim done stitches, reading direction, daily goal. App: theme (system, light, dark), default craft for new patterns, backup reminder.
+- Tracker options and the daily goal are the same values as in the tracker menu, so a change in either place shows in both.
+
 ## [1.26.0] - 2026-12-22
 
 ### Changed
