@@ -45,6 +45,7 @@ fun EditorScreen(
     val viewport = remember { Viewport() }
 
     var showAdd by rememberSaveable { mutableStateOf(false) }
+    var showLayers by rememberSaveable { mutableStateOf(false) }
     var editIndex by rememberSaveable { mutableStateOf<Int?>(null) }
     var showResize by rememberSaveable { mutableStateOf(false) }
     var showCrop by rememberSaveable { mutableStateOf(false) }
@@ -121,6 +122,7 @@ fun EditorScreen(
                     stripExpanded = stripExpanded,
                     onToggleStrip = { stripExpanded = !stripExpanded },
                     onAddColor = { showAdd = true },
+                    onLayers = { showLayers = true },
                     onEditColor = { editIndex = it },
                     selectionActions = selectionActions,
                 )
@@ -128,6 +130,21 @@ fun EditorScreen(
         }
     }
 
+    if (showLayers && ready != null) {
+        LayersSheet(
+            state = ready,
+            actions = LayerActions(
+                onSelect = viewModel::selectLayer,
+                onAdd = viewModel::addLayer,
+                onDelete = viewModel::deleteLayer,
+                onMove = viewModel::moveLayer,
+                onVisible = viewModel::toggleLayerVisible,
+                onLocked = viewModel::toggleLayerLocked,
+                onRename = viewModel::renameLayer,
+            ),
+            onDismiss = { showLayers = false },
+        )
+    }
     if (showAdd && ready != null) {
         ColorDialog(
             initial = null,
@@ -232,6 +249,7 @@ private fun EditorBody(
     stripExpanded: Boolean,
     onToggleStrip: () -> Unit,
     onAddColor: () -> Unit,
+    onLayers: () -> Unit,
     onEditColor: (Int) -> Unit,
     selectionActions: SelectionActions,
 ) {
@@ -272,6 +290,7 @@ private fun EditorBody(
             state = state,
             onTool = viewModel::selectTool,
             onDeselect = viewModel::deselectTool,
+            onLayers = onLayers,
         )
     }
 }

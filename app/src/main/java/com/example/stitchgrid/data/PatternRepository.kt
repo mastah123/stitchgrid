@@ -3,6 +3,7 @@ package com.example.stitchgrid.data
 import com.example.stitchgrid.data.db.PatternDao
 import com.example.stitchgrid.domain.Anchor
 import com.example.stitchgrid.domain.CropMargins
+import com.example.stitchgrid.domain.Layer
 import com.example.stitchgrid.domain.cropped
 import com.example.stitchgrid.domain.Backstitch
 import com.example.stitchgrid.domain.CraftType
@@ -117,9 +118,10 @@ class PatternRepository(
         cells: ShortArray,
         partials: List<PartialStitch>,
         backstitches: List<Backstitch>,
+        layers: List<Layer> = emptyList(),
     ): Boolean {
         val current = dao.getById(id)?.toDomain() ?: return false
-        val updated = current.withDesign(palette, cells, partials, backstitches, clock())
+        val updated = current.withDesign(palette, cells, partials, backstitches, clock(), layers)
         dao.update(updated.toEntity())
         return true
     }

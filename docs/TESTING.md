@@ -459,3 +459,13 @@ Test on a real device or emulator, in both light and dark mode.
 - Color strip floats over the top of the canvas; the first circle opens the color dialog; the arrow hides the row.
 - Area tool: two rows of small icons; no Cut; move arrows shift the selection one cell.
 - Tracker: bottom bar icons previous/next row, mark row done, note, lock; row card floats over the canvas.
+
+## 1.25.0 Layers
+- Editor bottom bar: layers button last. The list shows the top layer first; tap a layer to select it; the selected one shows rename, up, down, delete.
+- Add a layer, draw on it, hide the layer below: only the top one shows. Draw on layer 1 under a stitch of layer 2: layer 2 stays on top.
+- Hide or lock the selected layer: drawing shows "This layer is locked or hidden".
+- Delete a layer after the confirmation; the last layer can not be deleted; the 9th layer is refused.
+- Leave and reopen the pattern: layers, names, hidden and locked flags are kept. The tracker shows the combined picture.
+- Crop or resize the canvas with several layers: every layer moves with the pattern.
+- Backup and restore a pattern with layers; restore an older backup: opens with one layer.
+- Delete a color used by another layer: refused (color in use).

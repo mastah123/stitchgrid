@@ -26,7 +26,7 @@ class AppContainer(context: Context) {
         context.applicationContext,
         StitchGridDatabase::class.java,
         StitchGridDatabase.NAME,
-    ).addMigrations(Migrations.MIGRATION_1_2, Migrations.MIGRATION_2_3, Migrations.MIGRATION_3_4, Migrations.MIGRATION_4_5, Migrations.MIGRATION_5_6)
+    ).addMigrations(Migrations.MIGRATION_1_2, Migrations.MIGRATION_2_3, Migrations.MIGRATION_3_4, Migrations.MIGRATION_4_5, Migrations.MIGRATION_5_6, Migrations.MIGRATION_6_7)
         .build()
 
     val trackingStore: TrackingStore = SharedPrefsTrackingStore(context.applicationContext)

@@ -30,4 +30,5 @@ data class PatternEntity(
     @ColumnInfo(defaultValue = "'SQUARE'") val shape: String = "SQUARE",
     @ColumnInfo(defaultValue = "0") val favorite: Boolean = false,
     @ColumnInfo(defaultValue = "'{}'") val rowNotesJson: String = "{}",
+    @ColumnInfo(defaultValue = "'[]'") val layersJson: String = "[]",
 )

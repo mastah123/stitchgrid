@@ -51,10 +51,16 @@ data class EditorUiState(
     /** The outline of the board; cells outside it are drawn as background and can not be edited. */
     val shape: PatternShape = PatternShape.SQUARE,
     val cellStyle: CellStyle = CellStyle.SQUARE,
+    /** The layers, bottom first, and which one is edited. */
+    val layers: List<LayerInfo> = emptyList(),
+    val activeLayer: Int = 0,
     /** The reference picture behind the grid, or null when there is none. */
     val reference: ImageBitmap? = null,
     val referenceSettings: ReferenceSettings = ReferenceSettings(),
 )
+
+/** What the layer panel shows about one layer. */
+data class LayerInfo(val name: String, val visible: Boolean, val locked: Boolean)
 
 sealed interface EditorLoadState {
     data object Loading : EditorLoadState
@@ -64,4 +70,4 @@ sealed interface EditorLoadState {
 }
 
 /** One-off results shown to the person as a short message. */
-enum class EditorMessage { PALETTE_FULL, COLOR_IN_USE, SAVE_FAILED, THREADS_FAILED, ROTATE_NO_FIT, NOTHING_TO_REPLACE, RESIZE_FAILED, REFERENCE_FAILED }
+enum class EditorMessage { PALETTE_FULL, COLOR_IN_USE, SAVE_FAILED, THREADS_FAILED, ROTATE_NO_FIT, NOTHING_TO_REPLACE, RESIZE_FAILED, REFERENCE_FAILED, LAYER_LOCKED, LAYER_LIMIT, LAYER_LAST }

@@ -9,6 +9,11 @@ import com.example.stitchgrid.data.ReferenceImageStore
 import com.example.stitchgrid.data.ThreadPalettes
 import com.example.stitchgrid.domain.reference.ReferenceSettings
 import com.example.stitchgrid.domain.Anchor
+import com.example.stitchgrid.domain.Layer
+import com.example.stitchgrid.domain.Layers
+import com.example.stitchgrid.domain.editor.DesignSnapshot
+import com.example.stitchgrid.domain.editor.LayerOps
+import com.example.stitchgrid.domain.editor.LayerStack
 import com.example.stitchgrid.domain.CropMargins
 import com.example.stitchgrid.domain.CraftType
 import com.example.stitchgrid.domain.capabilities
@@ -46,6 +51,10 @@ class EditorViewModel(
 ) : ViewModel() {
 
     private var editor: PatternEditor? = null
+
+    /** All layers, bottom first. The cells of the active one are stale: the editor holds them. */
+    private var layers: List<Layer> = emptyList()
+    private var activeLayer = 0
     private var name = ""
     private var selectedColor = -1
     private var tool = Tool.PENCIL
@@ -216,6 +225,7 @@ class EditorViewModel(
 
     fun beginStroke(touch: GridTouch) {
         val e = active() ?: return
+        if (!canEdit()) return
         val x = touch.x
         val y = touch.y
         if (tool == Tool.SELECT) {
@@ -340,10 +350,11 @@ class EditorViewModel(
 
     fun removeColor(index: Int) {
         val e = active() ?: return
-        if (!e.removeColor(index)) {
+        if (Layers.usesColor(layers, activeLayer, index) || !e.removeColor(index)) {
             messageChannel.trySend(EditorMessage.COLOR_IN_USE)
             return
         }
+        layers = Layers.removeColor(layers, activeLayer, index)
         selection?.clipboard = null // it refers to the old color numbers
         selectedColor = when {
             e.palette.isEmpty() -> -1
@@ -370,7 +381,7 @@ class EditorViewModel(
 
     // Selection
 
-    fun copySelection() = runSelection { it.copy() }
+    fun copySelection() = runSelection(mutates = false) { it.copy() }
 
 
     fun deleteSelection() = runSelection { it.delete() }
@@ -385,12 +396,13 @@ class EditorViewModel(
 
     fun moveSelection(dx: Int, dy: Int) = runSelection { it.move(dx, dy) }
 
-    fun selectAll() = runSelection { it.selectAll(); SelectionResult.NOTHING_CHANGED }
+    fun selectAll() = runSelection(mutates = false) { it.selectAll(); SelectionResult.NOTHING_CHANGED }
 
-    fun deselect() = runSelection { it.deselect(); SelectionResult.NOTHING_CHANGED }
+    fun deselect() = runSelection(mutates = false) { it.deselect(); SelectionResult.NOTHING_CHANGED }
 
-    private fun runSelection(action: (SelectionController) -> SelectionResult) {
+    private fun runSelection(mutates: Boolean = true, action: (SelectionController) -> SelectionResult) {
         val e = active() ?: return
+        if (mutates && !canEdit()) return
         val controller = selection ?: return
         val before = e.revision
         val result = action(controller)
@@ -403,6 +415,7 @@ class EditorViewModel(
 
     fun replaceColor(from: Int, to: Int) {
         val e = active() ?: return
+        if (!canEdit()) return
         if (e.replaceColor(from, to) == 0) {
             messageChannel.trySend(EditorMessage.NOTHING_TO_REPLACE)
             return
@@ -424,14 +437,14 @@ class EditorViewModel(
 
     private fun reshape(change: suspend () -> Boolean) {
         val e = active() ?: return
-        val snapshot = e.snapshot()
+        val pending = pending(e)
         busy = true
         viewModelScope.launch {
             try {
                 // NonCancellable so leaving the screen cannot stop between the two steps.
                 val updated = withContext(NonCancellable) {
                     saveMutex.withLock {
-                        repository.saveDesign(patternId, snapshot.palette, snapshot.cells, snapshot.partials, snapshot.backstitches)
+                        write(pending)
                         change()
                     }
                     repository.getPattern(patternId)
@@ -454,7 +467,9 @@ class EditorViewModel(
 
     /** Starts editing [pattern]. A copied area stays available when the grid is replaced. */
     private fun install(pattern: Pattern) {
-        val next = PatternEditor(pattern)
+        layers = pattern.layers.ifEmpty { listOf(Layer(Layers.defaultName(1), cells = pattern.cells.copyOf())) }
+        activeLayer = activeLayer.coerceIn(layers.indices)
+        val next = PatternEditor(pattern, layers[activeLayer].cells)
         editor = next
         selection = SelectionController(next, selection?.clipboard)
         if (selectedColor !in pattern.palette.indices) selectedColor = if (pattern.palette.isEmpty()) -1 else 0
@@ -467,7 +482,7 @@ class EditorViewModel(
                 name = name,
                 width = e.width,
                 height = e.height,
-                cells = e.cells,
+                cells = displayCells(e),
                 palette = e.palette,
                 partials = e.partials,
                 backstitches = e.backstitches,
@@ -492,27 +507,120 @@ class EditorViewModel(
                 craft = craft.capabilities(),
                 shape = shape,
                 cellStyle = craft.cellStyle(),
+                layers = layers.map { LayerInfo(it.name, it.visible, it.locked) },
+                activeLayer = activeLayer,
             ),
         )
     }
 
+    /** The cells to show: the editor's own when there is one layer, else the composite of all layers. */
+    private fun displayCells(e: PatternEditor): ShortArray =
+        if (layers.size <= 1 && layers.firstOrNull()?.visible != false) e.cells else Layers.composite(currentLayers(e), e.cells.size)
+
+    /** The layers with the active one taken from the editor. */
+    private fun currentLayers(e: PatternEditor): List<Layer> =
+        layers.mapIndexed { i, layer -> if (i == activeLayer) layer.copy(cells = e.cells.copyOf()) else layer }
+
+    /** Everything that has to be written for the current design. */
+    private class Pending(val snapshot: DesignSnapshot, val cells: ShortArray, val layers: List<Layer>)
+
+    private fun pending(e: PatternEditor, stack: List<Layer> = currentLayers(e)): Pending {
+        val snapshot = e.snapshot()
+        return Pending(snapshot, Layers.composite(stack, e.cells.size), Layers.storable(stack))
+    }
+
+    private suspend fun write(p: Pending): Boolean =
+        repository.saveDesign(patternId, p.snapshot.palette, p.cells, p.snapshot.partials, p.snapshot.backstitches, p.layers)
+
     /** Saves a snapshot right away. Saves are queued, so the newest one is always written last. */
     private fun requestSave() {
-        val snapshot = editor?.snapshot() ?: return
+        val e = editor ?: return
+        val pending = pending(e)
         // NonCancellable lets a save that started just before leaving the screen finish.
         viewModelScope.launch(NonCancellable) {
             saveMutex.withLock {
                 try {
-                    repository.saveDesign(
-                        patternId,
-                        snapshot.palette,
-                        snapshot.cells,
-                        snapshot.partials,
-                        snapshot.backstitches,
-                    )
+                    write(pending)
                 } catch (ex: Exception) {
                     messageChannel.trySend(EditorMessage.SAVE_FAILED)
                 }
+            }
+        }
+    }
+
+    // Layers
+
+    private fun canEdit(): Boolean {
+        val layer = layers.getOrNull(activeLayer) ?: return true
+        if (layer.locked || !layer.visible) {
+            messageChannel.trySend(EditorMessage.LAYER_LOCKED)
+            return false
+        }
+        return true
+    }
+
+    fun selectLayer(index: Int) {
+        val e = active() ?: return
+        if (index == activeLayer || index !in layers.indices) return
+        restack(LayerStack(currentLayers(e), index))
+    }
+
+    fun addLayer() {
+        val e = active() ?: return
+        val next = LayerOps.add(LayerStack(currentLayers(e), activeLayer), e.cells.size)
+        if (next == null) messageChannel.trySend(EditorMessage.LAYER_LIMIT) else restack(next)
+    }
+
+    fun deleteLayer(index: Int) {
+        val e = active() ?: return
+        val next = LayerOps.delete(LayerStack(currentLayers(e), activeLayer), index)
+        if (next == null) messageChannel.trySend(EditorMessage.LAYER_LAST) else restack(next)
+    }
+
+    fun moveLayer(index: Int, delta: Int) {
+        val e = active() ?: return
+        LayerOps.move(LayerStack(currentLayers(e), activeLayer), index, delta)?.let { restack(it) }
+    }
+
+    fun toggleLayerVisible(index: Int) = changeLayer(index) { it.copy(visible = !it.visible) }
+
+    fun toggleLayerLocked(index: Int) = changeLayer(index) { it.copy(locked = !it.locked) }
+
+    fun renameLayer(index: Int, name: String) =
+        changeLayer(index) { it.copy(name = Layers.cleanName(name, it.name)) }
+
+    /** Changes a layer's name, visibility or lock. Undo history stays, because the cells do not change. */
+    private fun changeLayer(index: Int, change: (Layer) -> Layer) {
+        val e = active() ?: return
+        if (index !in layers.indices) return
+        layers = currentLayers(e).mapIndexed { i, layer -> if (i == index) change(layer) else layer }
+        requestSave()
+        publish()
+    }
+
+    /**
+     * Saves a new stack, then reloads the editor on its active layer. Undo history starts again,
+     * because it belongs to the cells of one layer.
+     */
+    private fun restack(next: LayerStack) {
+        val e = active() ?: return
+        val pending = pending(e, next.layers)
+        busy = true
+        viewModelScope.launch {
+            try {
+                val updated = withContext(NonCancellable) {
+                    saveMutex.withLock { write(pending) }
+                    repository.getPattern(patternId)
+                }
+                activeLayer = next.active
+                if (updated != null) install(updated)
+            } catch (ex: CancellationException) {
+                throw ex
+            } catch (ex: Exception) {
+                messageChannel.trySend(EditorMessage.SAVE_FAILED)
+            } finally {
+                busy = false
+                publish()
             }
         }
     }

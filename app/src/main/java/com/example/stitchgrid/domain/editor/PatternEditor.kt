@@ -23,12 +23,12 @@ class DesignSnapshot(
  * remembered, so [cancelStroke] can revert it and shape tools can redraw the preview.
  * A finished stroke becomes one undo step.
  */
-class PatternEditor(pattern: Pattern) {
+class PatternEditor(pattern: Pattern, initialCells: ShortArray = pattern.cells) {
     val width: Int = pattern.width
     val height: Int = pattern.height
 
     /** Live cell data (0 = empty, otherwise palette index + 1). Read it, don't write to it. */
-    val cells: ShortArray = pattern.cells.copyOf()
+    val cells: ShortArray = initialCells.copyOf()
 
     var palette: List<PaletteColor> = pattern.palette
         private set

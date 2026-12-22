@@ -32,12 +32,19 @@ class Pattern(
     val favorite: Boolean = false,
     /** Short notes for rows, by row index starting at 0. */
     val rowNotes: Map<Int, String> = emptyMap(),
+    /**
+     * The editable layers, bottom first. Empty means one implicit layer that is [cells]. When there
+     * are layers, [cells] is always their composite, so viewing, tracking and exporting keep reading
+     * [cells] only.
+     */
+    val layers: List<Layer> = emptyList(),
 ) {
     init {
         require(width in PatternRules.MIN_SIZE..PatternRules.MAX_SIZE) { "Invalid width: $width" }
         require(height in PatternRules.MIN_SIZE..PatternRules.MAX_SIZE) { "Invalid height: $height" }
         require(cells.size == width * height) { "Expected ${width * height} cells, got ${cells.size}" }
         require(progress.size == (width * height + 7) / 8) { "Progress size does not match the grid" }
+        require(layers.all { it.cells.size == width * height }) { "Layer size does not match the grid" }
     }
 
     val cellCount: Int get() = width * height
@@ -68,6 +75,7 @@ class Pattern(
         partials: List<PartialStitch>,
         backstitches: List<Backstitch>,
         updatedAt: Long,
+        layers: List<Layer> = emptyList(),
     ): Pattern {
         val updated = Pattern(
             id = id,
@@ -87,6 +95,7 @@ class Pattern(
             shape = shape,
             favorite = favorite,
             rowNotes = rowNotes,
+            layers = layers.map { it.copy(cells = it.cells.copyOf()) },
         )
         val occupied = updated.occupancy()
         for (i in occupied.indices) {
@@ -121,6 +130,7 @@ class Pattern(
             shape = shape,
             favorite = favorite,
             rowNotes = rowNotes,
+            layers = layers,
         )
         val occupied = updated.occupancy()
         for (i in occupied.indices) {

@@ -1,10 +1,13 @@
 package com.example.stitchgrid.data.backup
 
 import com.example.stitchgrid.data.codec.CellCodec
+import com.example.stitchgrid.data.codec.LayerCodec
+import com.example.stitchgrid.data.codec.LayerRecord
 import com.example.stitchgrid.domain.Backstitch
 import com.example.stitchgrid.domain.CraftType
 import com.example.stitchgrid.domain.PaletteColor
 import com.example.stitchgrid.domain.PartialStitch
+import com.example.stitchgrid.domain.Layers
 import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.PatternRules
 import com.example.stitchgrid.domain.PatternShape
@@ -62,6 +65,7 @@ object BackupFormat {
         val shape: String = "SQUARE",
         val favorite: Boolean = false,
         val rowNotes: Map<Int, String> = emptyMap(),
+        val layers: List<LayerRecord> = emptyList(),
     )
 
     private val json = Json {
@@ -93,6 +97,7 @@ object BackupFormat {
                     shape = p.shape.name,
                     favorite = p.favorite,
                     rowNotes = p.rowNotes,
+                    layers = LayerCodec.encode(p.layers),
                 )
             },
         )
@@ -145,6 +150,13 @@ object BackupFormat {
                 it.colorIndex in p.palette.indices
         }) { "Bad backstitch" }
 
+        val layers = LayerCodec.decode(p.layers, p.width * p.height, p.palette.size).take(Layers.MAX_LAYERS)
+        for (layer in layers) {
+            for (i in layer.cells.indices) {
+                if (!shape.contains(p.width, p.height, i % p.width, i / p.width)) layer.cells[i] = 0
+            }
+        }
+
         // Stitches outside the board shape are dropped.
         for (i in cells.indices) if (!shape.contains(p.width, p.height, i % p.width, i / p.width)) cells[i] = 0
 
@@ -167,6 +179,7 @@ object BackupFormat {
             shape = shape,
             favorite = p.favorite,
             rowNotes = RowNotes.sanitized(p.rowNotes, p.height),
+            layers = layers,
         )
         return base.withProgress(decoder.decode(p.progress), p.updatedAt)
     }

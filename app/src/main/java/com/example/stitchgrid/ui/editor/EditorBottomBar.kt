@@ -27,14 +27,16 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.example.stitchgrid.R
 import com.example.stitchgrid.domain.editor.Tool
 
-/** Pencil, eraser, picker, line and area. Icons only; each one has a description for screen readers. */
+/** Pencil, eraser, picker, line, area and layers. Icons only; each one has a description for screen readers. */
 @Composable
 fun EditorBottomBar(
     state: EditorUiState,
     onTool: (Tool) -> Unit,
     onDeselect: () -> Unit,
+    onLayers: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val current = state.tool.group()
@@ -52,6 +54,27 @@ fun EditorBottomBar(
         GroupButton(ToolGroup.PICK, state, current, onTool, onDeselect)
         GroupButton(ToolGroup.SHAPE, state, current, onTool, onDeselect)
         GroupButton(ToolGroup.AREA, state, current, onTool, onDeselect)
+        LayersButton(onLayers)
+    }
+}
+
+/** Opens the layer list. It is not a tool, so it is never shown as active. */
+@Composable
+private fun LayersButton(onClick: () -> Unit) {
+    val description = stringResource(R.string.layers_button)
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .clip(CircleShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_layers),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

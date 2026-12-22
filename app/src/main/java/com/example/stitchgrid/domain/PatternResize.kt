@@ -25,7 +25,6 @@ fun Pattern.cropped(margins: CropMargins, updatedAt: Long): Pattern =
 
 /** Moves all content by ([offX], [offY]) into a grid of the new size; what falls outside is dropped. */
 private fun Pattern.reshaped(newWidth: Int, newHeight: Int, offX: Int, offY: Int, updatedAt: Long): Pattern {
-    val newCells = ShortArray(newWidth * newHeight)
     val newProgress = ProgressBits.create(newWidth * newHeight)
     for (y in 0 until height) {
         val ny = y + offY
@@ -33,18 +32,16 @@ private fun Pattern.reshaped(newWidth: Int, newHeight: Int, offX: Int, offY: Int
         for (x in 0 until width) {
             val nx = x + offX
             if (nx !in 0 until newWidth) continue
-            newCells[ny * newWidth + nx] = cells[y * width + x]
             if (ProgressBits.isSet(progress, y * width + x)) ProgressBits.set(newProgress, ny * newWidth + nx, true)
         }
     }
+    val newCells = moveCells(cells, newWidth, newHeight, offX, offY)
+    val newLayers = layers.map { it.copy(cells = moveCells(it.cells, newWidth, newHeight, offX, offY)) }
 
-    // Cells that end up outside the board shape lose their stitches and progress.
+    // Cells that end up outside the board shape lose their progress.
     for (y in 0 until newHeight) {
         for (x in 0 until newWidth) {
-            if (!shape.contains(newWidth, newHeight, x, y)) {
-                newCells[y * newWidth + x] = 0
-                ProgressBits.set(newProgress, y * newWidth + x, false)
-            }
+            if (!shape.contains(newWidth, newHeight, x, y)) ProgressBits.set(newProgress, y * newWidth + x, false)
         }
     }
 
@@ -74,6 +71,22 @@ private fun Pattern.reshaped(newWidth: Int, newHeight: Int, offX: Int, offY: Int
         trackedMillis = trackedMillis,
         shape = shape,
         favorite = favorite,
+        layers = newLayers,
         rowNotes = com.example.stitchgrid.domain.tracking.RowNotes.shifted(rowNotes, offY, newHeight),
     )
+}
+
+/** Copies [source] into a grid of the new size, moved by ([offX], [offY]); cells outside the board shape are emptied. */
+private fun Pattern.moveCells(source: ShortArray, newWidth: Int, newHeight: Int, offX: Int, offY: Int): ShortArray {
+    val result = ShortArray(newWidth * newHeight)
+    for (y in 0 until height) {
+        val ny = y + offY
+        if (ny !in 0 until newHeight) continue
+        for (x in 0 until width) {
+            val nx = x + offX
+            if (nx !in 0 until newWidth) continue
+            if (shape.contains(newWidth, newHeight, nx, ny)) result[ny * newWidth + nx] = source[y * width + x]
+        }
+    }
+    return result
 }

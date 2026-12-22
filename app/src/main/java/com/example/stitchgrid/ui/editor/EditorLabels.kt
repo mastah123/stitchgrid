@@ -3,6 +3,7 @@ package com.example.stitchgrid.ui.editor
 import android.content.Context
 import androidx.annotation.StringRes
 import com.example.stitchgrid.R
+import com.example.stitchgrid.domain.Layers
 import com.example.stitchgrid.domain.PartialKind
 import com.example.stitchgrid.domain.SymbolPool
 import com.example.stitchgrid.domain.editor.MirrorMode
@@ -52,4 +53,7 @@ fun EditorMessage.text(context: Context): String = when (this) {
     EditorMessage.NOTHING_TO_REPLACE -> context.getString(R.string.message_replace_nothing)
     EditorMessage.RESIZE_FAILED -> context.getString(R.string.message_resize_failed)
     EditorMessage.REFERENCE_FAILED -> context.getString(R.string.message_reference_failed)
+    EditorMessage.LAYER_LOCKED -> context.getString(R.string.message_layer_locked)
+    EditorMessage.LAYER_LIMIT -> context.getString(R.string.message_layer_limit, Layers.MAX_LAYERS)
+    EditorMessage.LAYER_LAST -> context.getString(R.string.message_layer_last)
 }

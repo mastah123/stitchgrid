@@ -7,6 +7,17 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.25.0] - 2026-12-22
+
+### Added
+- Layers: a layers button at the end of the editor bottom bar opens the layer list. Add (up to 8), select, rename, show or hide, lock, move up or down and delete layers. Drawing, selection and replace color work on the selected layer; hidden or locked layers can not be drawn on.
+- Layers are saved with the pattern (database version 7) and in backups and source files. Older backups restore as one layer; older apps read the combined picture.
+
+### Notes
+- The tracker, preview, export and thumbnails use the combined picture of all visible layers.
+- Switching, adding, moving or deleting layers starts the undo history again; hiding, locking and renaming do not.
+- A color can only be deleted when no layer uses it.
+
 ## [1.24.0] - 2026-12-21
 
 ### Changed

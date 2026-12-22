@@ -20,6 +20,12 @@ object PatternJson {
     private val partialsSerializer = ListSerializer(PartialStitch.serializer())
     private val backstitchesSerializer = ListSerializer(Backstitch.serializer())
 
+    private val layersSerializer = ListSerializer(LayerRecord.serializer())
+
+    fun encodeLayers(value: List<LayerRecord>): String = json.encodeToString(layersSerializer, value)
+
+    fun decodeLayers(text: String): List<LayerRecord> = json.decodeFromString(layersSerializer, text)
+
     private val rowNotesSerializer = MapSerializer(Int.serializer(), String.serializer())
 
     fun encodeRowNotes(value: Map<Int, String>): String = json.encodeToString(rowNotesSerializer, value)

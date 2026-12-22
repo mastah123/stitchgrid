@@ -4,6 +4,13 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 object Migrations {
+    /** 1.25.0: patterns can have layers. Existing patterns have none (one implicit layer). */
+    val MIGRATION_6_7 = object : Migration(6, 7) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE patterns ADD COLUMN layersJson TEXT NOT NULL DEFAULT '[]'")
+        }
+    }
+
     /** 1.16.0: patterns can have a note per row. Existing patterns start with none. */
     val MIGRATION_5_6 = object : Migration(5, 6) {
         override fun migrate(db: SupportSQLiteDatabase) {

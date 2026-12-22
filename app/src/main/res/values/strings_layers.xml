@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layers_title">Layers</string>
+    <string name="layers_add">Add layer</string>
+    <string name="layers_button">Layers</string>
+    <string name="layer_show">Show layer</string>
+    <string name="layer_hide">Hide layer</string>
+    <string name="layer_lock">Lock layer</string>
+    <string name="layer_unlock">Unlock layer</string>
+    <string name="layer_rename">Rename layer</string>
+    <string name="layer_delete">Delete layer</string>
+    <string name="layer_move_up">Move layer up</string>
+    <string name="layer_move_down">Move layer down</string>
+    <string name="layer_name_label">Layer name</string>
+    <string name="layer_delete_title">Delete this layer?</string>
+    <string name="layer_delete_body">Everything on the layer is removed. This can not be undone.</string>
+    <string name="layers_hint">Drawing goes on the selected layer. Colors are shared by all layers.</string>
+    <string name="message_layer_locked">This layer is locked or hidden.</string>
+    <string name="message_layer_limit">At most %1$d layers.</string>
+    <string name="message_layer_last">A pattern needs at least one layer.</string>
+</resources>
