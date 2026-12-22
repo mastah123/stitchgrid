@@ -20,7 +20,7 @@ class SharedPrefsSettingsStore(context: Context) : SettingsStore {
             colorStripOpen = prefs.getBoolean("strip_open", d.colorStripOpen),
             startTool = enumOrDefault<StartTool>(prefs.getString("start_tool", null), d.startTool),
             theme = enumOrDefault<ThemeMode>(prefs.getString("theme", null), d.theme),
-            defaultCraft = CraftType.fromName(prefs.getString("default_craft", d.defaultCraft.name)),
+            defaultCraft = CraftType.fromName(prefs.getString("default_craft", null) ?: d.defaultCraft.name),
         )
     }
 

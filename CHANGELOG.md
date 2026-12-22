@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.27.1] - 2026-12-22
+
+### Fixed
+- Build error in the settings store (a nullable text passed where a plain one was expected).
+
 ## [1.27.0] - 2026-12-22
 
 ### Added
