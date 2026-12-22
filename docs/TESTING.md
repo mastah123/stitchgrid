@@ -469,3 +469,8 @@ Test on a real device or emulator, in both light and dark mode.
 - Crop or resize the canvas with several layers: every layer moves with the pattern.
 - Backup and restore a pattern with layers; restore an older backup: opens with one layer.
 - Delete a color used by another layer: refused (color in use).
+
+## 1.26.0 New look
+- Light and dark theme: cream or warm dark background, ink primary buttons, yellow selected states; check text is readable everywhere (dialogs, sheets, bars, tracker).
+- Cards, dialogs, sheets and buttons have rounder corners; headings are bold.
+- Editor tool icons, undo/redo, selection icons, layers, lock, track, funnel, menu and arrows are outline icons and still tint correctly when active or disabled.

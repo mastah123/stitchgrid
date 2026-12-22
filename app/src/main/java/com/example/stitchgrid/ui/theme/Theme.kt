@@ -12,6 +12,8 @@ fun StitchGridTheme(
 ) {
     MaterialTheme(
         colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
+        shapes = AppShapes,
+        typography = AppTypography,
         content = content,
     )
 }

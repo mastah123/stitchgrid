@@ -7,6 +7,15 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.26.0] - 2026-12-22
+
+### Changed
+- New look: warm cream and ink with butter yellow, blush pink, mint and sky blue accents (light and dark themes), rounder corners and bolder headings.
+- Editor, selection, library and tracker icons redrawn as rounded outline icons.
+
+### Removed
+- Unused icons `ic_sel_cut` and `ic_sel_move`.
+
 ## [1.25.0] - 2026-12-22
 
 ### Added
