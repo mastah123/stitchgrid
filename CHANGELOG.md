@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.30.0] - 2026-12-23
+
+### Changed
+- New app icon: a pixel heart on blush, matching the app's colors. Includes a single-color version for themed icons (Android 13+).
+
 ## [1.29.0] - 2026-12-23
 
 ### Added

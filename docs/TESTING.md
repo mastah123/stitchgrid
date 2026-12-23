@@ -503,3 +503,8 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Editor top bar: the Track button is an eye icon and opens the tracker.
 - [ ] New pattern and Settings: Pixel is first in the craft list and the default.
 - [ ] Library right menu has no "My folders"; Settings, Backup and Privacy remain.
+
+## 1.30.0 App icon
+- [ ] The launcher shows a dark pixel heart on a blush background, with one light cell, in round and square masks.
+- [ ] Android 13+: with themed icons on, the icon is a single-color heart that takes the wallpaper color.
+- [ ] The heart is not cut off by the mask.

@@ -4,18 +4,7 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group
-        android:translateX="30"
-        android:translateY="30">
-        <!-- A 3x3 pixel grid with an X of solid cells, like a cross stitch. -->
-        <path android:fillColor="#FFFFFFFF" android:pathData="M0,0h14v14h-14z" />
-        <path android:fillColor="#FFFFFFFF" android:pathData="M34,0h14v14h-14z" />
-        <path android:fillColor="#FFFFFFFF" android:pathData="M17,17h14v14h-14z" />
-        <path android:fillColor="#FFFFFFFF" android:pathData="M0,34h14v14h-14z" />
-        <path android:fillColor="#FFFFFFFF" android:pathData="M34,34h14v14h-14z" />
-        <path android:fillColor="#66FFFFFF" android:pathData="M17,0h14v14h-14z" />
-        <path android:fillColor="#66FFFFFF" android:pathData="M0,17h14v14h-14z" />
-        <path android:fillColor="#66FFFFFF" android:pathData="M34,17h14v14h-14z" />
-        <path android:fillColor="#66FFFFFF" android:pathData="M17,34h14v14h-14z" />
-    </group>
+    <!-- A pixel heart with one light cell as a highlight. -->
+    <path android:fillColor="#FF111111" android:pathData="M34,30h8v8h-8zM42,30h8v8h-8zM58,30h8v8h-8zM66,30h8v8h-8zM26,38h8v8h-8zM34,38h8v8h-8zM42,38h8v8h-8zM50,38h8v8h-8zM58,38h8v8h-8zM66,38h8v8h-8zM74,38h8v8h-8zM26,46h8v8h-8zM34,46h8v8h-8zM42,46h8v8h-8zM50,46h8v8h-8zM58,46h8v8h-8zM66,46h8v8h-8zM74,46h8v8h-8zM34,54h8v8h-8zM42,54h8v8h-8zM50,54h8v8h-8zM58,54h8v8h-8zM66,54h8v8h-8zM42,62h8v8h-8zM50,62h8v8h-8zM58,62h8v8h-8zM50,70h8v8h-8z" />
+    <path android:fillColor="#FFF7F3EF" android:pathData="M34,38h8v8h-8z" />
 </vector>
