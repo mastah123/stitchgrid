@@ -71,18 +71,16 @@ fun TrackRowInfo(state: TrackUiState, modifier: Modifier = Modifier) {
     }
 }
 
-/** Previous row, next row, mark row done, row note and lock, as icons like the editor's bottom bar. */
+/** Move the highlight (left, up, down, right), mark the row done and lock, as icons like the editor's bar. */
 @Composable
 fun TrackBottomBar(
     state: TrackUiState,
-    onPreviousRow: () -> Unit,
-    onNextRow: () -> Unit,
+    onColumn: (Int) -> Unit,
+    onRow: (Int) -> Unit,
     onMarkRow: () -> Unit,
     onLock: () -> Unit,
-    onNote: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val hasNote = state.rowNotes[state.currentRow] != null
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -92,15 +90,11 @@ fun TrackBottomBar(
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BarButton(painterResource(R.drawable.ic_arrow_left), R.string.row_previous, false, onPreviousRow)
-        BarButton(painterResource(R.drawable.ic_arrow_right), R.string.row_next, false, onNextRow)
+        BarButton(painterResource(R.drawable.ic_arrow_left), R.string.column_left, false) { onColumn(-1) }
+        BarButton(painterResource(R.drawable.ic_arrow_up), R.string.row_up, false) { onRow(-1) }
+        BarButton(painterResource(R.drawable.ic_arrow_down), R.string.row_down, false) { onRow(1) }
+        BarButton(painterResource(R.drawable.ic_arrow_right), R.string.column_right, false) { onColumn(1) }
         BarButton(rememberVectorPainter(Icons.Default.Check), R.string.row_mark_done, false, onMarkRow)
-        BarButton(
-            painterResource(R.drawable.ic_note),
-            if (hasNote) R.string.row_note_edit else R.string.row_note_add,
-            hasNote,
-            onNote,
-        )
         BarButton(painterResource(R.drawable.ic_lock), R.string.option_lock, state.locked, onLock)
     }
 }

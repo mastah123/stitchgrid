@@ -158,4 +158,25 @@ class TrackingSessionTest {
         s.toggle(1, 0)
         assertFalse(s.canRedo)
     }
+
+    @Test
+    fun `moveColumn starts at an edge and stays inside the grid`() {
+        val session = TrackingSession(pattern())
+        session.moveColumn(1)
+        assertEquals(0, session.lastX)
+        repeat(5) { session.moveColumn(1) }
+        assertEquals(2, session.lastX)
+        session.moveColumn(-1)
+        assertEquals(1, session.lastX)
+    }
+
+    @Test
+    fun `moveRow clamps and does not tick`() {
+        val session = TrackingSession(pattern())
+        session.moveRow(-1)
+        assertEquals(0, session.currentRow)
+        session.moveRow(5)
+        assertEquals(1, session.currentRow)
+        assertEquals(0, session.doneCount)
+    }
 }

@@ -124,22 +124,20 @@ class TrackViewModel(
 
     // Rows
 
-    fun nextRow() = moveRow(forward = true)
-
-    fun previousRow() = moveRow(forward = false)
-
-    private fun moveRow(forward: Boolean) {
+    /** Moves the row highlight up or down. The canvas stays where it is. */
+    fun moveRow(delta: Int) {
         val s = session ?: return
-        val fromBottom = settings.startFromBottom
         timer.onActivity(clock())
-        s.setRow(
-            if (forward) {
-                ReadingOrder.nextRow(s.currentRow, s.height, fromBottom)
-            } else {
-                ReadingOrder.previousRow(s.currentRow, s.height, fromBottom)
-            },
-        )
-        scrollToken++
+        s.moveRow(delta)
+        persistPosition()
+        publish()
+    }
+
+    /** Moves the column highlight left or right. The canvas stays where it is. */
+    fun moveColumn(delta: Int) {
+        val s = session ?: return
+        timer.onActivity(clock())
+        s.moveColumn(delta)
         persistPosition()
         publish()
     }

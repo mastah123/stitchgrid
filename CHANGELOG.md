@@ -7,6 +7,14 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.27.2] - 2026-12-23
+
+### Fixed
+- Tracker arrows: left and right move the column highlight, up and down move the row highlight, and the canvas no longer scrolls when they are pressed.
+
+### Changed
+- Tracker bottom bar: left, up, down, right, mark row done, lock. Row note moved into the tracker menu.
+
 ## [1.27.1] - 2026-12-22
 
 ### Fixed

@@ -482,3 +482,7 @@ Test on a real device or emulator, in both light and dark mode.
 - Theme: Light and Dark switch at once; System follows the phone.
 - Default craft: + > Pattern opens with that craft and its standard size.
 - Backup reminder choice is also shown on the Backup screen.
+
+## 1.27.2 Tracker arrows
+- Highlight set to Column or Both: left and right arrows move the column highlight; up and down move the row highlight; the canvas does not move or zoom.
+- Mark row done still moves on and centers the next row; the row note is in the tracker menu.

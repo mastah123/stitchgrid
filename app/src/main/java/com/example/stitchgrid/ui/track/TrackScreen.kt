@@ -77,6 +77,7 @@ fun TrackScreen(
         onFit = { ready?.let { viewport.fit(it.width, it.height) } },
         onColorProgress = { showColors = true },
         onGoal = { showGoal = true },
+        onNote = { showNote = true },
         onPreview = onPreview,
         onExport = onExport,
         onDetails = onDetails,
@@ -141,7 +142,7 @@ fun TrackScreen(
                 TrackLoadState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
                 TrackLoadState.NotFound -> CenteredMessage(stringResource(R.string.details_not_found))
                 TrackLoadState.Failed -> CenteredMessage(stringResource(R.string.load_error))
-                is TrackLoadState.Ready -> TrackBody(current.ui, viewModel, viewport, onNote = { showNote = true })
+                is TrackLoadState.Ready -> TrackBody(current.ui, viewModel, viewport)
             }
         }
     }
@@ -184,7 +185,7 @@ private fun TrackDialogs(
 }
 
 @Composable
-private fun TrackBody(state: TrackUiState, viewModel: TrackViewModel, viewport: Viewport, onNote: () -> Unit) {
+private fun TrackBody(state: TrackUiState, viewModel: TrackViewModel, viewport: Viewport) {
     Column(modifier = Modifier.fillMaxSize()) {
         ProgressHeader(state)
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
@@ -198,11 +199,10 @@ private fun TrackBody(state: TrackUiState, viewModel: TrackViewModel, viewport: 
         }
         TrackBottomBar(
             state = state,
-            onPreviousRow = viewModel::previousRow,
-            onNextRow = viewModel::nextRow,
+            onColumn = viewModel::moveColumn,
+            onRow = viewModel::moveRow,
             onMarkRow = viewModel::markRowDone,
             onLock = viewModel::toggleLock,
-            onNote = onNote,
         )
     }
 }

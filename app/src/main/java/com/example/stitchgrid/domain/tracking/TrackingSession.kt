@@ -68,6 +68,21 @@ class TrackingSession(pattern: Pattern, position: TrackPosition? = null) {
         x in 0 until width && y in 0 until height && ProgressBits.isSet(progress, y * width + x)
 
     /**
+     * Moves the highlighted column by [delta] cells (-1 left, +1 right) without ticking anything.
+     * Without a column yet it starts at the left edge, or at the right edge when moving left.
+     */
+    fun moveColumn(delta: Int) {
+        val base = if (lastX >= 0) lastX else if (delta > 0) -1 else width
+        lastX = (base + delta).coerceIn(0, width - 1)
+        revision++
+    }
+
+    /** Moves the current row by [delta] rows (-1 up, +1 down) without ticking anything. */
+    fun moveRow(delta: Int) {
+        setRow((currentRow + delta).coerceIn(0, height - 1))
+    }
+
+    /**
      * Ticks the cell at ([x], [y]), or unticks it when it was already done, and makes its row the
      * current row. Returns false when the point is outside the grid or has no stitch.
      */

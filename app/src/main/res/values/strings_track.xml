@@ -9,6 +9,10 @@
     <string name="track_no_stitches">No stitches yet. Add some in the editor.</string>
 
     <!-- Row bar -->
+    <string name="column_left">Column left</string>
+    <string name="column_right">Column right</string>
+    <string name="row_up">Row up</string>
+    <string name="row_down">Row down</string>
     <string name="row_previous">Previous</string>
     <string name="row_next">Next</string>
     <string name="row_label_right">Row %1$d of %2$d →</string>

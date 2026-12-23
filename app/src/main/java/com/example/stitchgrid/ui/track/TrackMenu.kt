@@ -20,6 +20,7 @@ class TrackMenuActions(
     val onFit: () -> Unit,
     val onColorProgress: () -> Unit,
     val onGoal: () -> Unit,
+    val onNote: () -> Unit,
     val onPreview: () -> Unit,
     val onExport: () -> Unit,
     val onDetails: () -> Unit,
@@ -45,6 +46,12 @@ fun ColumnScope.TrackMenuItems(state: TrackUiState, actions: TrackMenuActions, d
     CheckItem(R.string.option_from_bottom, settings.startFromBottom, run(actions.onStartFromBottom))
     CheckItem(R.string.option_symbols, settings.showSymbols, run(actions.onSymbols))
     CheckItem(R.string.option_keep_awake, settings.keepScreenOn, run(actions.onKeepAwake))
+    DropdownMenuItem(
+        text = {
+            Text(stringResource(if (state.rowNotes[state.currentRow] != null) R.string.row_note_edit else R.string.row_note_add))
+        },
+        onClick = run(actions.onNote),
+    )
     DropdownMenuItem(text = { Text(stringResource(R.string.goal_title)) }, onClick = run(actions.onGoal))
     DropdownMenuItem(text = { Text(stringResource(R.string.color_progress_title)) }, onClick = run(actions.onColorProgress))
     DropdownMenuItem(text = { Text(stringResource(R.string.action_fit)) }, onClick = run(actions.onFit))
