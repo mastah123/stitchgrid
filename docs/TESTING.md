@@ -514,3 +514,7 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] The dialog shows Reset, Cancel and Save pinned at the bottom, above the system buttons, on a small phone and in landscape.
 - [ ] Drag edges or use − and +, then Save: the grid changes size and the pattern is kept.
 - [ ] Save is disabled until something changes.
+
+## 1.30.2 Resize canvas buttons
+- [ ] Resize canvas: Cancel (left) and Save (right) are in the top bar, always visible; Reset is under the − / + controls.
+- [ ] The − / + rows are not covered by the navigation buttons.

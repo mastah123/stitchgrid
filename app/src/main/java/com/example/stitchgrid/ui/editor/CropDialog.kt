@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.Button
@@ -52,12 +54,26 @@ fun CropDialog(
     ) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
             Column(modifier = Modifier.fillMaxSize().systemBarsPadding()) {
-                // Everything above the buttons scrolls or shrinks; the buttons never move.
+                // Cancel and Save sit in the top bar so no system bar or small screen can hide them.
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+                    Text(
+                        stringResource(R.string.crop_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+                    )
+                    Button(onClick = { onApply(margins) }, enabled = valid && !margins.isEmpty) {
+                        Text(stringResource(R.string.crop_apply))
+                    }
+                }
+                HorizontalDivider()
                 Column(
                     modifier = Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Text(stringResource(R.string.crop_title), style = MaterialTheme.typography.titleLarge)
                     Text(
                         stringResource(R.string.crop_size, margins.newWidth(width), margins.newHeight(height)),
                         style = MaterialTheme.typography.bodyMedium,
@@ -79,27 +95,26 @@ fun CropDialog(
                         Stepper(R.string.anchor_top, CropSide.TOP, margins, width, height, { margins = it }, Modifier.weight(1f))
                         Stepper(R.string.anchor_bottom, CropSide.BOTTOM, margins, width, height, { margins = it }, Modifier.weight(1f))
                     }
-                    if (margins.removes()) {
-                        Text(
-                            stringResource(R.string.resize_shrink_warning),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error,
-                        )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (margins.removes()) {
+                            Text(
+                                stringResource(R.string.resize_shrink_warning),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.weight(1f),
+                            )
+                        } else {
+                            Spacer(Modifier.weight(1f))
+                        }
+                        TextButton(onClick = { margins = CropMargins() }, enabled = !margins.isEmpty) {
+                            Text(stringResource(R.string.crop_reset))
+                        }
                     }
-                }
-                HorizontalDivider()
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    TextButton(onClick = { margins = CropMargins() }, enabled = !margins.isEmpty) {
-                        Text(stringResource(R.string.crop_reset))
-                    }
-                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
-                    Button(onClick = { onApply(margins) }, enabled = valid && !margins.isEmpty) {
-                        Text(stringResource(R.string.crop_apply))
-                    }
+                    // Keeps the last row clear of the navigation buttons.
+                    Spacer(Modifier.navigationBarsPadding())
                 }
             }
         }

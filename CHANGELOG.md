@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.30.2] - 2026-12-23
+
+### Fixed
+- Resize canvas: Save was still hidden under the navigation buttons. Cancel and Save are now in the top bar; Reset sits under the controls.
+
 ## [1.30.1] - 2026-12-23
 
 ### Changed
