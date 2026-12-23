@@ -535,3 +535,10 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Draw on the selected layer, then reopen the panel: its picture shows the new stitches; other layers are unchanged.
 - [ ] Hiding a layer dims its picture; add, delete, move, rename, lock still work.
 - [ ] The panel is not covered by the status or navigation bar and scrolls with 8 layers.
+
+## 1.33.0 Replace custom color, layer drag, selection bar
+- [ ] Editor menu > Replace color: the "With" row ends with a "+" tile. Tap it, pick a color: the tile shows it and is selected; Replace changes every stitch of the first color to it and the color appears in the palette.
+- [ ] The "+" tile also works with the thread palette and recent tabs; with a one-color pattern Replace is still available.
+- [ ] Layers: each row has eye, picture, name, rename, delete, lock. Press and hold a row, drag up or down: other rows make room; lift the finger and the order changes (and the selected layer stays selected).
+- [ ] A short drag without holding scrolls the panel instead.
+- [ ] Select bar rows: all, none, fill, invert, copy, paste, delete / rotate, flip H, flip V, left, right, up, down.

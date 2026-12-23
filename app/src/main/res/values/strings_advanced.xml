@@ -38,6 +38,7 @@
     <string name="replace_title">Replace color</string>
     <string name="replace_from">Replace</string>
     <string name="replace_to">With</string>
+    <string name="replace_custom">Custom color</string>
     <string name="replace_hint">Every stitch of the first color becomes the second color. The first color stays in the palette until you remove it.</string>
     <string name="action_replace">Replace</string>
 

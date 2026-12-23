@@ -36,8 +36,8 @@ class SelectionActions(
 )
 
 /**
- * Actions for the Select tool in two rows of small icons: all, none, invert, copy, paste, delete, rotate,
- * then fill-select, flip horizontally, flip vertically and the four move arrows. Without a
+ * Actions for the Select tool in two rows of small icons: all, none, fill-select, invert, copy, paste, delete,
+ * then rotate, flip horizontally, flip vertically and the four move arrows (left, right, up, down). Without a
  * selection only Select all, Invert, fill-select and Paste work.
  */
 @Composable
@@ -70,20 +70,20 @@ fun SelectionBar(
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                     Action(R.string.sel_all, R.drawable.ic_sel_all, true, actions.onSelectAll)
                     Action(R.string.sel_none, R.drawable.ic_sel_none, has, actions.onDeselect)
+                    ActionButton(R.string.sel_fill, R.drawable.ic_sel_fill, true, state.selectByFill, actions.onSelectByFill)
                     Action(R.string.sel_invert, R.drawable.ic_sel_invert, true, actions.onInvert)
                     Action(R.string.sel_copy, R.drawable.ic_sel_copy, has, actions.onCopy)
                     Action(R.string.sel_paste, R.drawable.ic_sel_paste, state.hasClipboard, actions.onPaste)
                     Action(R.string.sel_delete, R.drawable.ic_sel_delete, has, actions.onDelete)
-                    Action(R.string.sel_rotate, R.drawable.ic_sel_rotate, has, actions.onRotate)
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    ActionButton(R.string.sel_fill, R.drawable.ic_sel_fill, true, state.selectByFill, actions.onSelectByFill)
+                    Action(R.string.sel_rotate, R.drawable.ic_sel_rotate, has, actions.onRotate)
                     Action(R.string.sel_flip_h, R.drawable.ic_sel_flip_h, has, actions.onFlipHorizontal)
                     Action(R.string.sel_flip_v, R.drawable.ic_sel_flip_v, has, actions.onFlipVertical)
                     Action(R.string.sel_move_left, R.drawable.ic_arrow_left, has) { actions.onMove(-1, 0) }
+                    Action(R.string.sel_move_right, R.drawable.ic_arrow_right, has) { actions.onMove(1, 0) }
                     Action(R.string.sel_move_up, R.drawable.ic_arrow_up, has) { actions.onMove(0, -1) }
                     Action(R.string.sel_move_down, R.drawable.ic_arrow_down, has) { actions.onMove(0, 1) }
-                    Action(R.string.sel_move_right, R.drawable.ic_arrow_right, has) { actions.onMove(1, 0) }
                 }
             }
         }

@@ -13,6 +13,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.zIndex
+import kotlin.math.roundToInt
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -21,7 +30,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -67,7 +75,7 @@ class LayerActions(
 
 /**
  * The layer list in a panel that slides in from the right, top layer first, each with a small
- * picture of what is on it. Tap a layer to draw on it; the selected one shows more actions.
+ * picture of what is on it. Tap a layer to draw on it; press and hold, then drag to reorder.
  */
 @Composable
 fun LayersSheet(state: EditorUiState, actions: LayerActions, onDismiss: () -> Unit) {
@@ -109,55 +117,15 @@ fun LayersSheet(state: EditorUiState, actions: LayerActions, onDismiss: () -> Un
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 8.dp),
             )
-            for (index in state.layers.indices.reversed()) {
-                val layer = state.layers[index]
-                val selected = index == state.activeLayer
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface)
-                        .clickable { actions.onSelect(index) },
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        RowIcon(
-                            painter = painterResource(R.drawable.ic_menu_eye),
-                            description = stringResource(if (layer.visible) R.string.layer_hide else R.string.layer_show),
-                            on = layer.visible,
-                        ) { actions.onVisible(index) }
-                        LayerThumbnail(state, layer.cells, state.revision, Modifier.alpha(if (layer.visible) 1f else 0.4f))
-                        Text(
-                            layer.name,
-                            style = MaterialTheme.typography.bodyLarge,
-                            maxLines = 2,
-                            modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
-                        )
-                        RowIcon(
-                            painter = painterResource(R.drawable.ic_lock),
-                            description = stringResource(if (layer.locked) R.string.layer_unlock else R.string.layer_lock),
-                            on = layer.locked,
-                        ) { actions.onLocked(index) }
-                    }
-                    if (selected) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceEvenly,
-                        ) {
-                            RowIcon(rememberVectorPainter(Icons.Default.Edit), stringResource(R.string.layer_rename), true) { renaming = index }
-                            RowIcon(
-                                painterResource(R.drawable.ic_arrow_up),
-                                stringResource(R.string.layer_move_up),
-                                index < state.layers.lastIndex,
-                            ) { actions.onMove(index, 1) }
-                            RowIcon(
-                                painterResource(R.drawable.ic_arrow_down),
-                                stringResource(R.string.layer_move_down),
-                                index > 0,
-                            ) { actions.onMove(index, -1) }
-                            RowIcon(rememberVectorPainter(Icons.Default.Delete), stringResource(R.string.layer_delete), true) { deleting = index }
-                        }
-                    }
-                }
-            }
+            DraggableLayerList(
+                state = state,
+                onSelect = actions.onSelect,
+                onMove = actions.onMove,
+                onVisible = actions.onVisible,
+                onLocked = actions.onLocked,
+                onRename = { renaming = it },
+                onDelete = { deleting = it },
+            )
         }
         }
       }
@@ -188,7 +156,7 @@ fun LayersSheet(state: EditorUiState, actions: LayerActions, onDismiss: () -> Un
     }
 }
 
-private val PANEL_WIDTH = 320.dp
+private val PANEL_WIDTH = 340.dp
 private val THUMB_SIZE = 48.dp
 
 /** A small picture of one layer's own stitches on a light background. */
@@ -231,12 +199,116 @@ private fun LayerThumbnail(state: EditorUiState, cells: ShortArray, revision: In
 /** An icon button that looks dimmed when [on] is false. */
 @Composable
 private fun RowIcon(painter: Painter, description: String, on: Boolean, onClick: () -> Unit) {
-    IconButton(onClick = onClick) {
+    IconButton(onClick = onClick, modifier = Modifier.size(38.dp)) {
         Icon(
             painter = painter,
             contentDescription = description,
-            modifier = Modifier.size(24.dp).alpha(if (on) 1f else 0.35f),
+            modifier = Modifier.size(22.dp).alpha(if (on) 1f else 0.35f),
         )
+    }
+}
+
+/**
+ * The layers, top first. Press and hold a row, then drag it up or down to change the stacking order;
+ * the order is changed when the finger is lifted.
+ */
+@Composable
+private fun DraggableLayerList(
+    state: EditorUiState,
+    onSelect: (Int) -> Unit,
+    onMove: (index: Int, delta: Int) -> Unit,
+    onVisible: (Int) -> Unit,
+    onLocked: (Int) -> Unit,
+    onRename: (Int) -> Unit,
+    onDelete: (Int) -> Unit,
+) {
+    val count = state.layers.size
+    var rowHeight by remember { mutableFloatStateOf(0f) }
+    var dragging by remember { mutableStateOf<Int?>(null) } // layer index
+    var dragY by remember { mutableFloatStateOf(0f) }
+
+    // Row position on screen: 0 is the top layer.
+    fun positionOf(layerIndex: Int) = count - 1 - layerIndex
+    val draggedFrom = dragging?.let(::positionOf)
+    val draggedTo = if (draggedFrom != null && rowHeight > 0f) {
+        (draggedFrom + (dragY / rowHeight).roundToInt()).coerceIn(0, count - 1)
+    } else {
+        draggedFrom
+    }
+
+    for (index in state.layers.indices.reversed()) {
+        val layer = state.layers[index]
+        val selected = index == state.activeLayer
+        val isDragged = dragging == index
+        val position = positionOf(index)
+        // The rows the dragged one passes over make room by one row.
+        val shift = when {
+            isDragged -> dragY
+            draggedFrom == null || draggedTo == null -> 0f
+            draggedTo > draggedFrom && position in (draggedFrom + 1)..draggedTo -> -rowHeight
+            draggedTo < draggedFrom && position in draggedTo until draggedFrom -> rowHeight
+            else -> 0f
+        }
+        val currentIndex by rememberUpdatedState(index)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .onSizeChanged { if (position == 0) rowHeight = it.height.toFloat() }
+                .zIndex(if (isDragged) 1f else 0f)
+                .graphicsLayer { translationY = shift }
+                .shadow(if (isDragged) 8.dp else 0.dp, RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(12.dp))
+                .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface)
+                .clickable { onSelect(index) }
+                .pointerInput(count) {
+                    detectDragGesturesAfterLongPress(
+                        onDragStart = {
+                            dragging = currentIndex
+                            dragY = 0f
+                        },
+                        onDrag = { change, amount ->
+                            change.consume()
+                            dragY += amount.y
+                        },
+                        onDragEnd = {
+                            val from = dragging
+                            dragging = null
+                            if (from != null && rowHeight > 0f) {
+                                // Position counts from the top, layer index from the bottom.
+                                val start = positionOf(from)
+                                val target = (start + (dragY / rowHeight).roundToInt()).coerceIn(0, count - 1)
+                                if (target != start) onMove(from, start - target)
+                            }
+                            dragY = 0f
+                        },
+                        onDragCancel = {
+                            dragging = null
+                            dragY = 0f
+                        },
+                    )
+                },
+        ) {
+            RowIcon(
+                painter = painterResource(R.drawable.ic_menu_eye),
+                description = stringResource(if (layer.visible) R.string.layer_hide else R.string.layer_show),
+                on = layer.visible,
+            ) { onVisible(index) }
+            LayerThumbnail(state, layer.cells, state.revision, Modifier.alpha(if (layer.visible) 1f else 0.4f))
+            Text(
+                layer.name,
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 2,
+                modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+            )
+            RowIcon(rememberVectorPainter(Icons.Default.Edit), stringResource(R.string.layer_rename), true) { onRename(index) }
+            RowIcon(rememberVectorPainter(Icons.Default.Delete), stringResource(R.string.layer_delete), true) { onDelete(index) }
+            RowIcon(
+                painter = painterResource(R.drawable.ic_lock),
+                description = stringResource(if (layer.locked) R.string.layer_unlock else R.string.layer_lock),
+                on = layer.locked,
+            ) { onLocked(index) }
+        }
     }
 }
 

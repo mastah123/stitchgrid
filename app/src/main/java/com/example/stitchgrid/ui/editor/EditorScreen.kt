@@ -198,14 +198,20 @@ fun EditorScreen(
             onDismiss = { showReference = false },
         )
     }
-    if (showReplace && ready != null && ready.palette.size > 1) {
+    if (showReplace && ready != null && ready.palette.isNotEmpty()) {
         ReplaceColorDialog(
             palette = ready.palette,
             initialFrom = ready.selectedColor,
+            threadColors = threadColors,
+            onLoadThreads = viewModel::loadThreadColors,
             onDismiss = { showReplace = false },
             onReplace = { from, to ->
                 showReplace = false
                 viewModel.replaceColor(from, to)
+            },
+            onReplaceCustom = { from, argb ->
+                showReplace = false
+                viewModel.replaceWithNewColor(from, argb)
             },
         )
     }

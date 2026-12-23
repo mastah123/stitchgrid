@@ -441,6 +441,25 @@ class EditorViewModel(
         publish()
     }
 
+    /** Adds [argb] to the palette and replaces every stitch of color [from] with it. */
+    fun replaceWithNewColor(from: Int, argb: Int) {
+        val e = active() ?: return
+        if (!canEdit()) return
+        val to = e.addColor(argb, null, null, null)
+        if (to < 0) {
+            messageChannel.trySend(EditorMessage.PALETTE_FULL)
+            return
+        }
+        if (e.replaceColor(from, to) == 0) {
+            messageChannel.trySend(EditorMessage.NOTHING_TO_REPLACE)
+            publish()
+            return
+        }
+        selectedColor = to
+        requestSave()
+        publish()
+    }
+
     /** Moves the grid edges by [margins] (see [CropMargins]); saves the current design first, changes the grid and reloads the editor from storage. Undo history starts again because it refers to the old grid. */
     fun crop(margins: CropMargins) = reshape { repository.crop(patternId, margins) }
 

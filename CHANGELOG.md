@@ -7,6 +7,16 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.33.0] - 2026-12-23
+
+### Added
+- Replace color: the "With" row ends with a custom color; pick any color (picker, thread palette or recent) and it is added to the palette and used.
+- Layers can be reordered by pressing and holding a row and dragging it.
+
+### Changed
+- Layer rows show rename and delete beside lock; the up/down arrows are gone.
+- Select bar order: all, none, fill, invert, copy, paste, delete / rotate, flip H, flip V, left, right, up, down.
+
 ## [1.32.1] - 2026-12-23
 
 ### Fixed
