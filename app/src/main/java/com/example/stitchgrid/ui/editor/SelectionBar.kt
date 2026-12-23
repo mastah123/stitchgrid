@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,12 +31,14 @@ class SelectionActions(
     val onMove: (dx: Int, dy: Int) -> Unit,
     val onSelectAll: () -> Unit,
     val onDeselect: () -> Unit,
+    val onInvert: () -> Unit,
+    val onSelectByFill: () -> Unit,
 )
 
 /**
- * Actions for the Select tool in two rows of small icons: all, none, copy, paste, delete, rotate,
- * then flip horizontally, flip vertically and the four move arrows. Without a selection only Select
- * all and Paste work.
+ * Actions for the Select tool in two rows of small icons: all, none, invert, copy, paste, delete, rotate,
+ * then fill-select, flip horizontally, flip vertically and the four move arrows. Without a
+ * selection only Select all, Invert, fill-select and Paste work.
  */
 @Composable
 fun SelectionBar(
@@ -67,12 +70,14 @@ fun SelectionBar(
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                     Action(R.string.sel_all, R.drawable.ic_sel_all, true, actions.onSelectAll)
                     Action(R.string.sel_none, R.drawable.ic_sel_none, has, actions.onDeselect)
+                    Action(R.string.sel_invert, R.drawable.ic_sel_invert, true, actions.onInvert)
                     Action(R.string.sel_copy, R.drawable.ic_sel_copy, has, actions.onCopy)
                     Action(R.string.sel_paste, R.drawable.ic_sel_paste, state.hasClipboard, actions.onPaste)
                     Action(R.string.sel_delete, R.drawable.ic_sel_delete, has, actions.onDelete)
                     Action(R.string.sel_rotate, R.drawable.ic_sel_rotate, has, actions.onRotate)
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    ActionButton(R.string.sel_fill, R.drawable.ic_sel_fill, true, state.selectByFill, actions.onSelectByFill)
                     Action(R.string.sel_flip_h, R.drawable.ic_sel_flip_h, has, actions.onFlipHorizontal)
                     Action(R.string.sel_flip_v, R.drawable.ic_sel_flip_v, has, actions.onFlipVertical)
                     Action(R.string.sel_move_left, R.drawable.ic_arrow_left, has) { actions.onMove(-1, 0) }
@@ -86,8 +91,21 @@ fun SelectionBar(
 }
 
 @Composable
-private fun Action(labelRes: Int, iconRes: Int, enabled: Boolean, onClick: () -> Unit) {
-    IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(40.dp)) {
+private fun Action(labelRes: Int, iconRes: Int, enabled: Boolean, onClick: () -> Unit) =
+    ActionButton(labelRes, iconRes, enabled, false, onClick)
+
+@Composable
+private fun ActionButton(labelRes: Int, iconRes: Int, enabled: Boolean, highlighted: Boolean, onClick: () -> Unit) {
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.size(40.dp),
+        colors = if (highlighted) {
+            IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+        } else {
+            IconButtonDefaults.iconButtonColors()
+        },
+    ) {
         Icon(painterResource(iconRes), contentDescription = stringResource(labelRes), modifier = Modifier.size(20.dp))
     }
 }

@@ -42,6 +42,28 @@ class SelectionController(
         selection = Selection(0, 0, editor.width - 1, editor.height - 1)
     }
 
+    /**
+     * Fill-select: the region of touching cells with the same color around ([x], [y]) is added to
+     * the selection, or taken out of it when that cell is already selected.
+     */
+    fun toggleRegion(x: Int, y: Int) {
+        if (x !in 0 until editor.width || y !in 0 until editor.height || !editor.inBounds(x, y)) return
+        val region = FloodFill.region(editor.cells, editor.width, editor.height, x, y, NO_VALUE) { cx, cy -> editor.inBounds(cx, cy) }
+        val grid = selection?.toGrid(editor.width, editor.height) ?: BooleanArray(editor.width * editor.height)
+        val add = !grid[y * editor.width + x]
+        for (i in region) grid[i] = add
+        selection = Selection.fromGrid(grid, editor.width, editor.height)
+        anchor = null
+    }
+
+    /** Selects what is not selected, and the other way round. With nothing selected it selects everything. */
+    fun invert() {
+        val grid = selection?.toGrid(editor.width, editor.height) ?: BooleanArray(editor.width * editor.height)
+        for (i in grid.indices) grid[i] = !grid[i] && editor.inBounds(i % editor.width, i / editor.width)
+        selection = Selection.fromGrid(grid, editor.width, editor.height)
+        anchor = null
+    }
+
     fun deselect() {
         selection = null
         anchor = null
@@ -51,7 +73,7 @@ class SelectionController(
 
     fun copy(): SelectionResult {
         val s = selection ?: return SelectionResult.NO_SELECTION
-        clipboard = CellBlock.copyOf(editor.cells, editor.width, s)
+        clipboard = SelectionOps.maskedBlock(editor.cells, editor.width, s)
         return SelectionResult.DONE
     }
 
@@ -81,12 +103,16 @@ class SelectionController(
 
     fun flipHorizontally(): SelectionResult {
         val s = selection ?: return SelectionResult.NO_SELECTION
-        return result(editor.commit(SelectionOps.flipHorizontally(editor.cells, editor.width, s)))
+        val change = SelectionOps.flipHorizontally(editor.cells, editor.width, editor.height, s)
+        selection = change.selection
+        return result(editor.commit(change.changes))
     }
 
     fun flipVertically(): SelectionResult {
         val s = selection ?: return SelectionResult.NO_SELECTION
-        return result(editor.commit(SelectionOps.flipVertically(editor.cells, editor.width, s)))
+        val change = SelectionOps.flipVertically(editor.cells, editor.width, editor.height, s)
+        selection = change.selection
+        return result(editor.commit(change.changes))
     }
 
     fun rotate(): SelectionResult {
@@ -104,6 +130,11 @@ class SelectionController(
             ?: return SelectionResult.NOTHING_CHANGED
         selection = change.selection
         return result(editor.commit(change.changes))
+    }
+
+    private companion object {
+        /** A value no cell holds, so a region is found even around an empty cell. */
+        const val NO_VALUE: Short = -1
     }
 
     private fun result(changed: Boolean) = if (changed) SelectionResult.DONE else SelectionResult.NOTHING_CHANGED

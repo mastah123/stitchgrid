@@ -7,6 +7,13 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.31.0] - 2026-12-23
+
+### Added
+- Select by fill: in the Select tool, turn on the fill button and tap a cell to select the whole touching region of that color (empty areas too). Tap a selected region again to take it out. Regions add up.
+- Invert selection button (selects what is not selected).
+- Delete, copy, paste, move, flip and rotate work on a region and keep its shape.
+
 ## [1.30.2] - 2026-12-23
 
 ### Fixed

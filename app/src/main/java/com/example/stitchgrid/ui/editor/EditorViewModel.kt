@@ -66,6 +66,7 @@ class EditorViewModel(
     private var tool = if (settings.startTool == StartTool.ERASER) Tool.ERASER else Tool.PENCIL
     private var toolActive = settings.startTool != StartTool.NONE
     private var toolBeforePicker = Tool.PENCIL
+    private var selectByFill = false
     private var mirror = MirrorMode.NONE
     private var tiles = 1
     private var filledShapes = false
@@ -235,7 +236,7 @@ class EditorViewModel(
         val x = touch.x
         val y = touch.y
         if (tool == Tool.SELECT) {
-            selection?.begin(x, y)
+            if (selectByFill) selection?.toggleRegion(x, y) else selection?.begin(x, y)
             publish()
             return
         }
@@ -267,7 +268,7 @@ class EditorViewModel(
     fun moveStroke(touch: GridTouch) {
         val e = active() ?: return
         if (tool == Tool.SELECT) {
-            if (selection?.drag(touch.x, touch.y) == true) publish()
+            if (!selectByFill && selection?.drag(touch.x, touch.y) == true) publish()
             return
         }
         val before = e.revision
@@ -404,6 +405,15 @@ class EditorViewModel(
 
     fun selectAll() = runSelection(mutates = false) { it.selectAll(); SelectionResult.NOTHING_CHANGED }
 
+    fun invertSelection() = runSelection(mutates = false) { it.invert(); SelectionResult.NOTHING_CHANGED }
+
+    /** Turns fill-select on or off: a tap then selects (or unselects) a whole region of one color. */
+    fun toggleSelectByFill() {
+        selectByFill = !selectByFill
+        selection?.end()
+        publish()
+    }
+
     fun deselect() = runSelection(mutates = false) { it.deselect(); SelectionResult.NOTHING_CHANGED }
 
     private fun runSelection(mutates: Boolean = true, action: (SelectionController) -> SelectionResult) {
@@ -498,6 +508,7 @@ class EditorViewModel(
                 showGrid = showGrid,
                 showNumbers = showNumbers,
                 selection = selection?.selection,
+                selectByFill = selectByFill,
                 hasClipboard = selection?.hasClipboard == true,
                 canUndo = e.canUndo,
                 canRedo = e.canRedo,

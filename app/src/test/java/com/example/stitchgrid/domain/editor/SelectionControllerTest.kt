@@ -87,4 +87,74 @@ class SelectionControllerTest {
         assertTrue(next.hasClipboard)
         assertNull(next.selection)
     }
+
+    // 4x3 grid used by the fill-select tests:
+    // 1 1 0 2
+    // 0 0 0 2
+    // 1 0 0 0
+    private val regions = shortArrayOf(1, 1, 0, 2, 0, 0, 0, 2, 1, 0, 0, 0)
+
+    @Test
+    fun `fill select takes the touching cells of one color`() {
+        val c = SelectionController(editor(regions))
+        c.toggleRegion(0, 0)
+        assertEquals(2, c.selection!!.count)
+        assertTrue(c.selection!!.contains(1, 0))
+        assertFalse(c.selection!!.contains(0, 2))
+    }
+
+    @Test
+    fun `fill select again on the same region takes it out`() {
+        val c = SelectionController(editor(regions))
+        c.toggleRegion(3, 0)
+        assertEquals(2, c.selection!!.count)
+        c.toggleRegion(3, 1)
+        assertNull(c.selection)
+    }
+
+    @Test
+    fun `fill select adds regions together`() {
+        val c = SelectionController(editor(regions))
+        c.toggleRegion(0, 0)
+        c.toggleRegion(3, 0)
+        assertEquals(4, c.selection!!.count)
+        assertEquals(0, c.selection!!.x0)
+        assertEquals(3, c.selection!!.x1)
+    }
+
+    @Test
+    fun `fill select works on empty cells too`() {
+        val c = SelectionController(editor(regions))
+        c.toggleRegion(2, 1)
+        assertEquals(7, c.selection!!.count)
+    }
+
+    @Test
+    fun `invert swaps selected and unselected cells`() {
+        val c = SelectionController(editor(regions))
+        c.toggleRegion(0, 0)
+        c.invert()
+        assertEquals(10, c.selection!!.count)
+        assertFalse(c.selection!!.contains(0, 0))
+        c.invert()
+        assertEquals(2, c.selection!!.count)
+    }
+
+    @Test
+    fun `invert with nothing selected selects everything and invert of all selects nothing`() {
+        val c = SelectionController(editor(regions))
+        c.invert()
+        assertEquals(12, c.selection!!.count)
+        c.invert()
+        assertNull(c.selection)
+    }
+
+    @Test
+    fun `delete after fill select clears only that region`() {
+        val e = editor(regions)
+        val c = SelectionController(e)
+        c.toggleRegion(0, 0)
+        c.delete()
+        assertArrayEquals(shortArrayOf(0, 0, 0, 2, 0, 0, 0, 2, 1, 0, 0, 0), e.cells)
+    }
 }

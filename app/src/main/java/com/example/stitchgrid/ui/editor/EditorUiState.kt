@@ -41,6 +41,8 @@ data class EditorUiState(
     val showNumbers: Boolean,
     val selection: Selection?,
     val hasClipboard: Boolean,
+    /** True while the Select tool picks whole regions of one color with a tap. */
+    val selectByFill: Boolean = false,
     val canUndo: Boolean,
     val canRedo: Boolean,
     val revision: Int,

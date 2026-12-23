@@ -518,3 +518,13 @@ Test on a real device or emulator, in both light and dark mode.
 ## 1.30.2 Resize canvas buttons
 - [ ] Resize canvas: Cancel (left) and Save (right) are in the top bar, always visible; Reset is under the − / + controls.
 - [ ] The − / + rows are not covered by the navigation buttons.
+
+## 1.31.0 Select by fill and invert
+- [ ] Select tool: the bar has 7 icons on each row (all, none, invert, copy, paste, delete, rotate / fill, flip H, flip V, four arrows).
+- [ ] Tap the fill button (it lights up), then tap a colored area: exactly the touching cells of that color are tinted with an outline around the region only.
+- [ ] Tap inside the selected region again: it is unselected. Tap another area: both are selected.
+- [ ] Tap an empty (blank) area: the whole blank region is selected.
+- [ ] Invert: selected and unselected swap. With nothing selected it selects everything; inverting a full selection clears it.
+- [ ] With a region selected: Delete clears only that region; Copy then Paste puts only the region's stitches; arrows move only the region; Flip and Rotate keep the shape. Undo reverts each.
+- [ ] Turn the fill button off: dragging on the grid selects a rectangle again.
+- [ ] Leaving the Select tool clears the selection as before.

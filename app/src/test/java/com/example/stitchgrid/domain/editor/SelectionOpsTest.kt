@@ -50,11 +50,11 @@ class SelectionOpsTest {
     fun `flips stay inside the selection`() {
         assertArrayEquals(
             shortArrayOf(2, 1, 0, 0, 4, 3, 0, 0, 0, 0, 0, 5),
-            apply(SelectionOps.flipHorizontally(cells, 4, sel)),
+            apply(SelectionOps.flipHorizontally(cells, 4, 3, sel).changes),
         )
         assertArrayEquals(
             shortArrayOf(3, 4, 0, 0, 1, 2, 0, 0, 0, 0, 0, 5),
-            apply(SelectionOps.flipVertically(cells, 4, sel)),
+            apply(SelectionOps.flipVertically(cells, 4, 3, sel).changes),
         )
     }
 
@@ -100,5 +100,28 @@ class SelectionOpsTest {
         val change = SelectionOps.rotate(cells, 4, 3, Selection(2, 2, 3, 2))
         assertEquals(Selection(2, 1, 2, 2), change!!.selection)
         assertEquals(5.toShort(), apply(change.changes)[2 * 4 + 2])
+    }
+
+    @Test
+    fun `region selection only clears its own cells`() {
+        // Selects cells 1 and 4 of the 2x2 box (the 2 and the 4), not the 1 and the 3.
+        val region = Selection(0, 0, 1, 1, booleanArrayOf(false, true, false, true))
+        assertArrayEquals(shortArrayOf(1, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 5), apply(SelectionOps.clear(region, 4)))
+    }
+
+    @Test
+    fun `region move takes only the region along`() {
+        val region = Selection(0, 0, 1, 1, booleanArrayOf(false, true, false, true))
+        val change = SelectionOps.move(cells, 4, 3, region, 2, 0)!!
+        assertArrayEquals(shortArrayOf(1, 0, 2, 0, 3, 0, 4, 0, 0, 0, 0, 5), apply(change.changes))
+        assertEquals(Selection(2, 0, 3, 1, booleanArrayOf(false, true, false, true)), change.selection)
+    }
+
+    @Test
+    fun `region flip also flips the shape`() {
+        val region = Selection(0, 0, 1, 1, booleanArrayOf(false, true, false, true))
+        val change = SelectionOps.flipHorizontally(cells, 4, 3, region)
+        assertArrayEquals(shortArrayOf(2, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 5), apply(change.changes))
+        assertEquals(booleanArrayOf(true, false, true, false).toList(), change.selection.mask!!.toList())
     }
 }

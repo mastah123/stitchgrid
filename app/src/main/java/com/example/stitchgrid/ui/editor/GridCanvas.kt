@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -25,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.example.stitchgrid.R
+import com.example.stitchgrid.domain.editor.Selection
 import com.example.stitchgrid.domain.editor.MirrorMode
 import com.example.stitchgrid.domain.editor.Tool
 import com.example.stitchgrid.ui.grid.GridTouch
@@ -143,11 +145,33 @@ fun GridCanvas(
 
         val selection = state.selection
         if (state.tool == Tool.SELECT && selection != null) {
-            val topLeft = Offset(ox + selection.x0 * cell, oy + selection.y0 * cell)
-            val size = Size(selection.width * cell, selection.height * cell)
-            drawRect(colors.accent.copy(alpha = 0.2f), topLeft, size)
-            drawRect(colors.accent, topLeft, size, style = Stroke(width = 3f))
+            if (selection.mask == null) {
+                val topLeft = Offset(ox + selection.x0 * cell, oy + selection.y0 * cell)
+                val size = Size(selection.width * cell, selection.height * cell)
+                drawRect(colors.accent.copy(alpha = 0.2f), topLeft, size)
+                drawRect(colors.accent, topLeft, size, style = Stroke(width = 3f))
+            } else {
+                drawRegionSelection(selection, ox, oy, cell, colors.accent)
+            }
         }
         if (state.showNumbers) drawGridNumbers(viewport, state.width, state.height, measurer, colors)
+    }
+}
+
+/** A region made by fill-select: every selected cell tinted, with a line only along the outer edge. */
+private fun DrawScope.drawRegionSelection(selection: Selection, ox: Float, oy: Float, cell: Float, color: Color) {
+    val tint = color.copy(alpha = 0.2f)
+    for (y in selection.y0..selection.y1) {
+        for (x in selection.x0..selection.x1) {
+            if (!selection.contains(x, y)) continue
+            val left = ox + x * cell
+            val top = oy + y * cell
+            if (left > size.width || top > size.height || left + cell < 0f || top + cell < 0f) continue
+            drawRect(tint, Offset(left, top), Size(cell, cell))
+            if (!selection.contains(x - 1, y)) drawLine(color, Offset(left, top), Offset(left, top + cell), strokeWidth = 3f)
+            if (!selection.contains(x + 1, y)) drawLine(color, Offset(left + cell, top), Offset(left + cell, top + cell), strokeWidth = 3f)
+            if (!selection.contains(x, y - 1)) drawLine(color, Offset(left, top), Offset(left + cell, top), strokeWidth = 3f)
+            if (!selection.contains(x, y + 1)) drawLine(color, Offset(left, top + cell), Offset(left + cell, top + cell), strokeWidth = 3f)
+        }
     }
 }
