@@ -528,3 +528,10 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] With a region selected: Delete clears only that region; Copy then Paste puts only the region's stitches; arrows move only the region; Flip and Rotate keep the shape. Undo reverts each.
 - [ ] Turn the fill button off: dragging on the grid selects a rectangle again.
 - [ ] Leaving the Select tool clears the selection as before.
+
+## 1.32.0 Layers panel
+- [ ] The Layers button opens a panel from the right edge; tapping the dimmed area on the left closes it.
+- [ ] Each layer row shows a small picture of only that layer's stitches (empty layer = empty box).
+- [ ] Draw on the selected layer, then reopen the panel: its picture shows the new stitches; other layers are unchanged.
+- [ ] Hiding a layer dims its picture; add, delete, move, rename, lock still work.
+- [ ] The panel is not covered by the status or navigation bar and scrolls with 8 layers.

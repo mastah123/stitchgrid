@@ -1,5 +1,24 @@
 package com.example.stitchgrid.ui.editor
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.key
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,11 +32,9 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -48,14 +65,34 @@ class LayerActions(
     val onRename: (Int, String) -> Unit,
 )
 
-/** The layer list, top layer first. Tap a layer to draw on it; the selected one shows more actions. */
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * The layer list in a panel that slides in from the right, top layer first, each with a small
+ * picture of what is on it. Tap a layer to draw on it; the selected one shows more actions.
+ */
 @Composable
 fun LayersSheet(state: EditorUiState, actions: LayerActions, onDismiss: () -> Unit) {
     var renaming by remember { mutableStateOf<Int?>(null) }
     var deleting by remember { mutableStateOf<Int?>(null) }
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+      Row(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.weight(1f).fillMaxHeight().clickable(onClick = onDismiss))
+        Surface(
+            modifier = Modifier.width(PANEL_WIDTH).fillMaxHeight(),
+            color = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(topStart = 24.dp, bottomStart = 24.dp),
+            shadowElevation = 8.dp,
+        ) {
+        Column(
+            modifier = Modifier
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp)
+                .padding(top = 12.dp, bottom = 24.dp),
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(R.string.layers_title),
@@ -87,7 +124,13 @@ fun LayersSheet(state: EditorUiState, actions: LayerActions, onDismiss: () -> Un
                             description = stringResource(if (layer.visible) R.string.layer_hide else R.string.layer_show),
                             on = layer.visible,
                         ) { actions.onVisible(index) }
-                        Text(layer.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                        LayerThumbnail(state, layer.cells, state.revision, Modifier.alpha(if (layer.visible) 1f else 0.4f))
+                        Text(
+                            layer.name,
+                            style = MaterialTheme.typography.bodyLarge,
+                            maxLines = 2,
+                            modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+                        )
                         RowIcon(
                             painter = painterResource(R.drawable.ic_lock),
                             description = stringResource(if (layer.locked) R.string.layer_unlock else R.string.layer_lock),
@@ -116,6 +159,8 @@ fun LayersSheet(state: EditorUiState, actions: LayerActions, onDismiss: () -> Un
                 }
             }
         }
+        }
+      }
     }
     renaming?.let { index ->
         RenameLayerDialog(
@@ -140,6 +185,46 @@ fun LayersSheet(state: EditorUiState, actions: LayerActions, onDismiss: () -> Un
             },
             dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.action_cancel)) } },
         )
+    }
+}
+
+private val PANEL_WIDTH = 320.dp
+private val THUMB_SIZE = 48.dp
+
+/** A small picture of one layer's own stitches on a light background. */
+@Composable
+private fun LayerThumbnail(state: EditorUiState, cells: ShortArray, revision: Int, modifier: Modifier = Modifier) {
+    val palette = state.palette
+    val width = state.width
+    val height = state.height
+    val line = MaterialTheme.colorScheme.outline
+    val background = MaterialTheme.colorScheme.surfaceVariant
+    // [revision] is only here so the picture is drawn again after every edit.
+    key(revision) {
+        Canvas(
+            modifier = modifier
+                .size(THUMB_SIZE)
+                .clip(RoundedCornerShape(8.dp))
+                .border(1.dp, line, RoundedCornerShape(8.dp)),
+        ) {
+            drawRect(background)
+            if (width <= 0 || height <= 0) return@Canvas
+            val cell = minOf(size.width / width, size.height / height)
+            val left = (size.width - cell * width) / 2f
+            val top = (size.height - cell * height) / 2f
+            for (y in 0 until height) {
+                for (x in 0 until width) {
+                    val value = cells.getOrNull(y * width + x)?.toInt() ?: 0
+                    if (value <= 0) continue
+                    val color = palette.getOrNull(value - 1) ?: continue
+                    drawRect(
+                        Color(color.argb),
+                        Offset(left + x * cell, top + y * cell),
+                        Size(cell + 0.5f, cell + 0.5f),
+                    )
+                }
+            }
+        }
     }
 }
 

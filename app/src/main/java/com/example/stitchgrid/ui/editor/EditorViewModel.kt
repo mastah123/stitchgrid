@@ -517,7 +517,9 @@ class EditorViewModel(
                 craft = craft.capabilities(),
                 shape = shape,
                 cellStyle = craft.cellStyle(),
-                layers = layers.map { LayerInfo(it.name, it.visible, it.locked) },
+                layers = layers.mapIndexed { i, l ->
+                    LayerInfo(l.name, l.visible, l.locked, if (i == activeLayer) e.cells else l.cells)
+                },
                 activeLayer = activeLayer,
             ),
         )

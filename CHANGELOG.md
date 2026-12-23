@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.32.0] - 2026-12-23
+
+### Changed
+- The Layers panel opens from the right side instead of the bottom.
+- Each layer shows a small picture of what is on it, which updates as you draw.
+
 ## [1.31.0] - 2026-12-23
 
 ### Added

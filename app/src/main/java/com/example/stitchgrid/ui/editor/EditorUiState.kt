@@ -62,7 +62,8 @@ data class EditorUiState(
 )
 
 /** What the layer panel shows about one layer. */
-data class LayerInfo(val name: String, val visible: Boolean, val locked: Boolean)
+/** [cells] are this layer's own stitches (0 = empty, else palette index + 1). */
+class LayerInfo(val name: String, val visible: Boolean, val locked: Boolean, val cells: ShortArray)
 
 sealed interface EditorLoadState {
     data object Loading : EditorLoadState
