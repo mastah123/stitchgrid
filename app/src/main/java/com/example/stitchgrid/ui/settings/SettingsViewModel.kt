@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import com.example.stitchgrid.data.SettingsRepository
 import com.example.stitchgrid.domain.backup.BackupStore
 import com.example.stitchgrid.domain.settings.AppSettings
-import com.example.stitchgrid.domain.tracking.ReadingDirection
 import com.example.stitchgrid.domain.tracking.StitchLogStore
 import com.example.stitchgrid.domain.tracking.TrackingSettings
 import com.example.stitchgrid.domain.tracking.TrackingStore
@@ -49,8 +48,6 @@ class SettingsViewModel(
         trackingStore.saveSettings(change(trackingStore.loadSettings()))
         _state.value = read()
     }
-
-    fun setDirection(direction: ReadingDirection) = updateTracking { it.copy(direction = direction) }
 
     fun setDailyGoal(goal: Int) {
         stitchLog.setGoal(goal.coerceAtLeast(0))

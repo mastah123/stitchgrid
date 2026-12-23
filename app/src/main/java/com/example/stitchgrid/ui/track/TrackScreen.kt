@@ -68,15 +68,13 @@ fun TrackScreen(
 
     val ready = (loadState as? TrackLoadState.Ready)?.ui
     val menuActions = TrackMenuActions(
-        onHighlight = viewModel::cycleHighlight,
         onDimDone = viewModel::toggleDimDone,
-        onDirection = viewModel::cycleDirection,
-        onStartFromBottom = viewModel::toggleStartFromBottom,
         onSymbols = viewModel::toggleSymbols,
         onKeepAwake = viewModel::toggleKeepScreenOn,
         onFit = { ready?.let { viewport.fit(it.width, it.height) } },
         onColorProgress = { showColors = true },
         onGoal = { showGoal = true },
+        onLock = viewModel::toggleLock,
         onNote = { showNote = true },
         onPreview = onPreview,
         onExport = onExport,
@@ -192,7 +190,7 @@ private fun TrackBody(state: TrackUiState, viewModel: TrackViewModel, viewport: 
             TrackCanvas(
                 state = state,
                 viewport = viewport,
-                onTap = viewModel::tap,
+                onTap = viewModel::select,
                 modifier = Modifier.fillMaxSize(),
             )
             TrackRowInfo(state, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp))
@@ -201,8 +199,9 @@ private fun TrackBody(state: TrackUiState, viewModel: TrackViewModel, viewport: 
             state = state,
             onColumn = viewModel::moveColumn,
             onRow = viewModel::moveRow,
-            onMarkRow = viewModel::markRowDone,
-            onLock = viewModel::toggleLock,
+            onCheckCell = viewModel::checkCell,
+            onCheckRow = viewModel::checkRow,
+            onCheckColumn = viewModel::checkColumn,
         )
     }
 }

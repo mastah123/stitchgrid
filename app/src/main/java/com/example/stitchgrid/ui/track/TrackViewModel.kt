@@ -83,17 +83,53 @@ class TrackViewModel(
 
     // Ticking
 
-    /** A tap on the grid. Ignored while the touch lock is on. */
-    fun tap(x: Int, y: Int) {
+    /** A tap on the grid only moves the highlight; stitches are marked with the check buttons. */
+    fun select(x: Int, y: Int) {
         val s = session ?: return
-        if (locked) return
-        val before = s.doneCount
-        if (s.toggle(x, y)) {
-            record(before)
-            timer.onActivity(clock())
-            requestSave()
-            publish()
+        s.moveTo(x, y)
+        persistPosition()
+        publish()
+    }
+
+    /** Marks the highlighted cell done, or not done when it already was. */
+    fun checkCell() {
+        val s = session ?: return
+        val x = s.lastX
+        mark(TrackMessage.NO_STITCH) { s.toggle(x, s.currentRow) }
+    }
+
+    /** Marks the rest of the highlighted row done. */
+    fun checkRow() {
+        val s = session ?: return
+        mark(TrackMessage.NOTHING_TO_MARK) { s.markRowDone(s.currentRow, s.currentRow) > 0 }
+    }
+
+    /** Marks the rest of the highlighted column done. */
+    fun checkColumn() {
+        val s = session ?: return
+        if (s.lastX < 0) {
+            messageChannel.trySend(TrackMessage.NO_STITCH)
+            return
         }
+        mark(TrackMessage.NOTHING_TO_MARK) { s.markColumnDone(s.lastX) > 0 }
+    }
+
+    /** Runs a marking change unless the touch lock is on; [failure] is shown when nothing changed. */
+    private fun mark(failure: TrackMessage, change: () -> Boolean) {
+        val s = session ?: return
+        if (locked) {
+            messageChannel.trySend(TrackMessage.LOCKED)
+            return
+        }
+        val before = s.doneCount
+        if (!change()) {
+            messageChannel.trySend(failure)
+            return
+        }
+        record(before)
+        timer.onActivity(clock())
+        requestSave()
+        publish()
     }
 
     fun undo() {
@@ -139,22 +175,6 @@ class TrackViewModel(
         timer.onActivity(clock())
         s.moveColumn(delta)
         persistPosition()
-        publish()
-    }
-
-    /** Ticks the rest of the current row and moves on to the next row. */
-    fun markRowDone() {
-        val s = session ?: return
-        val next = ReadingOrder.nextRow(s.currentRow, s.height, settings.startFromBottom)
-        val before = s.doneCount
-        if (s.markRowDone(s.currentRow, next) == 0) {
-            messageChannel.trySend(TrackMessage.NOTHING_TO_MARK)
-            return
-        }
-        record(before)
-        timer.onActivity(clock())
-        scrollToken++
-        requestSave()
         publish()
     }
 
@@ -221,13 +241,7 @@ class TrackViewModel(
         publish()
     }
 
-    fun cycleHighlight() = updateSettings { it.copy(highlight = it.highlight.next()) }
-
     fun toggleDimDone() = updateSettings { it.copy(dimDone = !it.dimDone) }
-
-    fun cycleDirection() = updateSettings { it.copy(direction = it.direction.next()) }
-
-    fun toggleStartFromBottom() = updateSettings { it.copy(startFromBottom = !it.startFromBottom) }
 
     fun toggleKeepScreenOn() = updateSettings { it.copy(keepScreenOn = !it.keepScreenOn) }
 

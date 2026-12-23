@@ -24,7 +24,6 @@ import com.example.stitchgrid.R
 import com.example.stitchgrid.domain.CraftType
 import com.example.stitchgrid.domain.settings.StartTool
 import com.example.stitchgrid.domain.settings.ThemeMode
-import com.example.stitchgrid.domain.tracking.ReadingDirection
 import com.example.stitchgrid.ui.AppTopBar
 import com.example.stitchgrid.ui.labelRes
 import com.example.stitchgrid.ui.track.GoalDialog
@@ -66,16 +65,6 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
             SectionTitle(stringResource(R.string.settings_tracker))
             SwitchRow(stringResource(R.string.settings_keep_awake), ui.tracking.keepScreenOn) { v -> viewModel.updateTracking { it.copy(keepScreenOn = v) } }
             SwitchRow(stringResource(R.string.settings_dim_done), ui.tracking.dimDone) { v -> viewModel.updateTracking { it.copy(dimDone = v) } }
-            ChoiceRow(
-                title = stringResource(R.string.settings_direction),
-                options = listOf(
-                    ReadingDirection.LEFT_TO_RIGHT to stringResource(R.string.direction_left_to_right),
-                    ReadingDirection.RIGHT_TO_LEFT to stringResource(R.string.direction_right_to_left),
-                    ReadingDirection.ALTERNATING to stringResource(R.string.direction_alternating),
-                ),
-                selected = ui.tracking.direction,
-                onSelect = viewModel::setDirection,
-            )
             ValueRow(
                 title = stringResource(R.string.goal_title),
                 value = if (ui.dailyGoal > 0) ui.dailyGoal.toString() else stringResource(R.string.settings_goal_off),

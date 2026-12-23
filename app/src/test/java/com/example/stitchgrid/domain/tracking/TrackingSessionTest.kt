@@ -179,4 +179,26 @@ class TrackingSessionTest {
         assertEquals(1, session.currentRow)
         assertEquals(0, session.doneCount)
     }
+
+    @Test
+    fun `moveTo only moves the highlight`() {
+        val s = TrackingSession(pattern())
+        s.moveTo(2, 1)
+        assertEquals(2, s.lastX)
+        assertEquals(1, s.currentRow)
+        assertEquals(0, s.doneCount)
+        s.moveTo(9, 9)
+        assertEquals(2, s.lastX)
+    }
+
+    @Test
+    fun `markColumnDone ticks the stitches of one column and can be undone`() {
+        val s = TrackingSession(pattern())
+        assertEquals(1, s.markColumnDone(0))
+        assertTrue(s.isDone(0, 0))
+        assertFalse(s.isDone(1, 0))
+        assertEquals(0, s.markColumnDone(0))
+        assertTrue(s.undo())
+        assertEquals(0, s.doneCount)
+    }
 }

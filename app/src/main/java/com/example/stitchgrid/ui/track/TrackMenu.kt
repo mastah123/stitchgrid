@@ -11,15 +11,13 @@ import com.example.stitchgrid.R
 
 /** What the tracker's three-dot menu can ask for. */
 class TrackMenuActions(
-    val onHighlight: () -> Unit,
     val onDimDone: () -> Unit,
-    val onDirection: () -> Unit,
-    val onStartFromBottom: () -> Unit,
     val onSymbols: () -> Unit,
     val onKeepAwake: () -> Unit,
     val onFit: () -> Unit,
     val onColorProgress: () -> Unit,
     val onGoal: () -> Unit,
+    val onLock: () -> Unit,
     val onNote: () -> Unit,
     val onPreview: () -> Unit,
     val onExport: () -> Unit,
@@ -34,16 +32,8 @@ fun ColumnScope.TrackMenuItems(state: TrackUiState, actions: TrackMenuActions, d
         dismiss()
         action()
     }
-    DropdownMenuItem(
-        text = { Text(stringResource(R.string.highlight_label, stringResource(settings.highlight.labelRes()))) },
-        onClick = run(actions.onHighlight),
-    )
-    DropdownMenuItem(
-        text = { Text(stringResource(R.string.direction_label, stringResource(settings.direction.labelRes()))) },
-        onClick = run(actions.onDirection),
-    )
     CheckItem(R.string.option_dim, settings.dimDone, run(actions.onDimDone))
-    CheckItem(R.string.option_from_bottom, settings.startFromBottom, run(actions.onStartFromBottom))
+    CheckItem(R.string.option_lock, state.locked, run(actions.onLock))
     CheckItem(R.string.option_symbols, settings.showSymbols, run(actions.onSymbols))
     CheckItem(R.string.option_keep_awake, settings.keepScreenOn, run(actions.onKeepAwake))
     DropdownMenuItem(

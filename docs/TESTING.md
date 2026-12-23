@@ -486,3 +486,10 @@ Test on a real device or emulator, in both light and dark mode.
 ## 1.27.2 Tracker arrows
 - Highlight set to Column or Both: left and right arrows move the column highlight; up and down move the row highlight; the canvas does not move or zoom.
 - Mark row done still moves on and centers the next row; the row note is in the tracker menu.
+
+## 1.28.0 Tracker marking
+- Tap the grid: only the row and column highlight move; nothing is marked.
+- Arrows move the highlight; the canvas stays still.
+- Check marks the highlighted cell (again unmarks it); row check and column check mark the rest of that row or column; undo reverts each.
+- Menu: no direction items; Lock is a checkbox; with lock on, the check buttons show "Touch lock is on".
+- Settings has no reading direction.

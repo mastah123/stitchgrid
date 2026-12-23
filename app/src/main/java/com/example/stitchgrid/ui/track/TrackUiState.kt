@@ -61,4 +61,4 @@ sealed interface TrackLoadState {
 }
 
 /** One-off results shown to the person as a short message. */
-enum class TrackMessage { SAVE_FAILED, NOTHING_TO_MARK }
+enum class TrackMessage { SAVE_FAILED, NOTHING_TO_MARK, NO_STITCH, LOCKED }

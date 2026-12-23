@@ -7,6 +7,14 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.28.0] - 2026-12-23
+
+### Changed
+- Tracker: tapping the grid only moves the highlight. The bottom bar has the arrows (up, down, left, right) and three check buttons: mark the highlighted cell, the row or the column done.
+- The row and column highlight are always shown; the highlight option is gone.
+- Reading direction and start-from-bottom are removed from the tracker menu and from Settings.
+- Touch lock moved to the three-dot menu and now blocks the check buttons.
+
 ## [1.27.2] - 2026-12-23
 
 ### Fixed

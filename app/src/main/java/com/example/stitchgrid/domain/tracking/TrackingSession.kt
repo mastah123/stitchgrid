@@ -106,9 +106,17 @@ class TrackingSession(pattern: Pattern, position: TrackPosition? = null) {
      */
     fun markRowDone(y: Int, nextRow: Int): Int {
         if (y !in 0 until height) return 0
-        val pending = (0 until width)
-            .map { y * width + it }
-            .filter { occupied[it] && !ProgressBits.isSet(progress, it) }
+        return markDone((0 until width).map { y * width + it }, nextRow)
+    }
+
+    /** Ticks every stitch in column [x] that is not done yet. Returns the number of cells ticked. */
+    fun markColumnDone(x: Int): Int {
+        if (x !in 0 until width) return 0
+        return markDone((0 until height).map { it * width + x }, currentRow)
+    }
+
+    private fun markDone(cells: List<Int>, nextRow: Int): Int {
+        val pending = cells.filter { occupied[it] && !ProgressBits.isSet(progress, it) }
         if (pending.isEmpty()) return 0
         for (index in pending) ProgressBits.set(progress, index, true)
         doneCount += pending.size
@@ -117,6 +125,15 @@ class TrackingSession(pattern: Pattern, position: TrackPosition? = null) {
         push(TickGroup(pending.toIntArray(), ticked = true, rowBefore = rowBefore, rowAfter = currentRow))
         revision++
         return pending.size
+    }
+
+    /** Moves the highlight to the cell at ([x], [y]) without ticking it. */
+    fun moveTo(x: Int, y: Int) {
+        if (x !in 0 until width || y !in 0 until height) return
+        lastX = x
+        lastY = y
+        currentRow = y
+        revision++
     }
 
     fun setRow(y: Int) {

@@ -7,7 +7,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import com.example.stitchgrid.domain.ProgressBits
-import com.example.stitchgrid.domain.tracking.HighlightMode
 import com.example.stitchgrid.ui.grid.GridColors
 import com.example.stitchgrid.ui.grid.PaletteVisuals
 import com.example.stitchgrid.ui.grid.VisibleCells
@@ -53,11 +52,8 @@ fun DrawScope.drawTrackingOverlay(
         drawCheckMarks(viewport, state, visuals, colors, range)
     }
 
-    val highlight = state.settings.highlight
-    val showRow = highlight == HighlightMode.ROW || highlight == HighlightMode.BOTH
-    val showColumn = highlight == HighlightMode.COLUMN || highlight == HighlightMode.BOTH
 
-    if (showRow && state.currentRow in 0 until gh) {
+    if (state.currentRow in 0 until gh) {
         val top = oy + state.currentRow * cell
         val rowWidth = gw * cell
         drawRect(colors.accent.copy(alpha = 0.18f), Offset(ox, top), Size(rowWidth, cell))
@@ -84,7 +80,7 @@ fun DrawScope.drawTrackingOverlay(
         }
     }
 
-    if (showColumn && state.lastX in 0 until gw) {
+    if (state.lastX in 0 until gw) {
         val left = ox + state.lastX * cell
         val columnHeight = gh * cell
         drawRect(colors.accent.copy(alpha = 0.18f), Offset(left, oy), Size(cell, columnHeight))

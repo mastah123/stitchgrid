@@ -9,6 +9,11 @@
     <string name="track_no_stitches">No stitches yet. Add some in the editor.</string>
 
     <!-- Row bar -->
+    <string name="message_no_stitch">No stitch at the highlight</string>
+    <string name="message_track_locked">Touch lock is on</string>
+    <string name="check_cell">Mark cell</string>
+    <string name="check_row">Mark row</string>
+    <string name="check_column">Mark column</string>
     <string name="column_left">Column left</string>
     <string name="column_right">Column right</string>
     <string name="row_up">Row up</string>
@@ -33,11 +38,11 @@
     <string name="direction_left_to_right">Left to right</string>
     <string name="direction_right_to_left">Right to left</string>
     <string name="direction_alternating">Alternating</string>
-    <string name="track_lock_hint">Touch lock is on: taps won’t mark stitches. Pan and zoom still work.</string>
+    <string name="track_lock_hint">Touch lock is on: the check buttons won’t mark stitches.</string>
     <string name="track_canvas_description">Pattern tracker, %1$d by %2$d cells. Tap a stitch to mark it done. Drag to pan, pinch to zoom.</string>
 
     <!-- Messages -->
-    <string name="message_row_nothing_to_mark">Nothing left to mark in this row</string>
+    <string name="message_row_nothing_to_mark">Nothing left to mark here</string>
     <string name="row_note_none">No note for this row</string>
     <string name="row_note_add">Add note</string>
     <string name="row_note_edit">Edit</string>

@@ -21,13 +21,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.text.style.TextOverflow
@@ -71,14 +69,14 @@ fun TrackRowInfo(state: TrackUiState, modifier: Modifier = Modifier) {
     }
 }
 
-/** Move the highlight (left, up, down, right), mark the row done and lock, as icons like the editor's bar. */
+/** Arrows move the highlight; the check buttons mark the cell, the row or the column done. */
 @Composable
 fun TrackBottomBar(
-    state: TrackUiState,
     onColumn: (Int) -> Unit,
     onRow: (Int) -> Unit,
-    onMarkRow: () -> Unit,
-    onLock: () -> Unit,
+    onCheckCell: () -> Unit,
+    onCheckRow: () -> Unit,
+    onCheckColumn: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -86,38 +84,31 @@ fun TrackBottomBar(
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .height(Dimens.BottomBarHeight)
-            .padding(horizontal = 8.dp),
+            .padding(horizontal = 4.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BarButton(painterResource(R.drawable.ic_arrow_left), R.string.column_left, false) { onColumn(-1) }
-        BarButton(painterResource(R.drawable.ic_arrow_up), R.string.row_up, false) { onRow(-1) }
-        BarButton(painterResource(R.drawable.ic_arrow_down), R.string.row_down, false) { onRow(1) }
-        BarButton(painterResource(R.drawable.ic_arrow_right), R.string.column_right, false) { onColumn(1) }
-        BarButton(rememberVectorPainter(Icons.Default.Check), R.string.row_mark_done, false, onMarkRow)
-        BarButton(painterResource(R.drawable.ic_lock), R.string.option_lock, state.locked, onLock)
+        BarButton(painterResource(R.drawable.ic_arrow_up), R.string.row_up) { onRow(-1) }
+        BarButton(painterResource(R.drawable.ic_arrow_down), R.string.row_down) { onRow(1) }
+        BarButton(painterResource(R.drawable.ic_arrow_left), R.string.column_left) { onColumn(-1) }
+        BarButton(painterResource(R.drawable.ic_arrow_right), R.string.column_right) { onColumn(1) }
+        BarButton(rememberVectorPainter(Icons.Default.Check), R.string.check_cell, onCheckCell)
+        BarButton(painterResource(R.drawable.ic_check_row), R.string.check_row, onCheckRow)
+        BarButton(painterResource(R.drawable.ic_check_column), R.string.check_column, onCheckColumn)
     }
 }
 
 @Composable
-private fun BarButton(icon: Painter, descriptionRes: Int, active: Boolean, onClick: () -> Unit) {
+private fun BarButton(icon: Painter, descriptionRes: Int, onClick: () -> Unit) {
     val description = stringResource(descriptionRes)
     Box(
         modifier = Modifier
-            .size(48.dp)
+            .size(44.dp)
             .clip(CircleShape)
-            .background(if (active) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
             .clickable(role = Role.Button, onClick = onClick)
-            .semantics {
-                contentDescription = description
-                selected = active
-            },
+            .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            painter = icon,
-            contentDescription = null,
-            tint = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Icon(painter = icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
