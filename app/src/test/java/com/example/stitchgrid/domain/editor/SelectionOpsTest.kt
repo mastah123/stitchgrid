@@ -113,7 +113,7 @@ class SelectionOpsTest {
     fun `region move takes only the region along`() {
         val region = Selection(0, 0, 1, 1, booleanArrayOf(false, true, false, true))
         val change = SelectionOps.move(cells, 4, 3, region, 2, 0)!!
-        assertArrayEquals(shortArrayOf(1, 0, 2, 0, 3, 0, 4, 0, 0, 0, 0, 5), apply(change.changes))
+        assertArrayEquals(shortArrayOf(1, 0, 0, 2, 3, 0, 0, 4, 0, 0, 0, 5), apply(change.changes))
         assertEquals(Selection(2, 0, 3, 1, booleanArrayOf(false, true, false, true)), change.selection)
     }
 
