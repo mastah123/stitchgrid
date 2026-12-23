@@ -11,6 +11,8 @@ import androidx.navigation.navArgument
 import com.example.stitchgrid.AppContainer
 import com.example.stitchgrid.R
 import com.example.stitchgrid.ui.details.PatternDetailsScreen
+import com.example.stitchgrid.ui.grid.editorViewKey
+import com.example.stitchgrid.ui.grid.trackViewKey
 import com.example.stitchgrid.ui.editor.EditorScreen
 import com.example.stitchgrid.ui.editor.EditorViewModel
 import com.example.stitchgrid.ui.details.PatternDetailsViewModel
@@ -100,6 +102,8 @@ fun AppNavHost(container: AppContainer) {
             )
             EditorScreen(
                 viewModel = viewModel,
+                viewStore = container.viewStates,
+                viewKey = editorViewKey(patternId),
                 onBack = { navController.popBackStack() },
                 onOpenTracker = { navController.navigate(Routes.track(patternId)) },
                 onOpenExport = { navController.navigate(Routes.export(patternId)) },
@@ -108,7 +112,7 @@ fun AppNavHost(container: AppContainer) {
         composable(Routes.SETTINGS) {
             val viewModel: SettingsViewModel = viewModel(
                 factory = simpleFactory {
-                    SettingsViewModel(container.settings, container.trackingStore, container.stitchLog, container.backupStore)
+                    SettingsViewModel(container.settings, container.trackingStore, container.backupStore)
                 },
             )
             SettingsScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
@@ -162,11 +166,13 @@ fun AppNavHost(container: AppContainer) {
             val patternId = entry.arguments?.getLong(Routes.ARG_ID) ?: return@composable
             val viewModel: TrackViewModel = viewModel(
                 factory = simpleFactory {
-                    TrackViewModel(container.patternRepository, container.trackingStore, patternId, stitchLog = container.stitchLog)
+                    TrackViewModel(container.patternRepository, container.trackingStore, patternId)
                 },
             )
             TrackScreen(
                 viewModel = viewModel,
+                viewStore = container.viewStates,
+                viewKey = trackViewKey(patternId),
                 onBack = { navController.popBackStack() },
                 onEdit = {
                     navController.navigate(Routes.editor(patternId)) { popUpTo(Routes.LIBRARY) }

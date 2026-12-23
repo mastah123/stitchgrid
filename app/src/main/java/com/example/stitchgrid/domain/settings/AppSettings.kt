@@ -15,7 +15,7 @@ data class AppSettings(
     val colorStripOpen: Boolean = true,
     val startTool: StartTool = StartTool.NONE,
     val theme: ThemeMode = ThemeMode.SYSTEM,
-    val defaultCraft: CraftType = CraftType.CROSS_STITCH,
+    val defaultCraft: CraftType = CraftType.PIXEL,
 )
 
 /** Where [AppSettings] are kept. */

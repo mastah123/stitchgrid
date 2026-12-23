@@ -12,12 +12,14 @@ import com.example.stitchgrid.data.backup.BackupService
 import com.example.stitchgrid.data.export.PatternExporter
 import com.example.stitchgrid.domain.backup.BackupStore
 import com.example.stitchgrid.ui.library.ThumbnailLoader
-import com.example.stitchgrid.data.SharedPrefsStitchLog
 import com.example.stitchgrid.data.SettingsRepository
 import com.example.stitchgrid.data.SharedPrefsSettingsStore
 import com.example.stitchgrid.data.SharedPrefsTrackingStore
+import com.example.stitchgrid.data.SharedPrefsViewStateStore
+import com.example.stitchgrid.domain.ViewStateStore
+import com.example.stitchgrid.ui.grid.editorViewKey
+import com.example.stitchgrid.ui.grid.trackViewKey
 import com.example.stitchgrid.data.ThreadPalettes
-import com.example.stitchgrid.domain.tracking.StitchLogStore
 import com.example.stitchgrid.domain.tracking.TrackingStore
 import com.example.stitchgrid.data.db.Migrations
 import com.example.stitchgrid.data.db.StitchGridDatabase
@@ -33,7 +35,8 @@ class AppContainer(context: Context) {
 
     val trackingStore: TrackingStore = SharedPrefsTrackingStore(context.applicationContext)
 
-    val stitchLog: StitchLogStore = SharedPrefsStitchLog(context.applicationContext)
+
+    val viewStates: ViewStateStore = SharedPrefsViewStateStore(context.applicationContext)
 
     val imageLoader: ImageFileLoader = ImageFileLoader(context.applicationContext)
 
@@ -44,6 +47,8 @@ class AppContainer(context: Context) {
         onDeleted = { id ->
             trackingStore.clearPosition(id)
             referenceStore.delete(id)
+            viewStates.clear(trackViewKey(id))
+            viewStates.clear(editorViewKey(id))
         },
     )
 

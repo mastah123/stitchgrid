@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
+import com.example.stitchgrid.domain.ViewState
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
@@ -25,6 +26,40 @@ class Viewport {
     var canvasSize by mutableStateOf(IntSize.Zero)
 
     private var minCellPx = 1f
+    private var pending: ViewState? = null
+
+    /** Sets a position to go back to the first time the canvas size is known. */
+    fun setPending(view: ViewState?) {
+        pending = view
+    }
+
+    /** The current zoom and scroll, or null while the canvas has no size yet. */
+    fun snapshot(): ViewState? {
+        if (canvasSize.width <= 0 || canvasSize.height <= 0 || cellPx <= 0f) return null
+        return ViewState(
+            cellPx = cellPx,
+            centerX = (canvasSize.width / 2f - offset.x) / cellPx,
+            centerY = (canvasSize.height / 2f - offset.y) / cellPx,
+        )
+    }
+
+    /**
+     * Goes back to the position given to [setPending], once. Returns false (and changes nothing)
+     * when there is none or the canvas has no size yet.
+     */
+    fun applyPending(gridWidth: Int, gridHeight: Int): Boolean {
+        val view = pending ?: return false
+        val fitted = fitCellPx(gridWidth, gridHeight) ?: return false
+        pending = null
+        minCellPx = max(1f, fitted * 0.5f)
+        cellPx = view.cellPx.coerceIn(minCellPx, MAX_CELL_PX)
+        offset = Offset(
+            canvasSize.width / 2f - view.centerX * cellPx,
+            canvasSize.height / 2f - view.centerY * cellPx,
+        )
+        clampOffset(gridWidth, gridHeight)
+        return true
+    }
 
     /** Fits the whole grid into the canvas and centers it. */
     fun fit(gridWidth: Int, gridHeight: Int) {

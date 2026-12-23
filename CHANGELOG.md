@@ -7,6 +7,21 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.29.0] - 2026-12-23
+
+### Added
+- The tracker and the editor remember zoom and position for each pattern and return to it when reopened.
+
+### Changed
+- Pixel is now first in the craft list and the default craft.
+- The editor's Track button is now an eye icon.
+- The tracker menu says "Edit note" when the row has a note.
+
+### Removed
+- The direction arrow in the highlighted row.
+- Daily goal and day streak (tracker header, tracker menu, Settings).
+- "My folders" in the library menu.
+
 ## [1.28.1] - 2026-12-23
 
 ### Fixed

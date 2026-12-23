@@ -60,24 +60,6 @@ fun DrawScope.drawTrackingOverlay(
         drawLine(colors.accent, Offset(ox, top), Offset(ox + rowWidth, top), strokeWidth = 2f)
         drawLine(colors.accent, Offset(ox, top + cell), Offset(ox + rowWidth, top + cell), strokeWidth = 2f)
 
-        // An arrow in the first cell of the row, pointing the way the row is worked.
-        val startX = if (state.movesRight) 0 else gw - 1
-        if (cell >= MIN_MARK_CELL_PX && startX in range.x0 until range.x1 && state.currentRow in range.y0 until range.y1) {
-            val left = ox + startX * cell
-            val arrow = Path().apply {
-                if (state.movesRight) {
-                    moveTo(left + cell * 0.25f, top + cell * 0.2f)
-                    lineTo(left + cell * 0.8f, top + cell * 0.5f)
-                    lineTo(left + cell * 0.25f, top + cell * 0.8f)
-                } else {
-                    moveTo(left + cell * 0.75f, top + cell * 0.2f)
-                    lineTo(left + cell * 0.2f, top + cell * 0.5f)
-                    lineTo(left + cell * 0.75f, top + cell * 0.8f)
-                }
-                close()
-            }
-            drawPath(arrow, colors.accent)
-        }
     }
 
     if (state.lastX in 0 until gw) {

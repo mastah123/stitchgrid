@@ -16,7 +16,6 @@ class TrackMenuActions(
     val onKeepAwake: () -> Unit,
     val onFit: () -> Unit,
     val onColorProgress: () -> Unit,
-    val onGoal: () -> Unit,
     val onLock: () -> Unit,
     val onNote: () -> Unit,
     val onPreview: () -> Unit,
@@ -42,7 +41,6 @@ fun ColumnScope.TrackMenuItems(state: TrackUiState, actions: TrackMenuActions, d
         },
         onClick = run(actions.onNote),
     )
-    DropdownMenuItem(text = { Text(stringResource(R.string.goal_title)) }, onClick = run(actions.onGoal))
     DropdownMenuItem(text = { Text(stringResource(R.string.color_progress_title)) }, onClick = run(actions.onColorProgress))
     DropdownMenuItem(text = { Text(stringResource(R.string.action_fit)) }, onClick = run(actions.onFit))
     HorizontalDivider()

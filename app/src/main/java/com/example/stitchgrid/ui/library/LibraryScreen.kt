@@ -158,10 +158,6 @@ fun LibraryScreen(
                         if (menuOpen) {
                             LibraryMenuPanel(
                                 onDismiss = { menuOpen = false },
-                                onFolders = {
-                                    menuOpen = false
-                                    showFilters = true
-                                },
                                 onSettings = {
                                     menuOpen = false
                                     onOpenSettings()

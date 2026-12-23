@@ -45,20 +45,10 @@
     <string name="message_row_nothing_to_mark">Nothing left to mark here</string>
     <string name="row_note_none">No note for this row</string>
     <string name="row_note_add">Add note</string>
-    <string name="row_note_edit">Edit</string>
+    <string name="row_note_edit">Edit note</string>
     <string name="row_note_title">Note for row %1$d</string>
     <string name="row_note_label">Note</string>
     <string name="color_progress_title">Color progress</string>
     <string name="color_progress_none">This pattern has no colors yet.</string>
     <string name="color_progress_count">%1$d / %2$d</string>
-    <string name="goal_title">Daily goal</string>
-    <string name="goal_hint">How many stitches you want to do each day. Leave empty for no goal. Counts all your patterns.</string>
-    <string name="goal_label">Stitches per day</string>
-    <string name="day_today">Today: %1$d stitches</string>
-    <string name="day_today_goal">Today: %1$d / %2$d stitches</string>
-    <string name="day_line">%1$s · %2$s</string>
-    <plurals name="day_streak">
-        <item quantity="one">%1$d day streak</item>
-        <item quantity="other">%1$d day streak</item>
-    </plurals>
 </resources>

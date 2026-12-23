@@ -9,8 +9,6 @@ import com.example.stitchgrid.domain.editor.GridPoint
 import com.example.stitchgrid.domain.tracking.ReadingOrder
 import com.example.stitchgrid.domain.tracking.RowNotes
 import com.example.stitchgrid.domain.tracking.StitchTimer
-import com.example.stitchgrid.domain.tracking.StitchLog
-import com.example.stitchgrid.domain.tracking.StitchLogStore
 import com.example.stitchgrid.domain.tracking.TrackPosition
 import com.example.stitchgrid.domain.tracking.TrackingSession
 import com.example.stitchgrid.domain.tracking.TrackingSettings
@@ -26,15 +24,12 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import java.util.TimeZone
 
 class TrackViewModel(
     private val repository: PatternRepository,
     private val store: TrackingStore,
     private val patternId: Long,
     private val clock: () -> Long = System::currentTimeMillis,
-    private val stitchLog: StitchLogStore? = null,
-    private val zoneOffset: (Long) -> Long = { TimeZone.getDefault().getOffset(it).toLong() },
 ) : ViewModel() {
 
     private var pattern: Pattern? = null
@@ -126,7 +121,6 @@ class TrackViewModel(
             messageChannel.trySend(failure)
             return
         }
-        record(before)
         timer.onActivity(clock())
         requestSave()
         publish()
@@ -137,8 +131,7 @@ class TrackViewModel(
         val rowBefore = s.currentRow
         val before = s.doneCount
         if (s.undo()) {
-            record(before)
-            timer.onActivity(clock())
+                timer.onActivity(clock())
             if (s.currentRow != rowBefore) scrollToken++
             requestSave()
             publish()
@@ -150,8 +143,7 @@ class TrackViewModel(
         val rowBefore = s.currentRow
         val before = s.doneCount
         if (s.redo()) {
-            record(before)
-            timer.onActivity(clock())
+                timer.onActivity(clock())
             if (s.currentRow != rowBefore) scrollToken++
             requestSave()
             publish()
@@ -214,26 +206,6 @@ class TrackViewModel(
         flushTime()
     }
 
-    // Daily goal
-
-    /** Sets the daily goal in stitches; 0 turns it off. */
-    fun setGoal(goal: Int) {
-        stitchLog?.setGoal(goal.coerceIn(0, StitchLog.MAX_GOAL))
-        publish()
-    }
-
-    /** Adds the change in done stitches since [before] to today's count. */
-    private fun record(before: Int) {
-        val s = session ?: return
-        val delta = s.doneCount - before
-        if (delta != 0) stitchLog?.add(today(), delta)
-    }
-
-    private fun today(): Long {
-        val now = clock()
-        return StitchLog.dayOf(now, zoneOffset(now))
-    }
-
     // Options
 
     fun toggleLock() {
@@ -289,9 +261,6 @@ class TrackViewModel(
                 shape = p.shape,
                 cellStyle = p.craftType.cellStyle(),
                 rowNotes = rowNotes,
-                todayCount = stitchLog?.counts()?.get(today()) ?: 0,
-                goal = stitchLog?.goal() ?: 0,
-                streak = stitchLog?.let { StitchLog.streak(it.counts(), today(), it.goal()) } ?: 0,
             ),
         )
     }

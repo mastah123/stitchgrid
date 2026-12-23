@@ -14,9 +14,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -26,13 +23,11 @@ import com.example.stitchgrid.domain.settings.StartTool
 import com.example.stitchgrid.domain.settings.ThemeMode
 import com.example.stitchgrid.ui.AppTopBar
 import com.example.stitchgrid.ui.labelRes
-import com.example.stitchgrid.ui.track.GoalDialog
 
 /** App options in groups: editor, tracker and app. Every change is saved at once. */
 @Composable
 fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
     val ui by viewModel.state.collectAsStateWithLifecycle()
-    var showGoal by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -65,10 +60,6 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
             SectionTitle(stringResource(R.string.settings_tracker))
             SwitchRow(stringResource(R.string.settings_keep_awake), ui.tracking.keepScreenOn) { v -> viewModel.updateTracking { it.copy(keepScreenOn = v) } }
             SwitchRow(stringResource(R.string.settings_dim_done), ui.tracking.dimDone) { v -> viewModel.updateTracking { it.copy(dimDone = v) } }
-            ValueRow(
-                title = stringResource(R.string.goal_title),
-                value = if (ui.dailyGoal > 0) ui.dailyGoal.toString() else stringResource(R.string.settings_goal_off),
-            ) { showGoal = true }
 
             HorizontalDivider()
             SectionTitle(stringResource(R.string.settings_app))
@@ -97,15 +88,5 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                 onSelect = viewModel::setReminderDays,
             )
         }
-    }
-    if (showGoal) {
-        GoalDialog(
-            initial = ui.dailyGoal,
-            onDismiss = { showGoal = false },
-            onSave = {
-                showGoal = false
-                viewModel.setDailyGoal(it)
-            },
-        )
     }
 }

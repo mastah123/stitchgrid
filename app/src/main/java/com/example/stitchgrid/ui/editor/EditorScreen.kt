@@ -29,11 +29,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.stitchgrid.R
+import com.example.stitchgrid.domain.ViewStateStore
 import com.example.stitchgrid.ui.grid.Viewport
+import com.example.stitchgrid.ui.grid.rememberSavedViewport
 
 @Composable
 fun EditorScreen(
     viewModel: EditorViewModel,
+    viewStore: ViewStateStore,
+    viewKey: String,
     onBack: () -> Unit,
     onOpenTracker: () -> Unit,
     onOpenExport: () -> Unit,
@@ -42,7 +46,7 @@ fun EditorScreen(
     val threadColors by viewModel.threadColors.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
-    val viewport = remember { Viewport() }
+    val viewport = rememberSavedViewport(viewStore, viewKey)
 
     var showAdd by rememberSaveable { mutableStateOf(false) }
     var showLayers by rememberSaveable { mutableStateOf(false) }
@@ -100,7 +104,7 @@ fun EditorScreen(
                 extraActions = {
                     if (ready?.craft?.tracking == true) {
                         IconButton(onClick = onOpenTracker) {
-                            Icon(painterResource(R.drawable.ic_track), contentDescription = stringResource(R.string.action_track))
+                            Icon(painterResource(R.drawable.ic_menu_eye), contentDescription = stringResource(R.string.action_track))
                         }
                     }
                 },

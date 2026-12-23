@@ -493,3 +493,13 @@ Test on a real device or emulator, in both light and dark mode.
 - Check marks the highlighted cell (again unmarks it); row check and column check mark the rest of that row or column; undo reverts each.
 - Menu: no direction items; Lock is a checkbox; with lock on, the check buttons show "Touch lock is on".
 - Settings has no reading direction.
+
+## 1.29.0 Remembered view and cleanup
+- [ ] Zoom and scroll in the tracker, go back to the library and open the pattern again: same zoom and position. Same in the editor. Close the app fully and reopen: still restored.
+- [ ] A pattern never opened before still fits (or focuses on the last position) as before. Menu > Fit still works.
+- [ ] No arrow in the first cell of the highlighted row; row and column highlight still show.
+- [ ] No daily goal or streak in the tracker header, tracker menu or Settings.
+- [ ] Row with a note: the tracker menu says "Edit note"; without a note it says "Add note".
+- [ ] Editor top bar: the Track button is an eye icon and opens the tracker.
+- [ ] New pattern and Settings: Pixel is first in the craft list and the default.
+- [ ] Library right menu has no "My folders"; Settings, Backup and Privacy remain.

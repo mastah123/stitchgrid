@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import com.example.stitchgrid.data.SettingsRepository
 import com.example.stitchgrid.domain.backup.BackupStore
 import com.example.stitchgrid.domain.settings.AppSettings
-import com.example.stitchgrid.domain.tracking.StitchLogStore
 import com.example.stitchgrid.domain.tracking.TrackingSettings
 import com.example.stitchgrid.domain.tracking.TrackingStore
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,7 +14,6 @@ import kotlinx.coroutines.flow.asStateFlow
 data class SettingsUiState(
     val app: AppSettings,
     val tracking: TrackingSettings,
-    val dailyGoal: Int,
     val reminderDays: Int,
 )
 
@@ -26,7 +24,6 @@ data class SettingsUiState(
 class SettingsViewModel(
     private val settings: SettingsRepository,
     private val trackingStore: TrackingStore,
-    private val stitchLog: StitchLogStore,
     private val backupStore: BackupStore,
 ) : ViewModel() {
     private val _state = MutableStateFlow(read())
@@ -35,7 +32,6 @@ class SettingsViewModel(
     private fun read() = SettingsUiState(
         app = settings.settings.value,
         tracking = trackingStore.loadSettings(),
-        dailyGoal = stitchLog.goal(),
         reminderDays = backupStore.reminderDays(),
     )
 
@@ -46,11 +42,6 @@ class SettingsViewModel(
 
     fun updateTracking(change: (TrackingSettings) -> TrackingSettings) {
         trackingStore.saveSettings(change(trackingStore.loadSettings()))
-        _state.value = read()
-    }
-
-    fun setDailyGoal(goal: Int) {
-        stitchLog.setGoal(goal.coerceAtLeast(0))
         _state.value = read()
     }
 

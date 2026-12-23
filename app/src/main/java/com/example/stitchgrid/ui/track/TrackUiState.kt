@@ -45,12 +45,6 @@ data class TrackUiState(
     val cellStyle: CellStyle = CellStyle.SQUARE,
     /** Notes by row index (starting at 0). */
     val rowNotes: Map<Int, String> = emptyMap(),
-    /** Stitches done today, over all patterns. */
-    val todayCount: Int = 0,
-    /** Daily goal in stitches; 0 when there is none. */
-    val goal: Int = 0,
-    /** Days in a row on which the goal (or any stitch, without a goal) was reached. */
-    val streak: Int = 0,
 )
 
 sealed interface TrackLoadState {
