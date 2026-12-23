@@ -508,3 +508,9 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] The launcher shows a dark pixel heart on a blush background, with one light cell, in round and square masks.
 - [ ] Android 13+: with themed icons on, the icon is a single-color heart that takes the wallpaper color.
 - [ ] The heart is not cut off by the mask.
+
+## 1.30.1 Resize canvas
+- [ ] Editor menu has "Resize canvas…" and no "Resize grid…".
+- [ ] The dialog shows Reset, Cancel and Save pinned at the bottom, above the system buttons, on a small phone and in landscape.
+- [ ] Drag edges or use − and +, then Save: the grid changes size and the pattern is kept.
+- [ ] Save is disabled until something changes.

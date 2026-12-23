@@ -51,7 +51,6 @@ fun EditorScreen(
     var showAdd by rememberSaveable { mutableStateOf(false) }
     var showLayers by rememberSaveable { mutableStateOf(false) }
     var editIndex by rememberSaveable { mutableStateOf<Int?>(null) }
-    var showResize by rememberSaveable { mutableStateOf(false) }
     var showCrop by rememberSaveable { mutableStateOf(false) }
     var showReplace by rememberSaveable { mutableStateOf(false) }
     var showReference by rememberSaveable { mutableStateOf(false) }
@@ -80,7 +79,6 @@ fun EditorScreen(
     val ready = (loadState as? EditorLoadState.Ready)?.ui
     val menuActions = EditorMenuActions(
             onExport = onOpenExport,
-            onResize = { showResize = true },
             onCrop = { showCrop = true },
             onReplaceColor = { showReplace = true },
             onReference = { showReference = true },
@@ -183,17 +181,6 @@ fun EditorScreen(
             onApply = { margins ->
                 showCrop = false
                 viewModel.crop(margins)
-            },
-        )
-    }
-    if (showResize && ready != null) {
-        ResizeDialog(
-            currentWidth = ready.width,
-            currentHeight = ready.height,
-            onDismiss = { showResize = false },
-            onResize = { w, h, ax, ay ->
-                showResize = false
-                viewModel.resize(w, h, ax, ay)
             },
         )
     }

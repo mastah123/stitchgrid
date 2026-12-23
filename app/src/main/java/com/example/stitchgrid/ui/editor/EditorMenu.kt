@@ -14,7 +14,6 @@ import com.example.stitchgrid.R
 /** What the editor's three-dot menu can do. */
 class EditorMenuActions(
     val onExport: () -> Unit,
-    val onResize: () -> Unit,
     val onCrop: () -> Unit,
     val onReplaceColor: () -> Unit,
     val onReference: () -> Unit,
@@ -30,7 +29,6 @@ class EditorMenuActions(
 @Composable
 fun ColumnScope.EditorMenuItems(state: EditorUiState, actions: EditorMenuActions, dismiss: () -> Unit) {
     MenuItem(stringResource(R.string.menu_export), dismiss = dismiss, onClick = actions.onExport)
-    MenuItem(stringResource(R.string.menu_resize), dismiss = dismiss, onClick = actions.onResize)
     MenuItem(stringResource(R.string.menu_crop), dismiss = dismiss, onClick = actions.onCrop)
     MenuItem(
         stringResource(R.string.menu_replace_color),

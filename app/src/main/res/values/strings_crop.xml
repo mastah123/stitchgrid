@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="crop_title">Crop canvas</string>
+    <string name="crop_title">Resize canvas</string>
     <string name="crop_size">New size: %1$d × %2$d cells. Drag the frame edges or use − and +.</string>
     <string name="crop_reset">Reset</string>
-    <string name="crop_apply">Apply</string>
+    <string name="crop_apply">Save</string>
 </resources>

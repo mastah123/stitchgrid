@@ -7,6 +7,17 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.30.1] - 2026-12-23
+
+### Changed
+- "Crop canvas" is now "Resize canvas"; its button says Save.
+
+### Removed
+- The separate "Resize grid" dialog (Resize canvas does the same, with a preview).
+
+### Fixed
+- The Save button of the resize dialog could be hidden behind the system bars; it is now pinned at the bottom.
+
 ## [1.30.0] - 2026-12-23
 
 ### Changed

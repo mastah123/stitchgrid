@@ -22,22 +22,15 @@
 
     <!-- Menu -->
     <string name="menu_more">More</string>
-    <string name="menu_resize">Resize grid…</string>
-    <string name="menu_crop">Crop canvas…</string>
+    <string name="menu_crop">Resize canvas…</string>
     <string name="menu_replace_color">Replace color…</string>
 
-    <!-- Resize dialog -->
-    <string name="resize_title">Resize grid</string>
-    <string name="resize_current">Now %1$d × %2$d cells</string>
-    <string name="resize_keep_horizontal">Keep horizontally</string>
-    <string name="resize_keep_vertical">Keep vertically</string>
+    <!-- Resize canvas dialog -->
     <string name="anchor_left">Left</string>
-    <string name="anchor_center">Center</string>
     <string name="anchor_right">Right</string>
     <string name="anchor_top">Top</string>
     <string name="anchor_bottom">Bottom</string>
     <string name="resize_shrink_warning">Stitches outside the new size are removed. Undo history is cleared.</string>
-    <string name="action_resize">Resize</string>
 
     <!-- Replace color dialog -->
     <string name="replace_title">Replace color</string>

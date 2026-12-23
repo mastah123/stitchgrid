@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 
@@ -49,38 +51,45 @@ fun CropDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.crop_title), style = MaterialTheme.typography.titleLarge)
-                Text(
-                    stringResource(R.string.crop_size, margins.newWidth(width), margins.newHeight(height)),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                CropPreview(
-                    width = width,
-                    height = height,
-                    cells = cells,
-                    palette = palette,
-                    margins = margins,
-                    onMargins = { margins = it },
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Stepper(R.string.anchor_left, CropSide.LEFT, margins, width, height, { margins = it }, Modifier.weight(1f))
-                    Stepper(R.string.anchor_right, CropSide.RIGHT, margins, width, height, { margins = it }, Modifier.weight(1f))
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Stepper(R.string.anchor_top, CropSide.TOP, margins, width, height, { margins = it }, Modifier.weight(1f))
-                    Stepper(R.string.anchor_bottom, CropSide.BOTTOM, margins, width, height, { margins = it }, Modifier.weight(1f))
-                }
-                if (margins.removes()) {
+            Column(modifier = Modifier.fillMaxSize().systemBarsPadding()) {
+                // Everything above the buttons scrolls or shrinks; the buttons never move.
+                Column(
+                    modifier = Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(stringResource(R.string.crop_title), style = MaterialTheme.typography.titleLarge)
                     Text(
-                        stringResource(R.string.resize_shrink_warning),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
+                        stringResource(R.string.crop_size, margins.newWidth(width), margins.newHeight(height)),
+                        style = MaterialTheme.typography.bodyMedium,
                     )
+                    CropPreview(
+                        width = width,
+                        height = height,
+                        cells = cells,
+                        palette = palette,
+                        margins = margins,
+                        onMargins = { margins = it },
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Stepper(R.string.anchor_left, CropSide.LEFT, margins, width, height, { margins = it }, Modifier.weight(1f))
+                        Stepper(R.string.anchor_right, CropSide.RIGHT, margins, width, height, { margins = it }, Modifier.weight(1f))
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Stepper(R.string.anchor_top, CropSide.TOP, margins, width, height, { margins = it }, Modifier.weight(1f))
+                        Stepper(R.string.anchor_bottom, CropSide.BOTTOM, margins, width, height, { margins = it }, Modifier.weight(1f))
+                    }
+                    if (margins.removes()) {
+                        Text(
+                            stringResource(R.string.resize_shrink_warning),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
                 }
+                HorizontalDivider()
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
