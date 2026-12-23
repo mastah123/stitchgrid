@@ -67,7 +67,7 @@ fun DrawScope.drawPreview(
 
     if (style == PreviewStyle.STITCH || style == PreviewStyle.FLAT) {
         val width = max(1.5f, cell * 0.14f)
-        for (b in pattern.backstitches) {
+        for (b in pattern.visibleBackstitches) {
             val color = colors.getOrNull(b.colorIndex) ?: continue
             drawLine(
                 color = color,

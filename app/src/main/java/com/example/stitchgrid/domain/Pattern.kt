@@ -39,6 +39,12 @@ class Pattern(
      */
     val layers: List<Layer> = emptyList(),
 ) {
+    /** Half and quarter stitches on visible layers: what to show, track and export. */
+    val visiblePartials: List<PartialStitch> get() = Layers.visiblePartials(partials, layers)
+
+    /** Backstitch lines on visible layers. */
+    val visibleBackstitches: List<Backstitch> get() = Layers.visibleBackstitches(backstitches, layers)
+
     init {
         require(width in PatternRules.MIN_SIZE..PatternRules.MAX_SIZE) { "Invalid width: $width" }
         require(height in PatternRules.MIN_SIZE..PatternRules.MAX_SIZE) { "Invalid height: $height" }

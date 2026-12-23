@@ -548,3 +548,12 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Editor, Half / quarter tool: all six choices (two Half, four quarter) are visible without scrolling, on two lines.
 - [ ] Draw a half stitch, a quarter stitch and a back stitch, open Layers: the selected layer's picture shows them; other layers' pictures show only their own full stitches.
 - [ ] The half, quarter and back stitches are still visible on the canvas and in the tracker.
+
+## 1.35.0 Stitches per layer, stitch icons
+- [ ] Half/quarter tool: a single card with six icons (two half, four quarter), selected one highlighted; long-press or screen reader gives the name. It does not cover more than one line of the canvas.
+- [ ] Draw a half stitch and a back stitch on layer 1, add layer 2 and draw others there. Hide layer 2: its half and back stitches disappear from the canvas; show it: they return.
+- [ ] Hide a layer, then open the tracker, Preview and Export: its half, quarter and back stitches are not shown, like its full stitches.
+- [ ] Layers panel: each picture shows that layer's own half, quarter and back stitches.
+- [ ] Delete a layer: its stitches go; the others keep theirs. Drag a layer to another position: its half/back stitches move with it (hide it to check).
+- [ ] Eraser on layer 2 does not remove half stitches drawn on layer 1; tapping a back stitch line only removes lines of the selected layer.
+- [ ] Older patterns: half and back stitches still show (they sit on the bottom layer).

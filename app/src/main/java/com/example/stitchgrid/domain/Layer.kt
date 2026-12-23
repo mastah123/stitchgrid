@@ -20,6 +20,14 @@ class Layer(
 
 /** Rules for stacks of layers. The first layer is the bottom one. */
 object Layers {
+    /** The half and quarter stitches on visible layers. Without layers everything is visible. */
+    fun visiblePartials(partials: List<PartialStitch>, layers: List<Layer>): List<PartialStitch> =
+        if (layers.all { it.visible }) partials else partials.filter { layers.getOrNull(it.layer)?.visible != false }
+
+    /** The backstitch lines on visible layers. Without layers everything is visible. */
+    fun visibleBackstitches(lines: List<Backstitch>, layers: List<Layer>): List<Backstitch> =
+        if (layers.all { it.visible }) lines else lines.filter { layers.getOrNull(it.layer)?.visible != false }
+
     const val MAX_LAYERS = 8
     const val MAX_NAME_LENGTH = 30
 

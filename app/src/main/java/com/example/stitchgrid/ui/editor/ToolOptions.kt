@@ -25,6 +25,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.stitchgrid.R
@@ -135,6 +137,8 @@ internal fun PillOption(
     enabled: Boolean = true,
     icon: (@Composable () -> Unit)? = null,
     iconSize: Dp = 24.dp,
+    showLabel: Boolean = true,
+    horizontalPadding: Dp = 14.dp,
 ) {
     val base = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     val tint = if (enabled) base else base.copy(alpha = 0.38f)
@@ -144,13 +148,14 @@ internal fun PillOption(
             .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(16.dp))
             .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 6.dp),
+            .semantics { if (!showLabel) contentDescription = label }
+            .padding(horizontal = horizontalPadding, vertical = 6.dp),
     ) {
         if (icon != null) {
             Box(modifier = Modifier.size(iconSize), contentAlignment = Alignment.Center) {
                 CompositionLocalProvider(LocalContentColor provides tint) { icon() }
             }
         }
-        Text(text = label, style = MaterialTheme.typography.labelMedium, color = tint)
+        if (showLabel) Text(text = label, style = MaterialTheme.typography.labelMedium, color = tint)
     }
 }

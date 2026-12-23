@@ -12,7 +12,7 @@
     <string name="layer_name_label">Layer name</string>
     <string name="layer_delete_title">Delete this layer?</string>
     <string name="layer_delete_body">Everything on the layer is removed. This can not be undone.</string>
-    <string name="layers_hint">Drawing goes on the selected layer. Press and hold a layer, then drag it to change the order. Colors, half, quarter and back stitches are shared by all layers; they show on the selected layer.</string>
+    <string name="layers_hint">Drawing goes on the selected layer. Press and hold a layer, then drag it to change the order. Colors are shared by all layers.</string>
     <string name="message_layer_locked">This layer is locked or hidden.</string>
     <string name="message_layer_limit">At most %1$d layers.</string>
     <string name="message_layer_last">A pattern needs at least one layer.</string>

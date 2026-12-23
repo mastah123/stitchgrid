@@ -79,7 +79,7 @@ class ChartDrawer(private val pattern: Pattern, private val showSymbols: Boolean
 
     private fun drawPartials(canvas: Canvas, tile: ChartLayout.Tile, cell: Float) {
         stitchPaint.strokeWidth = max(1.5f, cell * 0.18f)
-        for (p in pattern.partials) {
+        for (p in pattern.visiblePartials) {
             if (p.x !in tile.x0 until tile.x1 || p.y !in tile.y0 until tile.y1) continue
             val color = pattern.palette.getOrNull(p.colorIndex) ?: continue
             val l = p.x * cell
@@ -105,7 +105,7 @@ class ChartDrawer(private val pattern: Pattern, private val showSymbols: Boolean
     }
 
     private fun drawBackstitches(canvas: Canvas, cell: Float) {
-        for (b in pattern.backstitches) {
+        for (b in pattern.visibleBackstitches) {
             val color = pattern.palette.getOrNull(b.colorIndex) ?: continue
             stitchPaint.color = 0x99000000.toInt()
             stitchPaint.strokeWidth = max(1.5f, cell * 0.12f) + 2f

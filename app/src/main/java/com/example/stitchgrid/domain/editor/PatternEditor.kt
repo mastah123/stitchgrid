@@ -44,6 +44,9 @@ class PatternEditor(pattern: Pattern, initialCells: ShortArray = pattern.cells) 
     var backstitches: List<Backstitch> = pattern.backstitches
         private set
 
+    /** The layer new half, quarter and back stitches are put on. */
+    var drawLayer: Int = 0
+
     private val history = EditHistory()
     private var stroke: Stroke? = null
 
@@ -179,7 +182,7 @@ class PatternEditor(pattern: Pattern, initialCells: ShortArray = pattern.cells) 
         var next = s.startBackstitches
         if (x != s.anchorX || y != s.anchorY) {
             for (line in StitchLists.backstitchVariants(s.anchorX, s.anchorY, x, y, s.value - 1, width, height, s.mirror)) {
-                next = StitchLists.withBackstitch(next, line)
+                next = StitchLists.withBackstitch(next, line.copy(layer = drawLayer))
             }
         }
         backstitches = next
@@ -194,8 +197,10 @@ class PatternEditor(pattern: Pattern, initialCells: ShortArray = pattern.cells) 
      */
     fun removeBackstitchNear(fx: Double, fy: Double): Boolean {
         cancelStroke()
-        val index = StitchLists.nearestBackstitch(backstitches, fx, fy)
-        if (index < 0) return false
+        val mine = backstitches.withIndex().filter { it.value.layer == drawLayer }
+        val nearest = StitchLists.nearestBackstitch(mine.map { it.value }, fx, fy)
+        if (nearest < 0) return false
+        val index = mine[nearest].index
         val before = backstitches
         backstitches = before.filterIndexed { i, _ -> i != index }
         history.push(
@@ -352,7 +357,7 @@ class PatternEditor(pattern: Pattern, initialCells: ShortArray = pattern.cells) 
         for (p in points) {
             if (!inBounds(p.x, p.y)) continue
             for (stitch in StitchLists.partialVariants(p.x, p.y, s.kind, s.value - 1, width, height, s.mirror)) {
-                next = StitchLists.withPartial(next, stitch)
+                next = StitchLists.withPartial(next, stitch.copy(layer = drawLayer))
             }
         }
         if (next !== partials) {
@@ -362,8 +367,9 @@ class PatternEditor(pattern: Pattern, initialCells: ShortArray = pattern.cells) 
     }
 
     private fun erasePartials(x: Int, y: Int) {
-        val next = StitchLists.withoutPartialsAt(partials, x, y)
-        if (next !== partials) {
+        // Only the stitches of the layer being edited are erased.
+        val next = partials.filterNot { it.x == x && it.y == y && it.layer == drawLayer }
+        if (next.size != partials.size) {
             partials = next
             revision++
         }

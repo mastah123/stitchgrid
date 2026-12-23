@@ -498,6 +498,7 @@ class EditorViewModel(
         layers = pattern.layers.ifEmpty { listOf(Layer(Layers.defaultName(1), cells = pattern.cells.copyOf())) }
         activeLayer = activeLayer.coerceIn(layers.indices)
         val next = PatternEditor(pattern, layers[activeLayer].cells)
+        next.drawLayer = activeLayer
         editor = next
         selection = SelectionController(next, selection?.clipboard)
         if (selectedColor !in pattern.palette.indices) selectedColor = if (pattern.palette.isEmpty()) -1 else 0
@@ -512,8 +513,8 @@ class EditorViewModel(
                 height = e.height,
                 cells = displayCells(e),
                 palette = e.palette,
-                partials = e.partials,
-                backstitches = e.backstitches,
+                partials = Layers.visiblePartials(e.partials, layers),
+                backstitches = Layers.visibleBackstitches(e.backstitches, layers),
                 partialKind = partialKind,
                 selectedColor = selectedColor,
                 tool = tool,
@@ -537,7 +538,14 @@ class EditorViewModel(
                 shape = shape,
                 cellStyle = craft.cellStyle(),
                 layers = layers.mapIndexed { i, l ->
-                    LayerInfo(l.name, l.visible, l.locked, if (i == activeLayer) e.cells else l.cells)
+                    LayerInfo(
+                        l.name,
+                        l.visible,
+                        l.locked,
+                        if (i == activeLayer) e.cells else l.cells,
+                        e.partials.filter { it.layer == i },
+                        e.backstitches.filter { it.layer == i },
+                    )
                 },
                 activeLayer = activeLayer,
             ),
@@ -555,8 +563,17 @@ class EditorViewModel(
     /** Everything that has to be written for the current design. */
     private class Pending(val snapshot: DesignSnapshot, val cells: ShortArray, val layers: List<Layer>)
 
-    private fun pending(e: PatternEditor, stack: List<Layer> = currentLayers(e)): Pending {
-        val snapshot = e.snapshot()
+    /** [stitchLayer] says where half, quarter and back stitches go when layers are deleted or moved. */
+    private fun pending(e: PatternEditor, stack: List<Layer> = currentLayers(e), stitchLayer: ((Int) -> Int?)? = null): Pending {
+        var snapshot = e.snapshot()
+        if (stitchLayer != null) {
+            snapshot = DesignSnapshot(
+                snapshot.palette,
+                snapshot.cells,
+                snapshot.partials.mapNotNull { p -> stitchLayer(p.layer)?.let { p.copy(layer = it) } },
+                snapshot.backstitches.mapNotNull { b -> stitchLayer(b.layer)?.let { b.copy(layer = it) } },
+            )
+        }
         return Pending(snapshot, Layers.composite(stack, e.cells.size), Layers.storable(stack))
     }
 
@@ -605,12 +622,12 @@ class EditorViewModel(
     fun deleteLayer(index: Int) {
         val e = active() ?: return
         val next = LayerOps.delete(LayerStack(currentLayers(e), activeLayer), index)
-        if (next == null) messageChannel.trySend(EditorMessage.LAYER_LAST) else restack(next)
+        if (next == null) messageChannel.trySend(EditorMessage.LAYER_LAST) else restack(next, LayerOps.layerAfterDelete(index))
     }
 
     fun moveLayer(index: Int, delta: Int) {
         val e = active() ?: return
-        LayerOps.move(LayerStack(currentLayers(e), activeLayer), index, delta)?.let { restack(it) }
+        LayerOps.move(LayerStack(currentLayers(e), activeLayer), index, delta)?.let { restack(it, LayerOps.layerAfterMove(index, index + delta)) }
     }
 
     fun toggleLayerVisible(index: Int) = changeLayer(index) { it.copy(visible = !it.visible) }
@@ -633,9 +650,9 @@ class EditorViewModel(
      * Saves a new stack, then reloads the editor on its active layer. Undo history starts again,
      * because it belongs to the cells of one layer.
      */
-    private fun restack(next: LayerStack) {
+    private fun restack(next: LayerStack, stitchLayer: ((Int) -> Int?)? = null) {
         val e = active() ?: return
-        val pending = pending(e, next.layers)
+        val pending = pending(e, next.layers, stitchLayer)
         busy = true
         viewModelScope.launch {
             try {

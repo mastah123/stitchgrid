@@ -30,9 +30,9 @@ object ShoppingList {
         val full = IntArray(pattern.palette.size)
         for (v in pattern.cells) if (v > 0 && v <= full.size) full[v - 1]++
         val partial = IntArray(pattern.palette.size)
-        for (p in pattern.partials) if (p.colorIndex in partial.indices) partial[p.colorIndex]++
+        for (p in pattern.visiblePartials) if (p.colorIndex in partial.indices) partial[p.colorIndex]++
         val back = DoubleArray(pattern.palette.size)
-        for (b in pattern.backstitches) {
+        for (b in pattern.visibleBackstitches) {
             if (b.colorIndex in back.indices) back[b.colorIndex] += hypot((b.x2 - b.x1).toDouble(), (b.y2 - b.y1).toDouble())
         }
         return pattern.palette.indices

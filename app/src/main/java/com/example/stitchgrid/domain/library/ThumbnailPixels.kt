@@ -19,7 +19,7 @@ object ThumbnailPixels {
     fun render(pattern: Pattern, target: Int = DEFAULT_SIZE): Thumbnail {
         val scale = (target / maxOf(pattern.width, pattern.height)).coerceAtLeast(1)
         val partialColor = HashMap<Int, Int>()
-        for (p in pattern.partials) {
+        for (p in pattern.visiblePartials) {
             if (p.x in 0 until pattern.width && p.y in 0 until pattern.height && p.colorIndex in pattern.palette.indices) {
                 partialColor.putIfAbsent(p.y * pattern.width + p.x, opaque(pattern.palette[p.colorIndex].argb))
             }

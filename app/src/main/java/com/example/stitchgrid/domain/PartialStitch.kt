@@ -41,4 +41,6 @@ data class PartialStitch(
     val y: Int,
     val kind: PartialKind,
     val colorIndex: Int,
+    /** The layer this stitch belongs to (0 is the bottom layer). */
+    val layer: Int = 0,
 )

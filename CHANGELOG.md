@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.35.0] - 2026-12-24
+
+### Changed
+- Half, quarter and back stitches now belong to the layer they were drawn on: hiding a layer hides them too (editor, tracker, preview, export, shopping list), and each layer's picture shows its own. Deleting or reordering layers moves them along. Eraser and back stitch removal only touch the layer being edited.
+- The half/quarter stitch choices are six icons in a card like the other tool options (they took three lines before).
+
 ## [1.34.0] - 2026-12-23
 
 ### Changed

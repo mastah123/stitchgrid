@@ -38,7 +38,7 @@ object StitchLists {
     /** Adds [stitch], replacing a stitch of the same kind in the same cell. */
     fun withPartial(list: List<PartialStitch>, stitch: PartialStitch): List<PartialStitch> {
         if (stitch in list) return list
-        return list.filterNot { it.x == stitch.x && it.y == stitch.y && it.kind == stitch.kind } + stitch
+        return list.filterNot { it.x == stitch.x && it.y == stitch.y && it.kind == stitch.kind && it.layer == stitch.layer } + stitch
     }
 
     fun withoutPartialsAt(list: List<PartialStitch>, x: Int, y: Int): List<PartialStitch> =
@@ -105,7 +105,7 @@ object StitchLists {
     }
 
     private fun sameLine(a: Backstitch, b: Backstitch): Boolean {
-        if (a.colorIndex != b.colorIndex) return false
+        if (a.colorIndex != b.colorIndex || a.layer != b.layer) return false
         val forward = a.x1 == b.x1 && a.y1 == b.y1 && a.x2 == b.x2 && a.y2 == b.y2
         val backward = a.x1 == b.x2 && a.y1 == b.y2 && a.x2 == b.x1 && a.y2 == b.y1
         return forward || backward

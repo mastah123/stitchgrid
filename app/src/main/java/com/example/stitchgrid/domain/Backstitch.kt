@@ -15,4 +15,6 @@ data class Backstitch(
     val y2: Int,
     val colorIndex: Int,
     val done: Boolean = false,
+    /** The layer this line belongs to (0 is the bottom layer). */
+    val layer: Int = 0,
 )

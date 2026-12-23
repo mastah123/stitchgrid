@@ -39,6 +39,25 @@ object LayerOps {
         return LayerStack(Layers.move(stack.layers, index, target), active)
     }
 
+    /** Where the stitches of each layer go after layer [index] is deleted: null for the deleted one. */
+    fun layerAfterDelete(index: Int): (Int) -> Int? = { layer ->
+        when {
+            layer == index -> null
+            layer > index -> layer - 1
+            else -> layer
+        }
+    }
+
+    /** Where the stitches of each layer go after layer [from] is moved to position [to]. */
+    fun layerAfterMove(from: Int, to: Int): (Int) -> Int? = { layer ->
+        when {
+            layer == from -> to
+            from < to && layer in (from + 1)..to -> layer - 1
+            from > to && layer in to until from -> layer + 1
+            else -> layer
+        }
+    }
+
     private fun nextNumber(layers: List<Layer>): Int {
         var n = layers.size + 1
         while (layers.any { it.name == Layers.defaultName(n) }) n++

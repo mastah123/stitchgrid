@@ -161,15 +161,13 @@ private val PANEL_WIDTH = 340.dp
 private val THUMB_SIZE = 48.dp
 
 /**
- * A small picture of one layer's own stitches on a light background. Half, quarter and back
- * stitches belong to the whole pattern, not to one layer, so they are drawn on the selected
- * layer's picture ([withLines]).
+ * A small picture of one layer's own stitches (full, half, quarter and back stitches) on a light
+ * background.
  */
 @Composable
 private fun LayerThumbnail(
     state: EditorUiState,
-    cells: ShortArray,
-    withLines: Boolean,
+    layer: LayerInfo,
     revision: Int,
     modifier: Modifier = Modifier,
 ) {
@@ -193,7 +191,7 @@ private fun LayerThumbnail(
             val top = (size.height - cell * height) / 2f
             for (y in 0 until height) {
                 for (x in 0 until width) {
-                    val value = cells.getOrNull(y * width + x)?.toInt() ?: 0
+                    val value = layer.cells.getOrNull(y * width + x)?.toInt() ?: 0
                     if (value <= 0) continue
                     val color = palette.getOrNull(value - 1) ?: continue
                     drawRect(
@@ -203,9 +201,8 @@ private fun LayerThumbnail(
                     )
                 }
             }
-            if (!withLines) return@Canvas
             val partialWidth = maxOf(1f, cell * 0.25f)
-            for (p in state.partials) {
+            for (p in layer.partials) {
                 val color = palette.getOrNull(p.colorIndex) ?: continue
                 val (a, b) = partialEnds(p.kind)
                 drawLine(
@@ -216,7 +213,7 @@ private fun LayerThumbnail(
                 )
             }
             val lineWidth = maxOf(1f, cell * 0.2f)
-            for (b in state.backstitches) {
+            for (b in layer.backstitches) {
                 val color = palette.getOrNull(b.colorIndex) ?: continue
                 drawLine(
                     Color(color.argb),
@@ -327,7 +324,7 @@ private fun DraggableLayerList(
                 description = stringResource(if (layer.visible) R.string.layer_hide else R.string.layer_show),
                 on = layer.visible,
             ) { onVisible(index) }
-            LayerThumbnail(state, layer.cells, selected, state.revision, Modifier.alpha(if (layer.visible) 1f else 0.4f))
+            LayerThumbnail(state, layer, state.revision, Modifier.alpha(if (layer.visible) 1f else 0.4f))
             Text(
                 layer.name,
                 style = MaterialTheme.typography.bodyLarge,
