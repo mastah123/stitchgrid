@@ -196,7 +196,6 @@ private fun TrackBody(state: TrackUiState, viewModel: TrackViewModel, viewport: 
             TrackRowInfo(state, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp))
         }
         TrackBottomBar(
-            state = state,
             onColumn = viewModel::moveColumn,
             onRow = viewModel::moveRow,
             onCheckCell = viewModel::checkCell,

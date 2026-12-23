@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.28.1] - 2026-12-23
+
+### Fixed
+- Build error in the tracker screen (a leftover `state` argument on the bottom bar).
+
 ## [1.28.0] - 2026-12-23
 
 ### Changed
