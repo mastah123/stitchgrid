@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.33.1] - 2026-12-23
+
+### Fixed
+- Build error in the replace color dialog (the "Replace" color row passed its selection callback as a trailing lambda).
+
 ## [1.33.0] - 2026-12-23
 
 ### Added

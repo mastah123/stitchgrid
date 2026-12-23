@@ -63,7 +63,7 @@ fun ReplaceColorDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.replace_from), style = MaterialTheme.typography.labelLarge)
-                ColorChoices(palette, from) { from = it }
+                ColorChoices(palette, from, onSelect = { from = it })
                 Text(stringResource(R.string.replace_to), style = MaterialTheme.typography.labelLarge)
                 ColorChoices(palette, if (toCustom) -1 else to, { to = it; toCustom = false }) {
                     CustomSwatch(custom, toCustom) { showPicker = true }
