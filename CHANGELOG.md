@@ -7,6 +7,13 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.34.0] - 2026-12-23
+
+### Changed
+- Tracker: the row card says "Row 14 of 44" without an arrow.
+- Half/quarter stitch choices wrap onto two lines so all six are visible (they used to run off the screen).
+- Layers panel: the selected layer's picture also shows half, quarter and back stitches (they belong to the whole pattern, not to one layer).
+
 ## [1.33.1] - 2026-12-23
 
 ### Fixed

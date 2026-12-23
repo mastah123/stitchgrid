@@ -61,6 +61,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.stitchgrid.R
 import com.example.stitchgrid.domain.Layers
+import com.example.stitchgrid.ui.grid.partialEnds
 
 /** What the layer panel can ask the editor to do. */
 class LayerActions(
@@ -159,9 +160,19 @@ fun LayersSheet(state: EditorUiState, actions: LayerActions, onDismiss: () -> Un
 private val PANEL_WIDTH = 340.dp
 private val THUMB_SIZE = 48.dp
 
-/** A small picture of one layer's own stitches on a light background. */
+/**
+ * A small picture of one layer's own stitches on a light background. Half, quarter and back
+ * stitches belong to the whole pattern, not to one layer, so they are drawn on the selected
+ * layer's picture ([withLines]).
+ */
 @Composable
-private fun LayerThumbnail(state: EditorUiState, cells: ShortArray, revision: Int, modifier: Modifier = Modifier) {
+private fun LayerThumbnail(
+    state: EditorUiState,
+    cells: ShortArray,
+    withLines: Boolean,
+    revision: Int,
+    modifier: Modifier = Modifier,
+) {
     val palette = state.palette
     val width = state.width
     val height = state.height
@@ -191,6 +202,28 @@ private fun LayerThumbnail(state: EditorUiState, cells: ShortArray, revision: In
                         Size(cell + 0.5f, cell + 0.5f),
                     )
                 }
+            }
+            if (!withLines) return@Canvas
+            val partialWidth = maxOf(1f, cell * 0.25f)
+            for (p in state.partials) {
+                val color = palette.getOrNull(p.colorIndex) ?: continue
+                val (a, b) = partialEnds(p.kind)
+                drawLine(
+                    Color(color.argb),
+                    Offset(left + (p.x + a.first) * cell, top + (p.y + a.second) * cell),
+                    Offset(left + (p.x + b.first) * cell, top + (p.y + b.second) * cell),
+                    strokeWidth = partialWidth,
+                )
+            }
+            val lineWidth = maxOf(1f, cell * 0.2f)
+            for (b in state.backstitches) {
+                val color = palette.getOrNull(b.colorIndex) ?: continue
+                drawLine(
+                    Color(color.argb),
+                    Offset(left + b.x1 * cell, top + b.y1 * cell),
+                    Offset(left + b.x2 * cell, top + b.y2 * cell),
+                    strokeWidth = lineWidth,
+                )
             }
         }
     }
@@ -294,7 +327,7 @@ private fun DraggableLayerList(
                 description = stringResource(if (layer.visible) R.string.layer_hide else R.string.layer_show),
                 on = layer.visible,
             ) { onVisible(index) }
-            LayerThumbnail(state, layer.cells, state.revision, Modifier.alpha(if (layer.visible) 1f else 0.4f))
+            LayerThumbnail(state, layer.cells, selected, state.revision, Modifier.alpha(if (layer.visible) 1f else 0.4f))
             Text(
                 layer.name,
                 style = MaterialTheme.typography.bodyLarge,

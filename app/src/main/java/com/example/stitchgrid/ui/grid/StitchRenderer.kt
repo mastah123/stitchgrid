@@ -58,7 +58,7 @@ fun DrawScope.drawBackstitches(
 }
 
 /** Start and end of the stitch line inside a cell, as fractions of the cell size. */
-private fun partialEnds(kind: PartialKind): Pair<Pair<Float, Float>, Pair<Float, Float>> {
+internal fun partialEnds(kind: PartialKind): Pair<Pair<Float, Float>, Pair<Float, Float>> {
     val near = INSET
     val far = 1f - INSET
     val mid = 0.5f

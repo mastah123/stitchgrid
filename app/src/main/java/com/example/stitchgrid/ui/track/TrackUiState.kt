@@ -26,7 +26,6 @@ data class TrackUiState(
     val percent: Int,
     val currentRow: Int,
     val rowNumber: Int,
-    val movesRight: Boolean,
     val lastX: Int,
     val settings: TrackingSettings,
     val locked: Boolean,

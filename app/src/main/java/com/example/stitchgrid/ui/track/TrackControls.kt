@@ -36,11 +36,7 @@ import com.example.stitchgrid.ui.Dimens
 /** The current row and its note, shown as a small card over the canvas. */
 @Composable
 fun TrackRowInfo(state: TrackUiState, modifier: Modifier = Modifier) {
-    val rowLabel = stringResource(
-        if (state.movesRight) R.string.row_label_right else R.string.row_label_left,
-        state.rowNumber,
-        state.height,
-    )
+    val rowLabel = stringResource(R.string.row_label, state.rowNumber, state.height)
     val note = state.rowNotes[state.currentRow]
     Surface(
         shape = MaterialTheme.shapes.large,

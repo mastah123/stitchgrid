@@ -247,7 +247,6 @@ class TrackViewModel(
                 percent = s.percent,
                 currentRow = s.currentRow,
                 rowNumber = rowNumber,
-                movesRight = ReadingOrder.movesRight(rowNumber, settings.direction),
                 lastX = s.lastX,
                 settings = settings,
                 locked = locked,

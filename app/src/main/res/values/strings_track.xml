@@ -20,8 +20,7 @@
     <string name="row_down">Row down</string>
     <string name="row_previous">Previous</string>
     <string name="row_next">Next</string>
-    <string name="row_label_right">Row %1$d of %2$d →</string>
-    <string name="row_label_left">Row %1$d of %2$d ←</string>
+    <string name="row_label">Row %1$d of %2$d</string>
 
     <!-- Actions and options -->
     <string name="row_mark_done">Mark row done</string>

@@ -542,3 +542,9 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Layers: each row has eye, picture, name, rename, delete, lock. Press and hold a row, drag up or down: other rows make room; lift the finger and the order changes (and the selected layer stays selected).
 - [ ] A short drag without holding scrolls the panel instead.
 - [ ] Select bar rows: all, none, fill, invert, copy, paste, delete / rotate, flip H, flip V, left, right, up, down.
+
+## 1.34.0 Row label, stitch options, layer pictures
+- [ ] Tracker: the card at the top reads "Row N of M" with no arrow.
+- [ ] Editor, Half / quarter tool: all six choices (two Half, four quarter) are visible without scrolling, on two lines.
+- [ ] Draw a half stitch, a quarter stitch and a back stitch, open Layers: the selected layer's picture shows them; other layers' pictures show only their own full stitches.
+- [ ] The half, quarter and back stitches are still visible on the canvas and in the tracker.
