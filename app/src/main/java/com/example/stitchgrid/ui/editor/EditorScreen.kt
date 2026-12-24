@@ -13,7 +13,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -53,6 +55,7 @@ fun EditorScreen(
     var editIndex by rememberSaveable { mutableStateOf<Int?>(null) }
     var showCrop by rememberSaveable { mutableStateOf(false) }
     var showReplace by rememberSaveable { mutableStateOf(false) }
+    var showClear by rememberSaveable { mutableStateOf(false) }
     var showReference by rememberSaveable { mutableStateOf(false) }
     var stripExpanded by rememberSaveable { mutableStateOf(viewModel.startWithStripOpen) }
     val selectionActions = remember(viewModel) {
@@ -89,6 +92,9 @@ fun EditorScreen(
             onNumbers = viewModel::toggleNumbers,
             onGrid = viewModel::toggleGrid,
             onFit = { ready?.let { viewport.fit(it.width, it.height) } },
+            onCenter = viewModel::centerContent,
+            onClear = { showClear = true },
+            onLock = viewModel::toggleCanvasLock,
     )
 
     Scaffold(
@@ -195,6 +201,20 @@ fun EditorScreen(
             onStretch = viewModel::setReferenceStretch,
             onRemove = viewModel::removeReference,
             onDismiss = { showReference = false },
+        )
+    }
+    if (showClear) {
+        AlertDialog(
+            onDismissRequest = { showClear = false },
+            title = { Text(stringResource(R.string.clear_title)) },
+            text = { Text(stringResource(R.string.clear_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showClear = false
+                    viewModel.clearLayer()
+                }) { Text(stringResource(R.string.clear_confirm)) }
+            },
+            dismissButton = { TextButton(onClick = { showClear = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
     if (showReplace && ready != null && ready.palette.isNotEmpty()) {

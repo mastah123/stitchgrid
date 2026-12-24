@@ -66,6 +66,7 @@ class EditorViewModel(
     private var toolActive = settings.startTool != StartTool.NONE
     private var toolBeforePicker = Tool.PENCIL
     private var wandWhole = false
+    private var canvasLocked = false
     private var mirror = MirrorMode.NONE
     private var tiles = 1
     private var filledShapes = false
@@ -231,7 +232,7 @@ class EditorViewModel(
 
     fun beginStroke(touch: GridTouch) {
         val e = active() ?: return
-        if (!canEdit()) return
+        if (!tool.isSelect && tool != Tool.EYEDROPPER && !canEdit()) return
         val x = touch.x
         val y = touch.y
         if (tool.isSelect) {
@@ -437,6 +438,41 @@ class EditorViewModel(
 
     // Whole-pattern changes
 
+    /** Locks or unlocks the canvas: while locked nothing can be drawn or changed, but it can still be moved and zoomed. */
+    fun toggleCanvasLock() {
+        canvasLocked = !canvasLocked
+        if (canvasLocked) cancelStroke()
+        publish()
+    }
+
+    /** Removes everything on the selected layer. Can be undone. */
+    fun clearLayer() {
+        val e = active() ?: return
+        if (!canEdit()) return
+        if (!e.clearLayer()) {
+            messageChannel.trySend(EditorMessage.NOTHING_TO_CHANGE)
+            return
+        }
+        selection?.deselect()
+        requestSave()
+        publish()
+    }
+
+    /** Moves everything on the selected layer to the middle of the canvas. Can be undone. */
+    fun centerContent() {
+        val e = active() ?: return
+        if (!canEdit()) return
+        when (e.centerContent()) {
+            SelectionResult.DONE -> {
+                selection?.deselect()
+                requestSave()
+                publish()
+            }
+            SelectionResult.DOES_NOT_FIT -> messageChannel.trySend(EditorMessage.CENTER_NO_FIT)
+            else -> messageChannel.trySend(EditorMessage.NOTHING_TO_CHANGE)
+        }
+    }
+
     fun replaceColor(from: Int, to: Int) {
         val e = active() ?: return
         if (!canEdit()) return
@@ -528,6 +564,7 @@ class EditorViewModel(
                 tool = tool,
                 toolActive = toolActive,
                 mirror = mirror,
+                canvasLocked = canvasLocked,
                 tiles = tiles,
                 reference = reference,
                 referenceSettings = referenceSettings,
@@ -606,6 +643,10 @@ class EditorViewModel(
     // Layers
 
     private fun canEdit(): Boolean {
+        if (canvasLocked) {
+            messageChannel.trySend(EditorMessage.CANVAS_LOCKED)
+            return false
+        }
         val layer = layers.getOrNull(activeLayer) ?: return true
         if (layer.locked || !layer.visible) {
             messageChannel.trySend(EditorMessage.LAYER_LOCKED)

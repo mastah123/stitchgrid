@@ -614,3 +614,10 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Lasso line selects only the cells under the finger, with no gaps on fast moves. Lasso fill still fills the inside.
 - [ ] Tracker menu, Reset progress…: greyed out with nothing marked; otherwise asks first; Cancel changes nothing; Reset unmarks all, the counter shows 0 and undo has nothing to undo. Not possible while the touch lock is on (message shown).
 - [ ] Tracker: row and column highlights are clearly visible on light and dark patterns; the chosen cell has a frame.
+
+## 1.41.0 Center, clear and lock
+
+- [ ] Menu, Center content: the drawing moves to the middle, including half stitches and back stitches of that layer; undo puts it back. A centered or empty layer shows "Nothing to change".
+- [ ] On a non-square shape, content that would leave the shape shows a message and nothing moves.
+- [ ] Menu, Clear canvas…: asks first; Clear empties only the selected layer (other layers keep their stitches); undo brings it back.
+- [ ] Menu, Lock canvas: ticked while on. Drawing, erasing, fill, selection edits and clear show "Canvas is locked"; panning, zooming, color picking and selecting still work. Untick to edit again.

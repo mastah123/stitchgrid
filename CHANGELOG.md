@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.41.0] - 2026-12-24
+
+### Added
+- Editor menu: Center content (moves everything on the selected layer to the middle), Clear canvas… (empties the selected layer, with a confirmation) and Lock canvas (blocks drawing and editing; panning and zooming still work). Center and clear can be undone.
+
 ## [1.40.0] - 2026-12-24
 
 ### Added

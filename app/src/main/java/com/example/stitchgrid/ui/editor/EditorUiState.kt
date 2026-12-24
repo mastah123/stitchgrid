@@ -32,6 +32,8 @@ data class EditorUiState(
     /** False when the tools are switched off: the grid only pans and zooms. */
     val toolActive: Boolean,
     val mirror: MirrorMode,
+    /** True while "Lock canvas" is on: drawing and editing are blocked, panning and zooming still work. */
+    val canvasLocked: Boolean = false,
     /** Pattern repeat across and down while drawing: 1 (off) to [com.example.stitchgrid.domain.editor.Mirror.MAX_TILES]. */
     val tiles: Int,
     val filledShapes: Boolean,
@@ -78,4 +80,4 @@ sealed interface EditorLoadState {
 }
 
 /** One-off results shown to the person as a short message. */
-enum class EditorMessage { PALETTE_FULL, COLOR_IN_USE, SAVE_FAILED, THREADS_FAILED, ROTATE_NO_FIT, NOTHING_TO_REPLACE, RESIZE_FAILED, REFERENCE_FAILED, LAYER_LOCKED, LAYER_LIMIT, LAYER_LAST }
+enum class EditorMessage { PALETTE_FULL, COLOR_IN_USE, SAVE_FAILED, THREADS_FAILED, ROTATE_NO_FIT, NOTHING_TO_REPLACE, RESIZE_FAILED, REFERENCE_FAILED, LAYER_LOCKED, LAYER_LIMIT, LAYER_LAST, CANVAS_LOCKED, CENTER_NO_FIT, NOTHING_TO_CHANGE }

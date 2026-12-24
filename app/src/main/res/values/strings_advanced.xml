@@ -48,4 +48,13 @@
     <string name="message_rotate_no_fit">The rotated area does not fit in the grid</string>
     <string name="message_replace_nothing">Nothing to replace</string>
     <string name="message_resize_failed">Could not resize the pattern</string>
+    <string name="menu_center">Center content</string>
+    <string name="menu_clear">Clear canvas…</string>
+    <string name="menu_lock_canvas">Lock canvas</string>
+    <string name="clear_title">Clear canvas?</string>
+    <string name="clear_body">Everything on the selected layer is removed. You can undo this.</string>
+    <string name="clear_confirm">Clear</string>
+    <string name="message_canvas_locked">Canvas is locked</string>
+    <string name="message_center_no_fit">The content doesn\'t fit in the middle of this shape</string>
+    <string name="message_nothing_to_change">Nothing to change</string>
 </resources>

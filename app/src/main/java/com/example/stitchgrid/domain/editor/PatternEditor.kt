@@ -253,6 +253,41 @@ class PatternEditor(pattern: Pattern, initialCells: ShortArray = pattern.cells) 
         return true
     }
 
+    /** Removes everything drawn on the active layer. Returns false when it was already empty. */
+    fun clearLayer(): Boolean {
+        val changes = HashMap<Int, Short>()
+        for (i in cells.indices) if (cells[i] != 0.toShort()) changes[i] = 0
+        return commit(
+            changes,
+            newPartials = partials.filter { it.layer != drawLayer },
+            newBackstitches = backstitches.filter { it.layer != drawLayer },
+        )
+    }
+
+    /** Moves everything on the active layer to the middle of the grid, as one undo step. */
+    fun centerContent(): SelectionResult {
+        val shift = CenterContent.shiftFor(
+            cells, width, height,
+            partials.filter { it.layer == drawLayer },
+            backstitches.filter { it.layer == drawLayer },
+        )
+        if (shift == null || shift.isZero) return SelectionResult.NOTHING_CHANGED
+        val changes = HashMap<Int, Short>()
+        for (i in cells.indices) if (cells[i] != 0.toShort()) changes[i] = 0
+        for (i in cells.indices) {
+            if (cells[i] == 0.toShort()) continue
+            val x = i % width + shift.dx
+            val y = i / width + shift.dy
+            if (x !in 0 until width || y !in 0 until height || !inBounds(x, y)) return SelectionResult.DOES_NOT_FIT
+            changes[y * width + x] = cells[i]
+        }
+        val movedPartials = partials.map { if (it.layer == drawLayer) it.copy(x = it.x + shift.dx, y = it.y + shift.dy) else it }
+        val movedLines = backstitches.map {
+            if (it.layer == drawLayer) it.copy(x1 = it.x1 + shift.dx, y1 = it.y1 + shift.dy, x2 = it.x2 + shift.dx, y2 = it.y2 + shift.dy) else it
+        }
+        return if (commit(changes, movedPartials, movedLines)) SelectionResult.DONE else SelectionResult.NOTHING_CHANGED
+    }
+
     /**
      * Changes every stitch of color [from] (full, half/quarter and backstitch) to color [to].
      * Returns how many stitches changed.
