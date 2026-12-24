@@ -15,7 +15,6 @@ private const val PAD_PX = 3f
 /**
  * Draws column numbers along the top and row numbers along the left edge. Labels stay in view
  * while the grid is scrolled, and thin out as you zoom out so they never crowd each other.
- * With [rowsFromBottom] the bottom row is numbered 1.
  */
 fun DrawScope.drawGridNumbers(
     viewport: Viewport,
@@ -23,7 +22,6 @@ fun DrawScope.drawGridNumbers(
     gridHeight: Int,
     measurer: TextMeasurer,
     colors: GridColors,
-    rowsFromBottom: Boolean = false,
 ) {
     val cell = viewport.cellPx
     val step = STEPS.firstOrNull { it * cell >= MIN_LABEL_GAP_PX } ?: STEPS.last()
@@ -45,7 +43,7 @@ fun DrawScope.drawGridNumbers(
         drawText(layout, topLeft = Offset(left + PAD_PX, top + PAD_PX))
     }
     for (y in range.y0 until range.y1) {
-        val n = if (rowsFromBottom) gridHeight - y else y + 1
+        val n = y + 1
         if (n % step != 0) continue
         val layout = measurer.measure(n.toString(), style)
         val w = layout.size.width + 2 * PAD_PX

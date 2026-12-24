@@ -6,7 +6,6 @@ import com.example.stitchgrid.data.PatternRepository
 import com.example.stitchgrid.domain.cellStyle
 import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.editor.GridPoint
-import com.example.stitchgrid.domain.tracking.ReadingOrder
 import com.example.stitchgrid.domain.tracking.RowNotes
 import com.example.stitchgrid.domain.tracking.StitchTimer
 import com.example.stitchgrid.domain.tracking.TrackPosition
@@ -231,7 +230,7 @@ class TrackViewModel(
         val s = session ?: return
         val p = pattern ?: return
         val now = clock()
-        val rowNumber = ReadingOrder.rowNumber(s.currentRow, s.height, settings.startFromBottom)
+        val rowNumber = s.currentRow + 1
         _state.value = TrackLoadState.Ready(
             TrackUiState(
                 name = p.name,

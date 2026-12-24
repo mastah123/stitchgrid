@@ -7,6 +7,14 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.36.1] - 2026-12-24
+
+### Changed
+- Shorter, clearer wording in messages and hints; the tracker description no longer says a tap marks a stitch.
+
+### Removed
+- Unused code (old tracker highlight, direction and row-order options) and unused texts. Nothing visible changes.
+
 ## [1.36.0] - 2026-12-24
 
 ### Added

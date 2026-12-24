@@ -31,17 +31,17 @@
     <string name="export_backup">Save as backup file</string>
     <string name="export_print">Print chart</string>
     <string name="share_chooser_title">Share pattern</string>
-    <string name="message_share_unavailable">No app is available to do that</string>
+    <string name="message_share_unavailable">No app available for this</string>
     <string name="message_export_saved">Saved</string>
     <string name="message_export_failed">Could not save the file</string>
 
     <!-- Backup screen -->
     <string name="backup_title">Backup and restore</string>
-    <string name="backup_hint">A backup file holds all your patterns and progress. Keep it somewhere safe, such as cloud storage or another device. Nothing is sent anywhere by this app.</string>
+    <string name="backup_hint">A backup file holds all your patterns and progress. Keep it somewhere safe. Nothing is sent anywhere by this app.</string>
     <string name="backup_never">No backup made yet</string>
     <string name="backup_last">Last backup: %1$s</string>
     <string name="backup_all">Back up all patterns</string>
-    <string name="restore_hint">Restoring adds the patterns from a backup file. It never changes or removes the patterns you already have, so restoring the same file twice gives you copies.</string>
+    <string name="restore_hint">Restoring adds the patterns from a backup. Your existing patterns are never changed, so restoring the same file twice makes copies.</string>
     <string name="restore_from_file">Restore from backup file</string>
     <string name="reminder_title">Remind me to back up</string>
     <string name="reminder_off">Never</string>
@@ -50,8 +50,8 @@
     <string name="message_backup_write_failed">Could not save the backup</string>
     <string name="message_backup_read_failed">Could not read that file</string>
     <string name="message_restore_not_backup">That file is not a StitchGrid backup</string>
-    <string name="message_restore_newer">That backup was made by a newer version of the app. Update the app to restore it.</string>
-    <string name="message_restore_corrupt">That backup file is damaged and could not be restored</string>
+    <string name="message_restore_newer">That backup is from a newer app version. Update the app to restore it.</string>
+    <string name="message_restore_corrupt">That backup file is damaged</string>
     <plurals name="message_backed_up">
         <item quantity="one">Backed up %1$d pattern</item>
         <item quantity="other">Backed up %1$d patterns</item>

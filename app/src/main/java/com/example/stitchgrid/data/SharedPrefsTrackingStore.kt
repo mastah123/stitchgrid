@@ -1,12 +1,9 @@
 package com.example.stitchgrid.data
 
 import android.content.Context
-import com.example.stitchgrid.domain.tracking.HighlightMode
-import com.example.stitchgrid.domain.tracking.ReadingDirection
 import com.example.stitchgrid.domain.tracking.TrackPosition
 import com.example.stitchgrid.domain.tracking.TrackingSettings
 import com.example.stitchgrid.domain.tracking.TrackingStore
-import com.example.stitchgrid.domain.tracking.enumOrDefault
 
 /**
  * Keeps tracker settings and last positions in SharedPreferences. This is small, non-critical
@@ -18,10 +15,7 @@ class SharedPrefsTrackingStore(context: Context) : TrackingStore {
     override fun loadSettings(): TrackingSettings {
         val defaults = TrackingSettings()
         return TrackingSettings(
-            highlight = enumOrDefault(prefs.getString(KEY_HIGHLIGHT, null), defaults.highlight),
             dimDone = prefs.getBoolean(KEY_DIM, defaults.dimDone),
-            direction = enumOrDefault<ReadingDirection>(prefs.getString(KEY_DIRECTION, null), defaults.direction),
-            startFromBottom = prefs.getBoolean(KEY_FROM_BOTTOM, defaults.startFromBottom),
             keepScreenOn = prefs.getBoolean(KEY_KEEP_ON, defaults.keepScreenOn),
             showSymbols = prefs.getBoolean(KEY_SYMBOLS, defaults.showSymbols),
         )
@@ -29,10 +23,7 @@ class SharedPrefsTrackingStore(context: Context) : TrackingStore {
 
     override fun saveSettings(settings: TrackingSettings) {
         prefs.edit()
-            .putString(KEY_HIGHLIGHT, settings.highlight.name)
             .putBoolean(KEY_DIM, settings.dimDone)
-            .putString(KEY_DIRECTION, settings.direction.name)
-            .putBoolean(KEY_FROM_BOTTOM, settings.startFromBottom)
             .putBoolean(KEY_KEEP_ON, settings.keepScreenOn)
             .putBoolean(KEY_SYMBOLS, settings.showSymbols)
             .apply()
@@ -67,10 +58,7 @@ class SharedPrefsTrackingStore(context: Context) : TrackingStore {
 
     private companion object {
         const val FILE = "tracking"
-        const val KEY_HIGHLIGHT = "highlight"
         const val KEY_DIM = "dim_done"
-        const val KEY_DIRECTION = "direction"
-        const val KEY_FROM_BOTTOM = "start_from_bottom"
         const val KEY_KEEP_ON = "keep_screen_on"
         const val KEY_SYMBOLS = "show_symbols"
         const val ROW = "row"

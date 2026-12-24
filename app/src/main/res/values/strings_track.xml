@@ -18,36 +18,22 @@
     <string name="column_right">Column right</string>
     <string name="row_up">Row up</string>
     <string name="row_down">Row down</string>
-    <string name="row_previous">Previous</string>
-    <string name="row_next">Next</string>
     <string name="row_label">Row %1$d of %2$d</string>
 
     <!-- Actions and options -->
-    <string name="row_mark_done">Mark row done</string>
     <string name="option_lock">Lock</string>
     <string name="option_dim">Dim done</string>
-    <string name="option_from_bottom">Rows from bottom</string>
     <string name="option_keep_awake">Keep screen on</string>
-    <string name="highlight_label">Highlight: %1$s</string>
-    <string name="highlight_off">Off</string>
-    <string name="highlight_row">Row</string>
-    <string name="highlight_column">Column</string>
-    <string name="highlight_both">Row and column</string>
-    <string name="direction_label">Direction: %1$s</string>
-    <string name="direction_left_to_right">Left to right</string>
-    <string name="direction_right_to_left">Right to left</string>
-    <string name="direction_alternating">Alternating</string>
     <string name="track_lock_hint">Touch lock is on: the check buttons won’t mark stitches.</string>
-    <string name="track_canvas_description">Pattern tracker, %1$d by %2$d cells. Tap a stitch to mark it done. Drag to pan, pinch to zoom.</string>
+    <string name="track_canvas_description">Pattern tracker, %1$d by %2$d cells. Tap to move the highlight. Drag to pan, pinch to zoom.</string>
 
     <!-- Messages -->
-    <string name="message_row_nothing_to_mark">Nothing left to mark here</string>
-    <string name="row_note_none">No note for this row</string>
+    <string name="message_row_nothing_to_mark">Nothing left to mark</string>
     <string name="row_note_add">Add note</string>
     <string name="row_note_edit">Edit note</string>
     <string name="row_note_title">Note for row %1$d</string>
     <string name="row_note_label">Note</string>
     <string name="color_progress_title">Color progress</string>
-    <string name="color_progress_none">This pattern has no colors yet.</string>
+    <string name="color_progress_none">No colors yet.</string>
     <string name="color_progress_count">%1$d / %2$d</string>
 </resources>

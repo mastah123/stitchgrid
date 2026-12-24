@@ -567,3 +567,8 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Add preset: name it, it appears as a chip; change options, tap the chip, options return. Same name replaces; press and hold asks to delete; empty name or 12 presets shows an error.
 - [ ] Shopping list card saves a text file; Backup card saves a .stitchgrid file; Print opens the print dialog.
 - [ ] The bottom bar stays visible above the navigation buttons while scrolling.
+
+## 1.36.1 Cleanup
+
+- [ ] Tracker: the row card shows "Row N of M"; grid numbers count from the top; the checks, arrows and saved positions still work.
+- [ ] Open Settings, Export, Backup, Import, Layers and the tracker: texts read well and nothing is cut off.

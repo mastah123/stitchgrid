@@ -53,17 +53,6 @@ class StitchListsTest {
     }
 
     @Test
-    fun `removing partials in a cell`() {
-        val list = listOf(
-            PartialStitch(1, 1, PartialKind.HALF_SLASH, 0),
-            PartialStitch(1, 1, PartialKind.HALF_BACKSLASH, 0),
-            PartialStitch(2, 1, PartialKind.HALF_SLASH, 0),
-        )
-        assertEquals(1, StitchLists.withoutPartialsAt(list, 1, 1).size)
-        assertSame(list, StitchLists.withoutPartialsAt(list, 0, 0))
-    }
-
-    @Test
     fun `backstitch variants mirror corners`() {
         val v = StitchLists.backstitchVariants(1, 0, 2, 3, 4, 10, 8, MirrorMode.BOTH)
         assertEquals(4, v.size)

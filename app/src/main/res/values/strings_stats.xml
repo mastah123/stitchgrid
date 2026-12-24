@@ -9,5 +9,5 @@
     <string name="details_speed">Speed</string>
     <string name="details_speed_value">%1$d stitches per hour</string>
     <string name="details_remaining">Estimated time left</string>
-    <string name="details_stats_note">Speed and time left appear after a few minutes of stitching in the tracker.</string>
+    <string name="details_stats_note">Speed and time left appear after a few minutes of tracking.</string>
 </resources>

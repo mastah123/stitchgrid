@@ -120,6 +120,6 @@ fun TrackCanvas(
         drawPartials(viewport, state.partials, visuals.colors, colors)
         drawBackstitches(viewport, state.backstitches, visuals.colors, colors)
         drawTrackingOverlay(viewport, state, visuals, colors)
-        drawGridNumbers(viewport, state.width, state.height, measurer, colors, state.settings.startFromBottom)
+        drawGridNumbers(viewport, state.width, state.height, measurer, colors)
     }
 }

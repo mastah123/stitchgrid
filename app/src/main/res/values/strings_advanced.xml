@@ -2,10 +2,9 @@
 <resources>
     <!-- Select tool -->
     <string name="tool_select">Select</string>
-    <string name="selection_hint">Drag on the grid to select an area, or turn on fill-select and tap a color.</string>
+    <string name="selection_hint">Drag to select an area, or turn on fill-select and tap a color.</string>
     <string name="selection_size">%1$d × %2$d selected</string>
     <string name="sel_copy">Copy</string>
-    <string name="sel_cut">Cut</string>
     <string name="sel_delete">Delete</string>
     <string name="sel_paste">Paste</string>
     <string name="sel_flip_h">Flip H</string>
@@ -15,7 +14,6 @@
     <string name="sel_none">None</string>
     <string name="sel_invert">Invert selection</string>
     <string name="sel_fill">Select by fill</string>
-    <string name="sel_move">Move</string>
     <string name="sel_move_up">Move up</string>
     <string name="sel_move_down">Move down</string>
     <string name="sel_move_left">Move left</string>
@@ -39,7 +37,7 @@
     <string name="replace_from">Replace</string>
     <string name="replace_to">With</string>
     <string name="replace_custom">Custom color</string>
-    <string name="replace_hint">Every stitch of the first color becomes the second color. The first color stays in the palette until you remove it.</string>
+    <string name="replace_hint">Every stitch of the first color becomes the second. The first color stays in the palette until you remove it.</string>
     <string name="action_replace">Replace</string>
 
     <!-- Messages -->

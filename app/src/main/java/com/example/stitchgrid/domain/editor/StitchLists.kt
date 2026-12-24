@@ -41,9 +41,6 @@ object StitchLists {
         return list.filterNot { it.x == stitch.x && it.y == stitch.y && it.kind == stitch.kind && it.layer == stitch.layer } + stitch
     }
 
-    fun withoutPartialsAt(list: List<PartialStitch>, x: Int, y: Int): List<PartialStitch> =
-        if (list.any { it.x == x && it.y == y }) list.filterNot { it.x == x && it.y == y } else list
-
     /** The line from corner ([x1], [y1]) to ([x2], [y2]) plus its mirror images. Corners run 0..width and 0..height. */
     fun backstitchVariants(
         x1: Int, y1: Int, x2: Int, y2: Int, colorIndex: Int,

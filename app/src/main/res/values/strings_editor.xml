@@ -32,18 +32,13 @@
 
     <!-- Palette -->
     <string name="palette_empty_hint">Add a color to start drawing</string>
-    <string name="palette_add">Add color</string>
     <string name="palette_swatch_description">Color %1$d: %2$s</string>
     <string name="palette_edit_action">Edit color</string>
 
     <!-- Color dialog -->
     <string name="color_dialog_add_title">Add color</string>
     <string name="color_dialog_edit_title">Edit color</string>
-    <string name="color_tab_custom">Custom</string>
-    <string name="color_tab_dmc">DMC</string>
     <string name="color_hue">Hue</string>
-    <string name="color_saturation">Saturation</string>
-    <string name="color_brightness">Brightness</string>
     <string name="color_hex">Hex code</string>
     <string name="color_preview">Color preview #%1$s</string>
     <string name="color_remove">Remove</string>
@@ -55,7 +50,7 @@
 
     <!-- Messages -->
     <string name="message_palette_full">The palette is full (%1$d colors)</string>
-    <string name="message_color_in_use">This color is used in the pattern, so it can’t be removed</string>
-    <string name="message_save_failed">Couldn’t save your changes. Please try again.</string>
+    <string name="message_color_in_use">This color is in use and can’t be removed</string>
+    <string name="message_save_failed">Couldn’t save your changes. Try again.</string>
     <string name="message_threads_failed">Couldn’t load the DMC colors</string>
 </resources>
