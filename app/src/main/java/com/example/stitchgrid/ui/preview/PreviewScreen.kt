@@ -37,12 +37,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.stitchgrid.R
-import com.example.stitchgrid.ui.grid.Viewport
+import com.example.stitchgrid.domain.ViewStateStore
+import com.example.stitchgrid.ui.grid.rememberSavedViewport
 
 /** A full-screen, zoomable look at the finished pattern in a flat, stitched or bead style. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PreviewScreen(viewModel: PreviewViewModel, onBack: () -> Unit) {
+fun PreviewScreen(viewModel: PreviewViewModel, viewStore: ViewStateStore, viewKey: String, onBack: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val ready = state as? PreviewUiState.Ready
 
@@ -69,20 +70,25 @@ fun PreviewScreen(viewModel: PreviewViewModel, onBack: () -> Unit) {
                 PreviewUiState.Loading -> CircularProgressIndicator()
                 PreviewUiState.NotFound -> Text(stringResource(R.string.details_not_found))
                 PreviewUiState.Failed -> Text(stringResource(R.string.load_error))
-                is PreviewUiState.Ready -> PreviewContent(current, viewModel::setStyle)
+                is PreviewUiState.Ready -> PreviewContent(current, viewStore, viewKey, viewModel::setStyle)
             }
         }
     }
 }
 
 @Composable
-private fun PreviewContent(state: PreviewUiState.Ready, onStyle: (PreviewStyle) -> Unit) {
+private fun PreviewContent(
+    state: PreviewUiState.Ready,
+    viewStore: ViewStateStore,
+    viewKey: String,
+    onStyle: (PreviewStyle) -> Unit,
+) {
     val pattern = state.pattern
-    val viewport = remember { Viewport() }
+    val viewport = rememberSavedViewport(viewStore, viewKey)
     val colors = remember(pattern.palette) { pattern.palette.map { Color(it.argb) } }
 
     LaunchedEffect(viewport.canvasSize, pattern.width, pattern.height) {
-        viewport.fit(pattern.width, pattern.height)
+        viewport.settle(pattern.width, pattern.height) { viewport.fit(pattern.width, pattern.height) }
     }
 
     Column(modifier = Modifier.fillMaxSize()) {

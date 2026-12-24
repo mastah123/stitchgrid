@@ -12,6 +12,7 @@ import com.example.stitchgrid.AppContainer
 import com.example.stitchgrid.R
 import com.example.stitchgrid.ui.details.PatternDetailsScreen
 import com.example.stitchgrid.ui.grid.editorViewKey
+import com.example.stitchgrid.ui.grid.previewViewKey
 import com.example.stitchgrid.ui.grid.trackViewKey
 import com.example.stitchgrid.ui.editor.EditorScreen
 import com.example.stitchgrid.ui.editor.EditorViewModel
@@ -133,7 +134,13 @@ fun AppNavHost(container: AppContainer) {
             val patternId = entry.arguments?.getLong(Routes.ARG_ID) ?: return@composable
             val viewModel: ExportViewModel = viewModel(
                 factory = simpleFactory {
-                    ExportViewModel(container.patternRepository, container.patternExporter, container.backupService, patternId)
+                    ExportViewModel(
+                        container.patternRepository,
+                        container.patternExporter,
+                        container.backupService,
+                        container.exportPresets,
+                        patternId,
+                    )
                 },
             )
             ExportScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
@@ -190,7 +197,12 @@ fun AppNavHost(container: AppContainer) {
             val viewModel: PreviewViewModel = viewModel(
                 factory = simpleFactory { PreviewViewModel(container.patternRepository, patternId) },
             )
-            PreviewScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+            PreviewScreen(
+                viewModel = viewModel,
+                viewStore = container.viewStates,
+                viewKey = previewViewKey(patternId),
+                onBack = { navController.popBackStack() },
+            )
         }
         composable(
             route = Routes.DETAILS,

@@ -6,18 +6,29 @@
 
     <!-- Export screen -->
     <string name="export_title">Export</string>
-    <string name="export_picture_options">Picture and chart</string>
-    <string name="export_png">Save as picture (PNG)</string>
-    <string name="export_pdf">Save as PDF chart</string>
+    <string name="export_format">Export format</string>
+    <string name="export_size">Size</string>
+    <string name="export_grid">Grid</string>
+    <string name="export_guides">Bold line every</string>
+    <string name="export_guides_off">Off</string>
+    <string name="export_symbols">Symbols</string>
+    <string name="export_title_legend">Title and legend</string>
+    <string name="export_watermark">Watermark</string>
+    <string name="export_shadow">Shadow</string>
+    <string name="export_share">Share</string>
+    <string name="export_save">Save</string>
+    <string name="export_preview_description">Preview of the exported picture</string>
+    <string name="export_preset_add">Add preset</string>
+    <string name="export_preset_name">Preset name</string>
+    <string name="export_preset_hint">Tap a preset to use it. Press and hold to delete it.</string>
+    <string name="export_preset_failed">Enter a name. You can keep up to 12 presets.</string>
+    <string name="export_preset_delete_title">Delete preset \"%1$s\"?</string>
     <string name="export_shopping_title">Shopping list</string>
     <string name="export_shopping_empty">This pattern has no stitches yet.</string>
     <string name="export_shopping">Save shopping list (text)</string>
     <string name="export_backup_title">Backup file</string>
     <string name="export_backup_hint">Saves this pattern, with your progress, as a .stitchgrid file you can restore later.</string>
     <string name="export_backup">Save as backup file</string>
-    <string name="export_share_title">Share or print</string>
-    <string name="export_share_png">Share picture</string>
-    <string name="export_share_pdf">Share PDF chart</string>
     <string name="export_print">Print chart</string>
     <string name="share_chooser_title">Share pattern</string>
     <string name="message_share_unavailable">No app is available to do that</string>

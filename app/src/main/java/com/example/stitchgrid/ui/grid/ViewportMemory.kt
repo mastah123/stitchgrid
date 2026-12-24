@@ -11,6 +11,9 @@ import com.example.stitchgrid.domain.ViewStateStore
 /** The key under which the tracker remembers where pattern [id] was left. */
 fun trackViewKey(id: Long) = "track:$id"
 
+/** The key under which the preview remembers where pattern [id] was left. */
+fun previewViewKey(id: Long) = "preview:$id"
+
 /** The key under which the editor remembers where pattern [id] was left. */
 fun editorViewKey(id: Long) = "editor:$id"
 

@@ -14,10 +14,13 @@ import com.example.stitchgrid.domain.backup.BackupStore
 import com.example.stitchgrid.ui.library.ThumbnailLoader
 import com.example.stitchgrid.data.SettingsRepository
 import com.example.stitchgrid.data.SharedPrefsSettingsStore
+import com.example.stitchgrid.data.SharedPrefsExportPresets
 import com.example.stitchgrid.data.SharedPrefsTrackingStore
 import com.example.stitchgrid.data.SharedPrefsViewStateStore
 import com.example.stitchgrid.domain.ViewStateStore
+import com.example.stitchgrid.domain.export.ExportPresetStore
 import com.example.stitchgrid.ui.grid.editorViewKey
+import com.example.stitchgrid.ui.grid.previewViewKey
 import com.example.stitchgrid.ui.grid.trackViewKey
 import com.example.stitchgrid.data.ThreadPalettes
 import com.example.stitchgrid.domain.tracking.TrackingStore
@@ -36,6 +39,8 @@ class AppContainer(context: Context) {
     val trackingStore: TrackingStore = SharedPrefsTrackingStore(context.applicationContext)
 
 
+    val exportPresets: ExportPresetStore = SharedPrefsExportPresets(context.applicationContext)
+
     val viewStates: ViewStateStore = SharedPrefsViewStateStore(context.applicationContext)
 
     val imageLoader: ImageFileLoader = ImageFileLoader(context.applicationContext)
@@ -49,6 +54,7 @@ class AppContainer(context: Context) {
             referenceStore.delete(id)
             viewStates.clear(trackViewKey(id))
             viewStates.clear(editorViewKey(id))
+            viewStates.clear(previewViewKey(id))
         },
     )
 

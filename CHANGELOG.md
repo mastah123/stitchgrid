@@ -7,6 +7,20 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.36.0] - 2026-12-24
+
+### Added
+- New Export screen: a live preview of the exported picture on top, then cards for format (PNG or PDF), size (L, M, S), grid with a bold line every 5 or 10 cells, symbols, title and legend, watermark and shadow. Share and Save sit in a bar at the bottom.
+- Export presets: save the current options under a name, tap to use, press and hold to delete (up to 12).
+- Chart options (grid, guide lines, symbols, title and legend, watermark) now also apply to the PDF chart.
+
+### Fixed
+- The zoom and position of the editor, tracker and preview are kept when the canvas changes size (before, a size change could throw the remembered position away).
+- The preview screen now remembers its zoom and position too.
+
+### Changed
+- Print, shopping list and backup are now cards at the bottom of the Export screen.
+
 ## [1.35.0] - 2026-12-24
 
 ### Changed

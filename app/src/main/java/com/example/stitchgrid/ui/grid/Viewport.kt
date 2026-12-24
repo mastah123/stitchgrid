@@ -61,6 +61,32 @@ class Viewport {
         return true
     }
 
+    private var placed = false
+    private var placedSize = IntSize.Zero
+    private var placedGrid = IntSize.Zero
+
+    /**
+     * Puts the grid in place when the canvas or the grid changes size. The first time it goes back
+     * to the remembered position, or calls [initial] when there is none. Later it keeps whatever is
+     * in the middle of the canvas where it is, so a change of canvas size never loses the zoom or
+     * the position. A grid of another size is started again with [initial].
+     */
+    fun settle(gridWidth: Int, gridHeight: Int, initial: () -> Unit) {
+        if (canvasSize.width <= 0 || canvasSize.height <= 0) return
+        val grid = IntSize(gridWidth, gridHeight)
+        if (!placed || grid != placedGrid) {
+            if (!(!placed && applyPending(gridWidth, gridHeight))) initial()
+            placed = true
+        } else if (canvasSize != placedSize && cellPx > 0f) {
+            val centerX = (placedSize.width / 2f - offset.x) / cellPx
+            val centerY = (placedSize.height / 2f - offset.y) / cellPx
+            offset = Offset(canvasSize.width / 2f - centerX * cellPx, canvasSize.height / 2f - centerY * cellPx)
+            clampOffset(gridWidth, gridHeight)
+        }
+        placedSize = canvasSize
+        placedGrid = grid
+    }
+
     /** Fits the whole grid into the canvas and centers it. */
     fun fit(gridWidth: Int, gridHeight: Int) {
         val fitted = fitCellPx(gridWidth, gridHeight) ?: return

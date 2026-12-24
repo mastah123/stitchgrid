@@ -557,3 +557,13 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Delete a layer: its stitches go; the others keep theirs. Drag a layer to another position: its half/back stitches move with it (hide it to check).
 - [ ] Eraser on layer 2 does not remove half stitches drawn on layer 1; tapping a back stitch line only removes lines of the selected layer.
 - [ ] Older patterns: half and back stitches still show (they sit on the bottom layer).
+
+## 1.36.0 Export screen and remembered view
+- [ ] Zoom and move the canvas in the editor, the tracker and Preview, leave, reopen: each returns to its zoom and position. Also after closing the app and after rotating the phone (the middle of the canvas stays in the middle).
+- [ ] Export: a preview of the picture shows at the top and changes when you change an option (grid, symbols, title and legend, watermark, shadow, size).
+- [ ] PNG: Save asks for a file name and writes a picture matching the preview (Size L/M/S gives larger/smaller pictures). Share opens the share sheet with the PNG.
+- [ ] PDF: Size and Shadow are greyed out. Save/Share/Print give a PDF with the legend page only when "Title and legend" is on, and the chosen grid, symbols and watermark.
+- [ ] Grid on: "Bold line every" Off, 5 and 10 change the heavier lines; grid off hides the row.
+- [ ] Add preset: name it, it appears as a chip; change options, tap the chip, options return. Same name replaces; press and hold asks to delete; empty name or 12 presets shows an error.
+- [ ] Shopping list card saves a text file; Backup card saves a .stitchgrid file; Print opens the print dialog.
+- [ ] The bottom bar stays visible above the navigation buttons while scrolling.

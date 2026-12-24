@@ -58,8 +58,7 @@ fun GridCanvas(
     val measurer = rememberTextMeasurer()
 
     LaunchedEffect(viewport.canvasSize, state.width, state.height) {
-        if (viewport.applyPending(state.width, state.height)) return@LaunchedEffect
-        viewport.fit(state.width, state.height)
+        viewport.settle(state.width, state.height) { viewport.fit(state.width, state.height) }
     }
 
     val gridWidth by rememberUpdatedState(state.width)

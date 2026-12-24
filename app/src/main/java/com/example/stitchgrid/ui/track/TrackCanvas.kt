@@ -49,11 +49,12 @@ fun TrackCanvas(
     val focus = state.initialFocus
 
     LaunchedEffect(viewport.canvasSize, state.width, state.height) {
-        if (viewport.applyPending(state.width, state.height)) return@LaunchedEffect
-        if (focus != null) {
-            viewport.focusOn(state.width, state.height, focus.x, focus.y, FOCUS_CELL_PX)
-        } else {
-            viewport.fit(state.width, state.height)
+        viewport.settle(state.width, state.height) {
+            if (focus != null) {
+                viewport.focusOn(state.width, state.height, focus.x, focus.y, FOCUS_CELL_PX)
+            } else {
+                viewport.fit(state.width, state.height)
+            }
         }
     }
     LaunchedEffect(state.scrollToken) {

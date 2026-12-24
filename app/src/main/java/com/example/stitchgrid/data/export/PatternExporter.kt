@@ -2,7 +2,6 @@ package com.example.stitchgrid.data.export
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.pdf.PdfDocument
@@ -10,7 +9,8 @@ import android.net.Uri
 import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.export.ChartLayout
 import com.example.stitchgrid.domain.export.ExportFileName
-import com.example.stitchgrid.domain.export.ShoppingItem
+import com.example.stitchgrid.domain.export.ExportFormat
+import com.example.stitchgrid.domain.export.ExportOptions
 import com.example.stitchgrid.domain.export.ShoppingList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -26,38 +26,27 @@ import java.util.Locale
  */
 class PatternExporter(private val context: Context) {
 
-    suspend fun writePng(pattern: Pattern, uri: Uri, showSymbols: Boolean, showGrid: Boolean) =
+    suspend fun writePng(pattern: Pattern, uri: Uri, options: ExportOptions) =
         withContext(Dispatchers.IO) {
-            val cell = ChartLayout.pngCellSize(pattern.width, pattern.height).toFloat()
-            val marginLeft = 48f
-            val marginTop = 28f
-            val bitmap = Bitmap.createBitmap(
-                (marginLeft + pattern.width * cell + 8f).toInt(),
-                (marginTop + pattern.height * cell + 8f).toInt(),
-                Bitmap.Config.ARGB_8888,
-            )
+            val bitmap = ChartPicture.render(pattern, options)
             try {
-                val canvas = Canvas(bitmap)
-                canvas.drawColor(Color.WHITE)
-                val tile = ChartLayout.Tile(0, 0, pattern.width, pattern.height)
-                ChartDrawer(pattern, showSymbols, showGrid).draw(canvas, tile, cell, marginLeft, marginTop, 12f)
                 open(uri).use { if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) throw IOException("PNG failed") }
             } finally {
                 bitmap.recycle()
             }
         }
 
-    suspend fun writePdf(pattern: Pattern, uri: Uri) = withContext(Dispatchers.IO) {
+    suspend fun writePdf(pattern: Pattern, uri: Uri, options: ExportOptions) = withContext(Dispatchers.IO) {
         val document = PdfDocument()
         try {
             val items = ShoppingList.build(pattern)
             var pageNumber = 1
             fun newPage() = document.startPage(PdfDocument.PageInfo.Builder(PAGE_W, PAGE_H, pageNumber++).create())
 
-            // Legend pages: the first has the title, the rest only the table.
+            // Legend pages (when the title and legend are on): the first has the title, the rest only the table.
             var index = 0
             var first = true
-            do {
+            if (options.showTitle) do {
                 val page = newPage()
                 var y = MARGIN
                 val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK }
@@ -73,7 +62,7 @@ class PatternExporter(private val context: Context) {
                 }
                 val perPage = ChartLayout.fit(PAGE_H - MARGIN - y, LEGEND_ROW)
                 for (item in items.drop(index).take(perPage)) {
-                    drawLegendRow(page.canvas, item, y, text)
+                    LegendDrawer.drawRow(page.canvas, item, MARGIN, y, text)
                     y += LEGEND_ROW
                 }
                 index += perPage
@@ -86,7 +75,7 @@ class PatternExporter(private val context: Context) {
             val columns = ChartLayout.fit(PAGE_W - 2 * MARGIN - NUMBER_SPACE, cell)
             val rows = ChartLayout.fit(PAGE_H - 2 * MARGIN - NUMBER_SPACE - 14f, cell)
             val tiles = ChartLayout.tiles(pattern.width, pattern.height, columns, rows)
-            val drawer = ChartDrawer(pattern, showSymbols = true, showGrid = true)
+            val drawer = ChartDrawer(pattern, options.showSymbols, options.showGrid, options.guideEvery)
             val label = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.DKGRAY
                 textSize = 9f
@@ -101,6 +90,11 @@ class PatternExporter(private val context: Context) {
                     ),
                     MARGIN, PAGE_H - MARGIN + 6f, label,
                 )
+                if (options.watermark) {
+                    label.textAlign = Paint.Align.RIGHT
+                    page.canvas.drawText(ChartPicture.WATERMARK, PAGE_W - MARGIN, PAGE_H - MARGIN + 6f, label)
+                    label.textAlign = Paint.Align.LEFT
+                }
                 document.finishPage(page)
             }
             open(uri).use { document.writeTo(it) }
@@ -109,17 +103,11 @@ class PatternExporter(private val context: Context) {
         }
     }
 
-    /** Writes the picture to a temporary file for sharing. The file is replaced by the next share. */
-    suspend fun cachePng(pattern: Pattern, showSymbols: Boolean, showGrid: Boolean): File {
-        val file = freshCacheFile("${ExportFileName.base(pattern.name)}.png")
-        writePng(pattern, Uri.fromFile(file), showSymbols, showGrid)
-        return file
-    }
-
-    /** Writes the PDF chart to a temporary file for sharing or printing. */
-    suspend fun cachePdf(pattern: Pattern): File {
-        val file = freshCacheFile("${ExportFileName.base(pattern.name)}.pdf")
-        writePdf(pattern, Uri.fromFile(file))
+    /** Writes the picture or the chart (by [ExportOptions.format]) to a temporary file for sharing or printing. */
+    suspend fun cacheFile(pattern: Pattern, options: ExportOptions): File {
+        val pdf = options.format == ExportFormat.PDF
+        val file = freshCacheFile("${ExportFileName.base(pattern.name)}.${if (pdf) "pdf" else "png"}")
+        if (pdf) writePdf(pattern, Uri.fromFile(file), options) else writePng(pattern, Uri.fromFile(file), options)
         return file
     }
 
@@ -132,25 +120,6 @@ class PatternExporter(private val context: Context) {
 
     suspend fun writeText(text: String, uri: Uri) = withContext(Dispatchers.IO) {
         open(uri).use { it.write(text.toByteArray(Charsets.UTF_8)) }
-    }
-
-    private fun drawLegendRow(canvas: Canvas, item: ShoppingItem, y: Float, text: Paint) {
-        val swatch = Paint().apply { color = item.color.argb }
-        canvas.drawRect(MARGIN, y, MARGIN + 14f, y + 14f, swatch)
-        val outline = Paint().apply {
-            style = Paint.Style.STROKE
-            color = Color.DKGRAY
-            strokeWidth = 0.5f
-        }
-        canvas.drawRect(MARGIN, y, MARGIN + 14f, y + 14f, outline)
-        text.textSize = 10f
-        canvas.drawText(item.color.symbol, MARGIN + 22f, y + 11f, text)
-        canvas.drawText(item.label, MARGIN + 44f, y + 11f, text)
-        val counts = String.format(
-            Locale.ROOT, "%d full, %d half/qtr, %.1f backstitch",
-            item.fullStitches, item.partialStitches, item.backstitchLength,
-        )
-        canvas.drawText(counts, MARGIN + 270f, y + 11f, text)
     }
 
     private fun open(uri: Uri): OutputStream =

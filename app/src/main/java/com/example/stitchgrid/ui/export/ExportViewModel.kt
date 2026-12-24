@@ -1,15 +1,24 @@
 package com.example.stitchgrid.ui.export
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
+import android.graphics.Bitmap
 import android.net.Uri
+import androidx.lifecycle.viewModelScope
 import com.example.stitchgrid.data.PatternRepository
 import com.example.stitchgrid.data.backup.BackupService
+import com.example.stitchgrid.data.export.ChartPicture
 import com.example.stitchgrid.data.export.PatternExporter
 import com.example.stitchgrid.domain.Pattern
+import com.example.stitchgrid.domain.export.ExportFormat
+import com.example.stitchgrid.domain.export.ExportOptions
+import com.example.stitchgrid.domain.export.ExportPreset
+import com.example.stitchgrid.domain.export.ExportPresetStore
+import com.example.stitchgrid.domain.export.ExportPresets
 import com.example.stitchgrid.domain.export.ShoppingItem
 import com.example.stitchgrid.domain.export.ShoppingList
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,6 +26,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 
 data class ExportUi(
@@ -25,8 +35,10 @@ data class ExportUi(
     val height: Int,
     val items: List<ShoppingItem>,
     val shoppingText: String,
-    val showSymbols: Boolean,
-    val showGrid: Boolean,
+    val options: ExportOptions,
+    val presets: List<ExportPreset>,
+    /** The picture as it will be exported (smaller), or null while it is being drawn. */
+    val preview: Bitmap?,
     val busy: Boolean,
 )
 
@@ -49,14 +61,17 @@ class ExportViewModel(
     private val repository: PatternRepository,
     private val exporter: PatternExporter,
     private val backupService: BackupService,
+    private val presetStore: ExportPresetStore,
     private val patternId: Long,
 ) : ViewModel() {
 
     private var pattern: Pattern? = null
     private var items: List<ShoppingItem> = emptyList()
     private var text = ""
-    private var showSymbols = true
-    private var showGrid = true
+    private var options = ExportOptions()
+    private var presets: List<ExportPreset> = emptyList()
+    private var preview: Bitmap? = null
+    private var previewJob: Job? = null
     private var busy = false
 
     private val _state = MutableStateFlow<ExportLoadState>(ExportLoadState.Loading)
@@ -78,7 +93,9 @@ class ExportViewModel(
                     pattern = loaded
                     items = ShoppingList.build(loaded)
                     text = ShoppingList.toText(loaded.name, loaded.width, loaded.height, items)
+                    presets = presetStore.load()
                     publish()
+                    redraw()
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -88,29 +105,45 @@ class ExportViewModel(
         }
     }
 
-    fun setShowSymbols(on: Boolean) {
-        showSymbols = on
+    /** Changes the options and draws the preview again. */
+    fun update(change: (ExportOptions) -> ExportOptions) {
+        options = change(options)
+        publish()
+        redraw()
+    }
+
+    fun applyPreset(preset: ExportPreset) = update { preset.options }
+
+    /** Saves the current options under [rawName]. Returns false when the name is empty or the list is full. */
+    fun addPreset(rawName: String): Boolean {
+        val name = ExportPresets.cleanName(rawName) ?: return false
+        val next = ExportPresets.with(presets, ExportPreset(name, options)) ?: return false
+        presets = next
+        presetStore.save(next)
+        publish()
+        return true
+    }
+
+    fun deletePreset(preset: ExportPreset) {
+        presets = presets.filterNot { it.name == preset.name }
+        presetStore.save(presets)
         publish()
     }
 
-    fun setShowGrid(on: Boolean) {
-        showGrid = on
-        publish()
+    /** Saves the picture or the PDF chart, by the chosen format. */
+    fun saveChart(uri: Uri) = save {
+        if (options.format == ExportFormat.PDF) exporter.writePdf(it, uri, options) else exporter.writePng(it, uri, options)
     }
-
-    fun savePng(uri: Uri) = save { exporter.writePng(it, uri, showSymbols, showGrid) }
-
-    fun savePdf(uri: Uri) = save { exporter.writePdf(it, uri) }
 
     fun saveShoppingList(uri: Uri) = save { exporter.writeText(text, uri) }
 
-    fun sharePng() = prepare { p ->
-        ExportEvent.Share(exporter.cachePng(p, showSymbols, showGrid), "image/png")
+    /** Shares the picture or the PDF chart, by the chosen format. */
+    fun share() = prepare { p ->
+        val mime = if (options.format == ExportFormat.PDF) "application/pdf" else "image/png"
+        ExportEvent.Share(exporter.cacheFile(p, options), mime)
     }
 
-    fun sharePdf() = prepare { p -> ExportEvent.Share(exporter.cachePdf(p), "application/pdf") }
-
-    fun print() = prepare { p -> ExportEvent.Print(exporter.cachePdf(p), p.name) }
+    fun print() = prepare { p -> ExportEvent.Print(exporter.cacheFile(p, options.copy(format = ExportFormat.PDF)), p.name) }
 
     fun saveBackup(uri: Uri) = save { backupService.write(listOf(it), uri) }
 
@@ -154,10 +187,32 @@ class ExportViewModel(
         }
     }
 
+    /** Draws the preview for the current options; an older drawing that is still running is dropped. */
+    private fun redraw() {
+        val p = pattern ?: return
+        val wanted = options
+        previewJob?.cancel()
+        previewJob = viewModelScope.launch {
+            try {
+                val bitmap = withContext(Dispatchers.Default) { ChartPicture.render(p, wanted, PREVIEW_SIDE) }
+                preview = bitmap
+                publish()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // No preview, but exporting may still work.
+            }
+        }
+    }
+
     private fun publish() {
         val p = pattern ?: return
         _state.value = ExportLoadState.Ready(
-            ExportUi(p.name, p.width, p.height, items, text, showSymbols, showGrid, busy),
+            ExportUi(p.name, p.width, p.height, items, text, options, presets, preview, busy),
         )
+    }
+
+    private companion object {
+        const val PREVIEW_SIDE = 1400
     }
 }

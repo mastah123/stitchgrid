@@ -13,7 +13,13 @@ import kotlin.math.max
  * Draws a pattern chart (colors, symbols, grid, half/quarter stitches, backstitches and
  * numbers) onto an Android canvas. Shared by the PNG and PDF exports.
  */
-class ChartDrawer(private val pattern: Pattern, private val showSymbols: Boolean, private val showGrid: Boolean) {
+class ChartDrawer(
+    private val pattern: Pattern,
+    private val showSymbols: Boolean,
+    private val showGrid: Boolean,
+    /** A bolder grid line every this many cells; 0 for none. */
+    private val guideEvery: Int = 10,
+) {
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val symbolPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -64,13 +70,13 @@ class ChartDrawer(private val pattern: Pattern, private val showSymbols: Boolean
 
     private fun drawGrid(canvas: Canvas, tile: ChartLayout.Tile, cell: Float) {
         for (x in tile.x0..tile.x1) {
-            val strong = x % 10 == 0
+            val strong = guideEvery > 0 && x % guideEvery == 0
             linePaint.color = if (strong) 0xFF444444.toInt() else 0xFFBBBBBB.toInt()
             linePaint.strokeWidth = if (strong) max(1.5f, cell * 0.08f) else max(0.5f, cell * 0.03f)
             canvas.drawLine(x * cell, tile.y0 * cell, x * cell, tile.y1 * cell, linePaint)
         }
         for (y in tile.y0..tile.y1) {
-            val strong = y % 10 == 0
+            val strong = guideEvery > 0 && y % guideEvery == 0
             linePaint.color = if (strong) 0xFF444444.toInt() else 0xFFBBBBBB.toInt()
             linePaint.strokeWidth = if (strong) max(1.5f, cell * 0.08f) else max(0.5f, cell * 0.03f)
             canvas.drawLine(tile.x0 * cell, y * cell, tile.x1 * cell, y * cell, linePaint)
