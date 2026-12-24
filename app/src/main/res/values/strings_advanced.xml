@@ -57,4 +57,9 @@
     <string name="message_canvas_locked">Canvas is locked</string>
     <string name="message_center_no_fit">The content doesn\'t fit in the middle of this shape</string>
     <string name="message_nothing_to_change">Nothing to change</string>
+    <string name="menu_outline">Outline subject</string>
+    <string name="menu_long_press_pick">Long-press color pick</string>
+    <string name="assistant_grid_label">Assistant grid: %1$s</string>
+    <string name="assistant_grid_value">every %1$d</string>
+    <string name="message_no_color">Pick a color first</string>
 </resources>

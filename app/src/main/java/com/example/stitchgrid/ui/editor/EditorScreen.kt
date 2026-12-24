@@ -95,6 +95,9 @@ fun EditorScreen(
             onCenter = viewModel::centerContent,
             onClear = { showClear = true },
             onLock = viewModel::toggleCanvasLock,
+            onOutline = viewModel::outlineSubject,
+            onAssistantGrid = viewModel::cycleAssistantGrid,
+            onLongPressPick = viewModel::toggleLongPressPick,
     )
 
     Scaffold(
@@ -281,6 +284,7 @@ private fun EditorBody(
                 onStrokeMove = viewModel::moveStroke,
                 onStrokeEnd = viewModel::endStroke,
                 onStrokeCancel = viewModel::cancelStroke,
+                onLongPress = viewModel::pickColorAt,
                 modifier = Modifier.fillMaxSize(),
             )
             ColorStrip(

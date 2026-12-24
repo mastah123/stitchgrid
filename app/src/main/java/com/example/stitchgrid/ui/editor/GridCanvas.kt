@@ -3,6 +3,7 @@ package com.example.stitchgrid.ui.editor
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
 import androidx.compose.foundation.gestures.calculateCentroid
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
@@ -28,8 +29,10 @@ import androidx.compose.ui.semantics.semantics
 import com.example.stitchgrid.R
 import com.example.stitchgrid.domain.editor.Selection
 import com.example.stitchgrid.domain.editor.MirrorMode
+import com.example.stitchgrid.domain.editor.Tool
 import com.example.stitchgrid.ui.grid.GridTouch
 import com.example.stitchgrid.ui.grid.Viewport
+import com.example.stitchgrid.ui.grid.drawAssistantGrid
 import com.example.stitchgrid.ui.grid.drawBackstitches
 import com.example.stitchgrid.ui.grid.drawPartials
 import com.example.stitchgrid.ui.grid.drawGridNumbers
@@ -50,6 +53,7 @@ fun GridCanvas(
     onStrokeMove: (GridTouch) -> Unit,
     onStrokeEnd: () -> Unit,
     onStrokeCancel: () -> Unit,
+    onLongPress: (GridTouch) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = rememberGridColors()
@@ -67,6 +71,8 @@ fun GridCanvas(
     val currentMove by rememberUpdatedState(onStrokeMove)
     val currentEnd by rememberUpdatedState(onStrokeEnd)
     val currentCancel by rememberUpdatedState(onStrokeCancel)
+    val currentLongPress by rememberUpdatedState(onLongPress)
+    val pickOnHold by rememberUpdatedState(state.longPressPick && !state.tool.isSelect && state.tool != Tool.EYEDROPPER)
     val description = stringResource(R.string.editor_canvas_description, state.width, state.height)
 
     Canvas(
@@ -80,7 +86,26 @@ fun GridCanvas(
                     val down = awaitFirstDown(requireUnconsumed = false)
                     // With the tools off a touch never draws: one finger pans, two pan and zoom.
                     var drawing = toolActive
-                    if (drawing) currentStart(viewport.touchAt(down.position.x, down.position.y))
+                    if (drawing && pickOnHold) {
+                        // Hold still to pick the color under the finger; otherwise the stroke starts where it began.
+                        val held = awaitLongPressOrCancellation(down.id)
+                        if (held != null) {
+                            currentLongPress(viewport.touchAt(down.position.x, down.position.y))
+                            held.consume()
+                            do {
+                                val event = awaitPointerEvent()
+                                event.changes.forEach { it.consume() }
+                            } while (event.changes.any { it.pressed })
+                            return@awaitEachGesture
+                        }
+                        currentStart(viewport.touchAt(down.position.x, down.position.y))
+                        if (currentEvent.changes.none { it.id == down.id && it.pressed }) {
+                            currentEnd()
+                            return@awaitEachGesture
+                        }
+                    } else if (drawing) {
+                        currentStart(viewport.touchAt(down.position.x, down.position.y))
+                    }
                     down.consume()
                     do {
                         val event = awaitPointerEvent()
@@ -121,6 +146,7 @@ fun GridCanvas(
             null
         }
         drawPatternGrid(viewport, state.width, state.height, state.cells, visuals, state.showGrid, colors, underlay)
+        drawAssistantGrid(viewport, state.width, state.height, state.assistantGrid, colors.accent.copy(alpha = 0.55f))
         drawOutsideShape(viewport, state.width, state.height, state.shape, colors)
         drawPartials(viewport, state.partials, visuals.colors, colors)
         drawBackstitches(viewport, state.backstitches, visuals.colors, colors)

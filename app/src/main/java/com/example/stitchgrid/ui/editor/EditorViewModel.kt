@@ -25,6 +25,7 @@ import com.example.stitchgrid.domain.editor.MirrorMode
 import com.example.stitchgrid.domain.editor.PatternEditor
 import com.example.stitchgrid.domain.editor.SelectionController
 import com.example.stitchgrid.domain.editor.SelectionResult
+import com.example.stitchgrid.ui.grid.nextAssistantGrid
 import com.example.stitchgrid.domain.editor.Tool
 import com.example.stitchgrid.domain.settings.AppSettings
 import com.example.stitchgrid.domain.settings.StartTool
@@ -67,6 +68,8 @@ class EditorViewModel(
     private var toolBeforePicker = Tool.PENCIL
     private var wandWhole = false
     private var canvasLocked = false
+    private var assistantGrid = 0
+    private var longPressPick = true
     private var mirror = MirrorMode.NONE
     private var tiles = 1
     private var filledShapes = false
@@ -445,6 +448,42 @@ class EditorViewModel(
         publish()
     }
 
+    /** Steps the assistant grid through its spacings (off, 2, 3, 4, 5, 6, 8). */
+    fun cycleAssistantGrid() {
+        assistantGrid = nextAssistantGrid(assistantGrid)
+        publish()
+    }
+
+    fun toggleLongPressPick() {
+        longPressPick = !longPressPick
+        publish()
+    }
+
+    /** Picks the color of the cell under a held finger; the tool stays as it is. */
+    fun pickColorAt(touch: GridTouch) {
+        val e = active() ?: return
+        val picked = e.colorIndexAt(touch.x, touch.y)
+        if (picked < 0) return
+        selectedColor = picked
+        publish()
+    }
+
+    /** Draws a one-cell outline in the selected color around the drawing on the selected layer. Can be undone. */
+    fun outlineSubject() {
+        val e = active() ?: return
+        if (!canEdit()) return
+        if (selectedColor !in e.palette.indices) {
+            messageChannel.trySend(EditorMessage.NO_COLOR)
+            return
+        }
+        if (!e.outline(selectedColor)) {
+            messageChannel.trySend(EditorMessage.NOTHING_TO_CHANGE)
+            return
+        }
+        requestSave()
+        publish()
+    }
+
     /** Removes everything on the selected layer. Can be undone. */
     fun clearLayer() {
         val e = active() ?: return
@@ -565,6 +604,8 @@ class EditorViewModel(
                 toolActive = toolActive,
                 mirror = mirror,
                 canvasLocked = canvasLocked,
+                assistantGrid = assistantGrid,
+                longPressPick = longPressPick,
                 tiles = tiles,
                 reference = reference,
                 referenceSettings = referenceSettings,

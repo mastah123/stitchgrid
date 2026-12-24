@@ -26,6 +26,9 @@ class EditorMenuActions(
     val onCenter: () -> Unit,
     val onClear: () -> Unit,
     val onLock: () -> Unit,
+    val onOutline: () -> Unit,
+    val onAssistantGrid: () -> Unit,
+    val onLongPressPick: () -> Unit,
 )
 
 /** The items of the editor's three-dot menu. Each item closes the menu, then acts. */
@@ -59,9 +62,19 @@ fun ColumnScope.EditorMenuItems(state: EditorUiState, actions: EditorMenuActions
     }
     MenuItem(stringResource(R.string.option_numbers), checked = state.showNumbers, dismiss = dismiss, onClick = actions.onNumbers)
     MenuItem(stringResource(R.string.option_grid), checked = state.showGrid, dismiss = dismiss, onClick = actions.onGrid)
+    MenuItem(
+        stringResource(
+            R.string.assistant_grid_label,
+            if (state.assistantGrid <= 0) stringResource(R.string.mirror_off) else stringResource(R.string.assistant_grid_value, state.assistantGrid),
+        ),
+        dismiss = dismiss,
+        onClick = actions.onAssistantGrid,
+    )
+    MenuItem(stringResource(R.string.menu_long_press_pick), checked = state.longPressPick, dismiss = dismiss, onClick = actions.onLongPressPick)
     MenuItem(stringResource(R.string.action_fit), dismiss = dismiss, onClick = actions.onFit)
     HorizontalDivider()
     MenuItem(stringResource(R.string.menu_center), dismiss = dismiss, onClick = actions.onCenter)
+    MenuItem(stringResource(R.string.menu_outline), dismiss = dismiss, onClick = actions.onOutline)
     MenuItem(stringResource(R.string.menu_clear), dismiss = dismiss, onClick = actions.onClear)
     MenuItem(stringResource(R.string.menu_lock_canvas), checked = state.canvasLocked, dismiss = dismiss, onClick = actions.onLock)
 }

@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.42.0] - 2026-12-24
+
+### Added
+- Editor menu: Outline subject (a one-cell outline in the selected color around the drawing on the selected layer), Assistant grid (extra guide lines every 2, 3, 4, 5, 6 or 8 cells, or off) and Long-press color pick.
+- Long-press color pick: hold a finger still on a cell with any drawing tool to pick its color, without drawing. It is on by default and can be switched off in the menu.
+
 ## [1.41.0] - 2026-12-24
 
 ### Added

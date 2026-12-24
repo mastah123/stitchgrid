@@ -264,6 +264,15 @@ class PatternEditor(pattern: Pattern, initialCells: ShortArray = pattern.cells) 
         )
     }
 
+    /** Draws a one-cell outline of [colorIndex] around the drawing on the active layer. Returns false when there is nothing to outline. */
+    fun outline(colorIndex: Int): Boolean {
+        if (colorIndex !in palette.indices) return false
+        val value = (colorIndex + 1).toShort()
+        val changes = HashMap<Int, Short>()
+        for (i in Outline.around(cells, width, height) { x, y -> inBounds(x, y) }) changes[i] = value
+        return commit(changes)
+    }
+
     /** Moves everything on the active layer to the middle of the grid, as one undo step. */
     fun centerContent(): SelectionResult {
         val shift = CenterContent.shiftFor(

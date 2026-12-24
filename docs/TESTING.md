@@ -621,3 +621,10 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] On a non-square shape, content that would leave the shape shows a message and nothing moves.
 - [ ] Menu, Clear canvas…: asks first; Clear empties only the selected layer (other layers keep their stitches); undo brings it back.
 - [ ] Menu, Lock canvas: ticked while on. Drawing, erasing, fill, selection edits and clear show "Canvas is locked"; panning, zooming, color picking and selecting still work. Untick to edit again.
+
+## 1.42.0 Outline, assistant grid, long-press pick
+
+- [ ] Outline subject: with a color selected, a one-cell outline appears around the drawing on the selected layer (corners too); undo removes it. With no color: "Pick a color first". Empty layer: "Nothing to change".
+- [ ] Assistant grid: the menu item cycles Off, every 2, 3, 4, 5, 6, 8; the extra lines show over the pattern and follow zoom and pan.
+- [ ] Long-press color pick on: hold still on a colored cell with the pencil, the color strip jumps to that color and nothing is drawn. A short tap still draws one cell; dragging still draws a line from where the finger started; two-finger pan and zoom still work.
+- [ ] Long-press pick off: holding draws as before. Works the same with eraser, fill and shape tools off (no pick with the area tools or the eyedropper).
