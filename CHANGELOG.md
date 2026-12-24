@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.37.1] - 2026-12-24
+
+### Fixed
+- Build error in the wand selection (IntArray passed where a list was expected).
+
 ## [1.37.0] - 2026-12-24
 
 ### Added

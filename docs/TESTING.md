@@ -581,3 +581,7 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Lasso: draw a loop with one finger; the cells inside and under the line are selected while you draw. A new loop replaces the old selection.
 - [ ] Box works as before. Copy, paste, delete, rotate, flip, move and invert work for all three kinds of selection.
 - [ ] Switching to another tool clears the selection.
+
+## 1.37.1 Build fix
+
+- [ ] Wand (Touching and Whole pattern) still selects and unselects as in 1.37.0.

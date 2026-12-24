@@ -83,10 +83,10 @@ class SelectionController(
     fun toggleColor(x: Int, y: Int) {
         if (x !in 0 until editor.width || y !in 0 until editor.height || !editor.inBounds(x, y)) return
         val target = editor.cells[y * editor.width + x]
-        toggle(x, y, editor.cells.indices.filter { editor.cells[it] == target && editor.inBounds(it % editor.width, it / editor.width) })
+        toggle(x, y, editor.cells.indices.filter { editor.cells[it] == target && editor.inBounds(it % editor.width, it / editor.width) }.toIntArray())
     }
 
-    private fun toggle(x: Int, y: Int, region: Iterable<Int>) {
+    private fun toggle(x: Int, y: Int, region: IntArray) {
         val grid = selection?.toGrid(editor.width, editor.height) ?: BooleanArray(editor.width * editor.height)
         val add = !grid[y * editor.width + x]
         for (i in region) grid[i] = add
