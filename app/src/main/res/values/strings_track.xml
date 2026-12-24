@@ -36,4 +36,8 @@
     <string name="color_progress_title">Color progress</string>
     <string name="color_progress_none">No colors yet.</string>
     <string name="color_progress_count">%1$d / %2$d</string>
+    <string name="track_reset">Reset progress…</string>
+    <string name="track_reset_title">Reset progress?</string>
+    <string name="track_reset_body">Every stitch is unmarked and the undo history is cleared. The pattern is not changed.</string>
+    <string name="track_reset_confirm">Reset</string>
 </resources>

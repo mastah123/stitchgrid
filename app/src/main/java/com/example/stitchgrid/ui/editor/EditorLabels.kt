@@ -21,6 +21,7 @@ fun Tool.labelRes(): Int = when (this) {
     Tool.ELLIPSE -> R.string.tool_ellipse
     Tool.SELECT -> R.string.tool_box
     Tool.LASSO -> R.string.tool_lasso
+    Tool.LASSO_LINE -> R.string.tool_lasso_line
     Tool.WAND -> R.string.tool_wand
     Tool.PARTIAL -> R.string.tool_partial
     Tool.BACKSTITCH -> R.string.tool_backstitch

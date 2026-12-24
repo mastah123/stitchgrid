@@ -124,6 +124,12 @@ class TrackViewModel(
         publish()
     }
 
+    /** Unmarks every stitch of this pattern (the screen asks for confirmation first). */
+    fun resetProgress() {
+        val s = session ?: return
+        mark(TrackMessage.NOTHING_TO_MARK) { s.reset() }
+    }
+
     fun undo() {
         val s = session ?: return
         val rowBefore = s.currentRow

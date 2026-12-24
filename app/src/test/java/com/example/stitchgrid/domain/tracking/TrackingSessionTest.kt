@@ -201,4 +201,17 @@ class TrackingSessionTest {
         assertTrue(s.undo())
         assertEquals(0, s.doneCount)
     }
+
+    @Test
+    fun `reset unticks everything and clears the history`() {
+        val s = TrackingSession(pattern())
+        assertFalse(s.reset())
+        s.toggle(0, 0)
+        s.toggle(2, 1)
+        assertTrue(s.reset())
+        assertEquals(0, s.doneCount)
+        assertFalse(s.isDone(0, 0))
+        assertFalse(s.canUndo)
+        assertFalse(s.reset())
+    }
 }

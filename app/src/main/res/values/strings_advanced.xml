@@ -14,7 +14,8 @@
     <string name="sel_none">None</string>
     <string name="sel_invert">Invert</string>
     <string name="tool_box">Box</string>
-    <string name="tool_lasso">Lasso</string>
+    <string name="tool_lasso">Lasso fill</string>
+    <string name="tool_lasso_line">Lasso line</string>
     <string name="tool_wand">Wand</string>
     <string name="tool_wand_all">Wand all</string>
     <string name="sel_move_up">Up</string>

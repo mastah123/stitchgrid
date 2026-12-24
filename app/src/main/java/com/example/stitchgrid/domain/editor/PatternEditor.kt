@@ -110,7 +110,7 @@ class PatternEditor(pattern: Pattern, initialCells: ShortArray = pattern.cells) 
             }
             Tool.PENCIL, Tool.ERASER, Tool.PARTIAL -> paint(s, listOf(GridPoint(x, y)))
             Tool.LINE, Tool.RECTANGLE, Tool.CIRCLE, Tool.ELLIPSE -> redrawShape(s, x, y)
-            Tool.EYEDROPPER, Tool.SELECT, Tool.LASSO, Tool.WAND, Tool.BACKSTITCH -> Unit
+            Tool.EYEDROPPER, Tool.SELECT, Tool.LASSO, Tool.LASSO_LINE, Tool.WAND, Tool.BACKSTITCH -> Unit
         }
         return true
     }
@@ -132,7 +132,7 @@ class PatternEditor(pattern: Pattern, initialCells: ShortArray = pattern.cells) 
                 if (cx == s.lastX && cy == s.lastY) return
                 redrawShape(s, cx, cy)
             }
-            Tool.FILL, Tool.EYEDROPPER, Tool.SELECT, Tool.LASSO, Tool.WAND, Tool.BACKSTITCH -> Unit
+            Tool.FILL, Tool.EYEDROPPER, Tool.SELECT, Tool.LASSO, Tool.LASSO_LINE, Tool.WAND, Tool.BACKSTITCH -> Unit
         }
     }
 

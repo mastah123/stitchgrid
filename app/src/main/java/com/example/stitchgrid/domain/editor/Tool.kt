@@ -11,12 +11,15 @@ enum class Tool {
     /** Selects the cells inside a loop drawn with a finger. */
     LASSO,
 
+    /** Selects only the cells the finger passes over. */
+    LASSO_LINE,
+
     /** Selects cells of the same color with a tap. */
     WAND,
     ;
 
     /** True for the tools that make a selection instead of drawing. */
-    val isSelect: Boolean get() = this == SELECT || this == LASSO || this == WAND
+    val isSelect: Boolean get() = this == SELECT || this == LASSO || this == LASSO_LINE || this == WAND
 }
 
 /** Symmetry applied while drawing. */

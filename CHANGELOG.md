@@ -7,6 +7,15 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.40.0] - 2026-12-24
+
+### Added
+- Area tools: Lasso line (selects only the cells you draw over) next to Lasso fill. The tool list now shows icons only: Wand, Wand all, Lasso line, Lasso fill, Box.
+- Tracker: "Reset progress…" in the menu, with a confirmation. It unmarks every stitch.
+
+### Changed
+- Tracker: the highlighted row and column are stronger, and the selected cell has its own frame.
+
 ## [1.39.0] - 2026-12-24
 
 ### Added

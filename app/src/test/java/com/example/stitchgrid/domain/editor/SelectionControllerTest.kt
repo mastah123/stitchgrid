@@ -179,4 +179,13 @@ class SelectionControllerTest {
         c.lassoBegin(4, 4)
         assertEquals(1, c.selection!!.count)
     }
+
+    @Test
+    fun `lasso line leaves the inside alone`() {
+        val c = SelectionController(editor(ShortArray(25), 5, 5))
+        c.lassoBegin(0, 0, filled = false)
+        for ((x, y) in listOf(1 to 0, 2 to 0, 2 to 1, 2 to 2, 1 to 2, 0 to 2, 0 to 1)) c.lassoDrag(x, y)
+        assertEquals(8, c.selection!!.count)
+        assertFalse(c.selection!!.contains(1, 1))
+    }
 }

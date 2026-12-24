@@ -127,6 +127,17 @@ class TrackingSession(pattern: Pattern, position: TrackPosition? = null) {
         return pending.size
     }
 
+    /** Unticks every stitch and forgets the undo history. Returns false when nothing was done yet. */
+    fun reset(): Boolean {
+        if (doneCount == 0) return false
+        progress.fill(0)
+        doneCount = 0
+        undoStack.clear()
+        redoStack.clear()
+        revision++
+        return true
+    }
+
     /** Moves the highlight to the cell at ([x], [y]) without ticking it. */
     fun moveTo(x: Int, y: Int) {
         if (x !in 0 until width || y !in 0 until height) return

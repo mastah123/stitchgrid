@@ -19,7 +19,7 @@ enum class ToolGroup(
     ERASE(listOf(Tool.ERASER), R.drawable.ic_tool_eraser, R.string.tool_eraser, true),
     PICK(listOf(Tool.EYEDROPPER), R.drawable.ic_tool_picker, R.string.tool_picker, false),
     SHAPE(listOf(Tool.LINE, Tool.RECTANGLE, Tool.CIRCLE, Tool.ELLIPSE, Tool.BACKSTITCH), R.drawable.ic_tool_line, R.string.tool_line, true),
-    AREA(listOf(Tool.WAND, Tool.LASSO, Tool.SELECT), R.drawable.ic_tool_area, R.string.tool_select, true),
+    AREA(listOf(Tool.WAND, Tool.LASSO_LINE, Tool.LASSO, Tool.SELECT), R.drawable.ic_tool_area, R.string.tool_select, true),
 }
 
 fun Tool.group(): ToolGroup = ToolGroup.entries.first { this in it.tools }
@@ -35,7 +35,8 @@ fun Tool.iconRes(): Int = when (this) {
     Tool.CIRCLE -> R.drawable.ic_tool_circle
     Tool.ELLIPSE -> R.drawable.ic_tool_ellipse
     Tool.SELECT -> R.drawable.ic_tool_area
-    Tool.LASSO -> R.drawable.ic_tool_lasso
+    Tool.LASSO -> R.drawable.ic_tool_lasso_fill
+    Tool.LASSO_LINE -> R.drawable.ic_tool_lasso
     Tool.WAND -> R.drawable.ic_tool_wand
     Tool.PARTIAL -> R.drawable.ic_tool_partial
     Tool.BACKSTITCH -> R.drawable.ic_tool_backstitch

@@ -607,3 +607,10 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Preview opens flat for every craft; Stitch and Bead still work from its buttons.
 - [ ] Export: the Shape row shows Box, Cross, Bead; the preview and the saved PNG and PDF change accordingly. With symbols on, symbols stay readable on Cross and Bead.
 - [ ] Add a preset with Cross, change the shape, tap the preset: the shape returns.
+
+## 1.40.0 Lasso line, icon list, tracker reset
+
+- [ ] Area button: the list shows five icons (wand, wand all, lasso line, lasso fill, box); the current one is highlighted; each has a spoken name.
+- [ ] Lasso line selects only the cells under the finger, with no gaps on fast moves. Lasso fill still fills the inside.
+- [ ] Tracker menu, Reset progress…: greyed out with nothing marked; otherwise asks first; Cancel changes nothing; Reset unmarks all, the counter shows 0 and undo has nothing to undo. Not possible while the touch lock is on (message shown).
+- [ ] Tracker: row and column highlights are clearly visible on light and dark patterns; the chosen cell has a frame.

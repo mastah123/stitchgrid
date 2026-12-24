@@ -15,6 +15,7 @@ class SelectionController(
 
     private var anchor: GridPoint? = null
     private val loop = ArrayList<GridPoint>()
+    private var loopFilled = true
 
     val hasClipboard: Boolean get() = clipboard != null
 
@@ -40,8 +41,12 @@ class SelectionController(
         loop.clear()
     }
 
-    /** Starts a lasso loop at ([x], [y]); the loop replaces the current selection. */
-    fun lassoBegin(x: Int, y: Int) {
+    /**
+     * Starts a lasso at ([x], [y]); it replaces the current selection. With [filled] the cells inside the
+     * loop are selected too, otherwise only the cells the finger passes over.
+     */
+    fun lassoBegin(x: Int, y: Int, filled: Boolean = true) {
+        loopFilled = filled
         loop.clear()
         loop.add(clamped(x, y))
         selection = loopSelection()
@@ -61,7 +66,7 @@ class SelectionController(
     private fun clamped(x: Int, y: Int) = GridPoint(x.coerceIn(0, editor.width - 1), y.coerceIn(0, editor.height - 1))
 
     private fun loopSelection(): Selection? {
-        val grid = Lasso.fill(loop, editor.width, editor.height)
+        val grid = if (loopFilled) Lasso.fill(loop, editor.width, editor.height) else Lasso.line(loop, editor.width, editor.height)
         for (i in grid.indices) if (grid[i] && !editor.inBounds(i % editor.width, i / editor.width)) grid[i] = false
         return Selection.fromGrid(grid, editor.width, editor.height)
     }

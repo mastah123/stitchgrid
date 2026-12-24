@@ -30,4 +30,12 @@ class LassoTest {
     fun `points outside the grid are ignored`() {
         assertEquals(0, Lasso.fill(listOf(GridPoint(9, 9)), 5, 5).count { it })
     }
+
+    @Test
+    fun `line selects only the path and fills gaps`() {
+        val grid = Lasso.line(listOf(GridPoint(0, 0), GridPoint(4, 0), GridPoint(4, 4)), 5, 5)
+        assertEquals(9, grid.count { it })
+        assertTrue(grid[2])
+        assertFalse(grid[2 * 5 + 2])
+    }
 }

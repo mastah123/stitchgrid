@@ -23,6 +23,25 @@ object Lasso {
         return out
     }
 
+    /** Only the cells on the path, with the gaps between fast finger moves filled in. */
+    fun line(path: List<GridPoint>, width: Int, height: Int): BooleanArray {
+        val out = BooleanArray(width * height)
+        fun mark(x: Int, y: Int) {
+            if (x in 0 until width && y in 0 until height) out[y * width + x] = true
+        }
+        for (i in path.indices) {
+            val a = path[i]
+            mark(a.x, a.y)
+            if (i == 0) continue
+            val b = path[i - 1]
+            val steps = maxOf(kotlin.math.abs(a.x - b.x), kotlin.math.abs(a.y - b.y))
+            for (s in 1 until steps) {
+                mark(b.x + Math.round((a.x - b.x) * s / steps.toFloat()), b.y + Math.round((a.y - b.y) * s / steps.toFloat()))
+            }
+        }
+        return out
+    }
+
     /** Even-odd test of the point ([px], [py]) against the loop through the centers of the path cells. */
     private fun inside(path: List<GridPoint>, px: Float, py: Float): Boolean {
         var inside = false

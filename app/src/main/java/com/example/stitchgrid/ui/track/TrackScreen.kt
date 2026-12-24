@@ -61,6 +61,7 @@ fun TrackScreen(
     val viewport = rememberSavedViewport(viewStore, viewKey)
     var showColors by rememberSaveable { mutableStateOf(false) }
     var showNote by rememberSaveable { mutableStateOf(false) }
+    var showReset by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(viewModel) {
         viewModel.messages.collect { message ->
@@ -78,6 +79,7 @@ fun TrackScreen(
         onColorProgress = { showColors = true },
         onLock = viewModel::toggleLock,
         onNote = { showNote = true },
+        onReset = { showReset = true },
         onPreview = onPreview,
         onExport = onExport,
         onDetails = onDetails,
@@ -107,6 +109,8 @@ fun TrackScreen(
         viewModel = viewModel,
         showColors = showColors,
         showNote = showNote,
+        showReset = showReset,
+        onCloseReset = { showReset = false },
         onCloseColors = { showColors = false },
         onCloseNote = { showNote = false },
     )
@@ -152,11 +156,22 @@ private fun TrackDialogs(
     viewModel: TrackViewModel,
     showColors: Boolean,
     showNote: Boolean,
+    showReset: Boolean,
+    onCloseReset: () -> Unit,
     onCloseColors: () -> Unit,
     onCloseNote: () -> Unit,
 ) {
     if (ready == null) return
     if (showColors) ColorProgressDialog(ready, onCloseColors)
+    if (showReset) {
+        ResetProgressDialog(
+            onDismiss = onCloseReset,
+            onConfirm = {
+                onCloseReset()
+                viewModel.resetProgress()
+            },
+        )
+    }
     if (showNote) {
         RowNoteDialog(
             rowNumber = ready.rowNumber,

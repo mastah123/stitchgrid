@@ -112,3 +112,15 @@ fun ColorProgressDialog(state: TrackUiState, onDismiss: () -> Unit) {
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } },
     )
 }
+
+/** Asks before every stitch of the pattern is unmarked. */
+@Composable
+fun ResetProgressDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.track_reset_title)) },
+        text = { Text(stringResource(R.string.track_reset_body)) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.track_reset_confirm)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}

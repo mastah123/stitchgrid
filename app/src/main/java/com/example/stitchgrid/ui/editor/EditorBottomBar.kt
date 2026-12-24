@@ -13,10 +13,10 @@ import com.example.stitchgrid.ui.Dimens
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -127,21 +127,26 @@ private fun GroupButton(
         )
         if (group == ToolGroup.AREA) {
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                AreaItem(Tool.WAND, R.string.tool_wand, active && state.tool == Tool.WAND && !state.wandWhole) {
+                val wandOn = active && state.tool == Tool.WAND
+                AreaItem(R.drawable.ic_tool_wand, R.string.tool_wand, wandOn && !state.wandWhole) {
                     onWandWhole(false)
                     onTool(Tool.WAND)
                     menuOpen = false
                 }
-                AreaItem(Tool.WAND, R.string.tool_wand_all, active && state.tool == Tool.WAND && state.wandWhole) {
+                AreaItem(R.drawable.ic_tool_wand_all, R.string.tool_wand_all, wandOn && state.wandWhole) {
                     onWandWhole(true)
                     onTool(Tool.WAND)
                     menuOpen = false
                 }
-                AreaItem(Tool.LASSO, R.string.tool_lasso, active && state.tool == Tool.LASSO) {
+                AreaItem(R.drawable.ic_tool_lasso, R.string.tool_lasso_line, active && state.tool == Tool.LASSO_LINE) {
+                    onTool(Tool.LASSO_LINE)
+                    menuOpen = false
+                }
+                AreaItem(R.drawable.ic_tool_lasso_fill, R.string.tool_lasso, active && state.tool == Tool.LASSO) {
                     onTool(Tool.LASSO)
                     menuOpen = false
                 }
-                AreaItem(Tool.SELECT, R.string.tool_box, active && state.tool == Tool.SELECT) {
+                AreaItem(R.drawable.ic_tool_area, R.string.tool_box, active && state.tool == Tool.SELECT) {
                     onTool(Tool.SELECT)
                     menuOpen = false
                 }
@@ -162,13 +167,18 @@ private fun GroupButton(
     }
 }
 
-/** One entry of the area tool list. */
+/** One icon of the area tool list. */
 @Composable
-private fun AreaItem(tool: Tool, labelRes: Int, selected: Boolean, onClick: () -> Unit) {
-    val color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-    DropdownMenuItem(
-        text = { Text(stringResource(labelRes), color = color) },
-        leadingIcon = { Icon(painterResource(tool.iconRes()), contentDescription = null, tint = color) },
+private fun AreaItem(iconRes: Int, labelRes: Int, selected: Boolean, onClick: () -> Unit) {
+    IconButton(
         onClick = onClick,
-    )
+        modifier = Modifier.size(48.dp),
+        colors = if (selected) {
+            IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+        } else {
+            IconButtonDefaults.iconButtonColors()
+        },
+    ) {
+        Icon(painterResource(iconRes), contentDescription = stringResource(labelRes), modifier = Modifier.size(24.dp))
+    }
 }

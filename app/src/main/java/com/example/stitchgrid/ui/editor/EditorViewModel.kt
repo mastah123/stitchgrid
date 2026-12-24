@@ -237,7 +237,8 @@ class EditorViewModel(
         if (tool.isSelect) {
             when (tool) {
                 Tool.WAND -> if (wandWhole) selection?.toggleColor(x, y) else selection?.toggleRegion(x, y)
-                Tool.LASSO -> selection?.lassoBegin(x, y)
+                Tool.LASSO -> selection?.lassoBegin(x, y, filled = true)
+                Tool.LASSO_LINE -> selection?.lassoBegin(x, y, filled = false)
                 else -> selection?.begin(x, y)
             }
             publish()
@@ -273,7 +274,7 @@ class EditorViewModel(
         if (tool.isSelect) {
             val changed = when (tool) {
                 Tool.SELECT -> selection?.drag(touch.x, touch.y) == true
-                Tool.LASSO -> selection?.lassoDrag(touch.x, touch.y) == true
+                Tool.LASSO, Tool.LASSO_LINE -> selection?.lassoDrag(touch.x, touch.y) == true
                 else -> false
             }
             if (changed) publish()

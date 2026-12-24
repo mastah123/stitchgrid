@@ -15,6 +15,8 @@ import com.example.stitchgrid.ui.grid.visibleCells
 import kotlin.math.max
 
 private const val MIN_MARK_CELL_PX = 10f
+private const val HIGHLIGHT_ALPHA = 0.35f
+private const val HIGHLIGHT_LINE_PX = 4f
 
 /**
  * Draws what tracking adds on top of the pattern: done stitches (dimmed, or with a check mark),
@@ -56,18 +58,21 @@ fun DrawScope.drawTrackingOverlay(
     if (state.currentRow in 0 until gh) {
         val top = oy + state.currentRow * cell
         val rowWidth = gw * cell
-        drawRect(colors.accent.copy(alpha = 0.18f), Offset(ox, top), Size(rowWidth, cell))
-        drawLine(colors.accent, Offset(ox, top), Offset(ox + rowWidth, top), strokeWidth = 2f)
-        drawLine(colors.accent, Offset(ox, top + cell), Offset(ox + rowWidth, top + cell), strokeWidth = 2f)
+        drawRect(colors.accent.copy(alpha = HIGHLIGHT_ALPHA), Offset(ox, top), Size(rowWidth, cell))
+        drawLine(colors.accent, Offset(ox, top), Offset(ox + rowWidth, top), strokeWidth = HIGHLIGHT_LINE_PX)
+        drawLine(colors.accent, Offset(ox, top + cell), Offset(ox + rowWidth, top + cell), strokeWidth = HIGHLIGHT_LINE_PX)
 
     }
 
     if (state.lastX in 0 until gw) {
         val left = ox + state.lastX * cell
         val columnHeight = gh * cell
-        drawRect(colors.accent.copy(alpha = 0.18f), Offset(left, oy), Size(cell, columnHeight))
-        drawLine(colors.accent, Offset(left, oy), Offset(left, oy + columnHeight), strokeWidth = 2f)
-        drawLine(colors.accent, Offset(left + cell, oy), Offset(left + cell, oy + columnHeight), strokeWidth = 2f)
+        drawRect(colors.accent.copy(alpha = HIGHLIGHT_ALPHA), Offset(left, oy), Size(cell, columnHeight))
+        drawLine(colors.accent, Offset(left, oy), Offset(left, oy + columnHeight), strokeWidth = HIGHLIGHT_LINE_PX)
+        drawLine(colors.accent, Offset(left + cell, oy), Offset(left + cell, oy + columnHeight), strokeWidth = HIGHLIGHT_LINE_PX)
+        if (state.currentRow in 0 until gh) {
+            drawRect(colors.accent, Offset(left, oy + state.currentRow * cell), Size(cell, cell), style = Stroke(width = HIGHLIGHT_LINE_PX * 1.5f))
+        }
     }
 }
 
