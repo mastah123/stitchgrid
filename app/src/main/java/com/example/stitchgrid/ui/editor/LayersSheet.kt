@@ -158,7 +158,7 @@ fun LayersSheet(state: EditorUiState, actions: LayerActions, onDismiss: () -> Un
     }
 }
 
-private val PANEL_WIDTH = 340.dp
+private val PANEL_WIDTH = 296.dp
 private val THUMB_SIZE = 48.dp
 
 /**

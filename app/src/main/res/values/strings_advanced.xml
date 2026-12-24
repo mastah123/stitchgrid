@@ -62,4 +62,7 @@
     <string name="assistant_grid_label">Assistant grid: %1$s</string>
     <string name="assistant_grid_value">every %1$d</string>
     <string name="message_no_color">Pick a color first</string>
+    <string name="menu_group_pattern">Pattern</string>
+    <string name="menu_group_draw">Drawing</string>
+    <string name="menu_group_view">View</string>
 </resources>

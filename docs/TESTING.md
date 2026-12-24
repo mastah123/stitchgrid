@@ -628,3 +628,9 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Assistant grid: the menu item cycles Off, every 2, 3, 4, 5, 6, 8; the extra lines show over the pattern and follow zoom and pan.
 - [ ] Long-press color pick on: hold still on a colored cell with the pencil, the color strip jumps to that color and nothing is drawn. A short tap still draws one cell; dragging still draws a line from where the finger started; two-finger pan and zoom still work.
 - [ ] Long-press pick off: holding draws as before. Works the same with eraser, fill and shape tools off (no pick with the area tools or the eyedropper).
+
+## 1.42.1 Menu groups and layers width
+
+- [ ] Editor menu opens with three titles: Pattern, Drawing, View. Tapping a title opens its items and closes the other group; tapping it again closes it. Every item still works and closes the menu; ticks show for Long-press pick, Lock canvas, Numbers, Grid (and Symbols where the craft has them).
+- [ ] With a group open on a small phone the menu scrolls to the last item.
+- [ ] Layers panel leaves a strip of the canvas visible on the left; all icons fit in each row.

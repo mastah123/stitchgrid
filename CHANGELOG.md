@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.42.1] - 2026-12-24
+
+### Changed
+- Editor menu: grouped into Pattern, Drawing and View, which open and close by tapping their title, so the menu is short and fits the screen (it still scrolls).
+- Layers panel is narrower.
+
 ## [1.42.0] - 2026-12-24
 
 ### Added
