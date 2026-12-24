@@ -67,7 +67,6 @@ fun EditorScreen(
             onSelectAll = viewModel::selectAll,
             onDeselect = viewModel::deselect,
             onInvert = viewModel::invertSelection,
-            onWandWhole = viewModel::setWandWhole,
         )
     }
 
@@ -289,6 +288,7 @@ private fun EditorBody(
             state = state,
             onTool = viewModel::selectTool,
             onDeselect = viewModel::deselectTool,
+            onWandWhole = viewModel::setWandWhole,
             onLayers = onLayers,
         )
     }

@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.38.0] - 2026-12-24
+
+### Changed
+- The area button opens a vertical list: Wand, Wand all, Lasso and Box. The row of tool options above the canvas is gone, so less of the canvas is covered.
+- The selection bar has two swipeable pages with labeled icons (select all, none, invert, copy, paste, delete / rotate, flips, moves) and its text sits inside the bar.
+
 ## [1.37.1] - 2026-12-24
 
 ### Fixed

@@ -585,3 +585,11 @@ Test on a real device or emulator, in both light and dark mode.
 ## 1.37.1 Build fix
 
 - [ ] Wand (Touching and Whole pattern) still selects and unselects as in 1.37.0.
+
+## 1.38.0 Area tool list
+
+- [ ] Tap the area button: a vertical list shows Wand, Wand all, Lasso, Box; the current one is colored. Choosing one closes the list and the button shows its icon.
+- [ ] Tap the button again while an area tool is on: the list opens again.
+- [ ] The bar above the tools shows labeled icons on two pages; swipe sideways, the dots follow. The hint or size text is readable on any canvas color.
+- [ ] Wand: touching cells; Wand all: every cell of that color. Lasso and Box as before. Copy, paste, delete, rotate, flip and move work.
+- [ ] Choosing the pencil or another group clears the selection.

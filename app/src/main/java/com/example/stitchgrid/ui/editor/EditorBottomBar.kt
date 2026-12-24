@@ -12,9 +12,16 @@ import androidx.compose.foundation.layout.padding
 import com.example.stitchgrid.ui.Dimens
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,6 +43,7 @@ fun EditorBottomBar(
     state: EditorUiState,
     onTool: (Tool) -> Unit,
     onDeselect: () -> Unit,
+    onWandWhole: (Boolean) -> Unit,
     onLayers: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -53,7 +61,7 @@ fun EditorBottomBar(
         GroupButton(ToolGroup.ERASE, state, current, onTool, onDeselect)
         GroupButton(ToolGroup.PICK, state, current, onTool, onDeselect)
         GroupButton(ToolGroup.SHAPE, state, current, onTool, onDeselect)
-        GroupButton(ToolGroup.AREA, state, current, onTool, onDeselect)
+        GroupButton(ToolGroup.AREA, state, current, onTool, onDeselect, onWandWhole)
         LayersButton(onLayers)
     }
 }
@@ -85,7 +93,9 @@ private fun GroupButton(
     current: ToolGroup,
     onTool: (Tool) -> Unit,
     onDeselect: () -> Unit,
+    onWandWhole: (Boolean) -> Unit = {},
 ) {
+    var menuOpen by remember { mutableStateOf(false) }
     val active = state.toolActive && current == group
     val tool = if (active) state.tool else group.tools.first()
     val description = stringResource(if (active) tool.labelRes() else group.label)
@@ -94,7 +104,16 @@ private fun GroupButton(
             .size(48.dp)
             .clip(CircleShape)
             .background(if (active) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
-            .clickable(role = Role.Button) { if (active) onDeselect() else onTool(if (current == group) state.tool else group.tools.first()) }
+            .clickable(role = Role.Button) {
+                if (group == ToolGroup.AREA) {
+                    if (!active) onTool(if (current == group) state.tool else group.tools.first())
+                    menuOpen = true
+                } else if (active) {
+                    onDeselect()
+                } else {
+                    onTool(if (current == group) state.tool else group.tools.first())
+                }
+            }
             .semantics {
                 contentDescription = description
                 selected = active
@@ -106,6 +125,28 @@ private fun GroupButton(
             contentDescription = null,
             tint = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (group == ToolGroup.AREA) {
+            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                AreaItem(Tool.WAND, R.string.tool_wand, active && state.tool == Tool.WAND && !state.wandWhole) {
+                    onWandWhole(false)
+                    onTool(Tool.WAND)
+                    menuOpen = false
+                }
+                AreaItem(Tool.WAND, R.string.tool_wand_all, active && state.tool == Tool.WAND && state.wandWhole) {
+                    onWandWhole(true)
+                    onTool(Tool.WAND)
+                    menuOpen = false
+                }
+                AreaItem(Tool.LASSO, R.string.tool_lasso, active && state.tool == Tool.LASSO) {
+                    onTool(Tool.LASSO)
+                    menuOpen = false
+                }
+                AreaItem(Tool.SELECT, R.string.tool_box, active && state.tool == Tool.SELECT) {
+                    onTool(Tool.SELECT)
+                    menuOpen = false
+                }
+            }
+        }
         if (group.hasOptions) {
             val marker = MaterialTheme.colorScheme.onSurfaceVariant
             Canvas(modifier = Modifier.align(Alignment.BottomEnd).padding(end = 6.dp, bottom = 6.dp).size(7.dp)) {
@@ -119,4 +160,15 @@ private fun GroupButton(
             }
         }
     }
+}
+
+/** One entry of the area tool list. */
+@Composable
+private fun AreaItem(tool: Tool, labelRes: Int, selected: Boolean, onClick: () -> Unit) {
+    val color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+    DropdownMenuItem(
+        text = { Text(stringResource(labelRes), color = color) },
+        leadingIcon = { Icon(painterResource(tool.iconRes()), contentDescription = null, tint = color) },
+        onClick = onClick,
+    )
 }

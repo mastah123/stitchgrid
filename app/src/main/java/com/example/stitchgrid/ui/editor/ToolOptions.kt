@@ -76,26 +76,7 @@ fun ToolOptions(
                 }
             }
 
-            ToolGroup.AREA -> {
-                Pill {
-                    ToolOption(Tool.WAND, state, onTool)
-                    ToolOption(Tool.LASSO, state, onTool)
-                    ToolOption(Tool.SELECT, state, onTool)
-                    if (state.tool == Tool.WAND) {
-                        PillOption(
-                            label = stringResource(R.string.wand_touching),
-                            selected = !state.wandWhole,
-                            onClick = { selectionActions.onWandWhole(false) },
-                        )
-                        PillOption(
-                            label = stringResource(R.string.wand_whole),
-                            selected = state.wandWhole,
-                            onClick = { selectionActions.onWandWhole(true) },
-                        )
-                    }
-                }
-                SelectionBar(state, selectionActions)
-            }
+            ToolGroup.AREA -> SelectionBar(state, selectionActions)
             ToolGroup.PICK -> Unit
         }
     }
