@@ -97,7 +97,7 @@ class PatternEditor(pattern: Pattern, initialCells: ShortArray = pattern.cells) 
         tiles: Int = 1,
     ): Boolean {
         cancelStroke()
-        if (!inBounds(x, y) || tool == Tool.EYEDROPPER || tool == Tool.SELECT || tool == Tool.BACKSTITCH) return false
+        if (!inBounds(x, y) || tool == Tool.EYEDROPPER || tool.isSelect || tool == Tool.BACKSTITCH) return false
         if (tool != Tool.ERASER && colorIndex !in palette.indices) return false
 
         val value: Short = if (tool == Tool.ERASER) 0 else (colorIndex + 1).toShort()
@@ -110,7 +110,7 @@ class PatternEditor(pattern: Pattern, initialCells: ShortArray = pattern.cells) 
             }
             Tool.PENCIL, Tool.ERASER, Tool.PARTIAL -> paint(s, listOf(GridPoint(x, y)))
             Tool.LINE, Tool.RECTANGLE, Tool.CIRCLE, Tool.ELLIPSE -> redrawShape(s, x, y)
-            Tool.EYEDROPPER, Tool.SELECT, Tool.BACKSTITCH -> Unit
+            Tool.EYEDROPPER, Tool.SELECT, Tool.LASSO, Tool.WAND, Tool.BACKSTITCH -> Unit
         }
         return true
     }
@@ -132,7 +132,7 @@ class PatternEditor(pattern: Pattern, initialCells: ShortArray = pattern.cells) 
                 if (cx == s.lastX && cy == s.lastY) return
                 redrawShape(s, cx, cy)
             }
-            Tool.FILL, Tool.EYEDROPPER, Tool.SELECT, Tool.BACKSTITCH -> Unit
+            Tool.FILL, Tool.EYEDROPPER, Tool.SELECT, Tool.LASSO, Tool.WAND, Tool.BACKSTITCH -> Unit
         }
     }
 

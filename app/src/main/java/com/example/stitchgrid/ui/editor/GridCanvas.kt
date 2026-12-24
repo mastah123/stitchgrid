@@ -28,7 +28,6 @@ import androidx.compose.ui.semantics.semantics
 import com.example.stitchgrid.R
 import com.example.stitchgrid.domain.editor.Selection
 import com.example.stitchgrid.domain.editor.MirrorMode
-import com.example.stitchgrid.domain.editor.Tool
 import com.example.stitchgrid.ui.grid.GridTouch
 import com.example.stitchgrid.ui.grid.Viewport
 import com.example.stitchgrid.ui.grid.drawBackstitches
@@ -143,7 +142,7 @@ fun GridCanvas(
         }
 
         val selection = state.selection
-        if (state.tool == Tool.SELECT && selection != null) {
+        if (state.tool.isSelect && selection != null) {
             if (selection.mask == null) {
                 val topLeft = Offset(ox + selection.x0 * cell, oy + selection.y0 * cell)
                 val size = Size(selection.width * cell, selection.height * cell)

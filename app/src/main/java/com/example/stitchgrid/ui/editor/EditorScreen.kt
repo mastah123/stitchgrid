@@ -67,7 +67,7 @@ fun EditorScreen(
             onSelectAll = viewModel::selectAll,
             onDeselect = viewModel::deselect,
             onInvert = viewModel::invertSelection,
-            onSelectByFill = viewModel::toggleSelectByFill,
+            onWandWhole = viewModel::setWandWhole,
         )
     }
 

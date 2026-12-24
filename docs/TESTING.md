@@ -572,3 +572,12 @@ Test on a real device or emulator, in both light and dark mode.
 
 - [ ] Tracker: the row card shows "Row N of M"; grid numbers count from the top; the checks, arrows and saved positions still work.
 - [ ] Open Settings, Export, Backup, Import, Layers and the tracker: texts read well and nothing is cut off.
+
+## 1.37.0 Wand, Lasso and Box
+
+- [ ] Area button: the row above the icons shows Wand, Lasso and Box; the chosen one is highlighted.
+- [ ] Wand, Touching: tap a cell, the connected cells of that color are selected; tap one of them again, they are unselected; tap another color to add it.
+- [ ] Wand, Whole pattern: tap a cell, every cell of that color is selected.
+- [ ] Lasso: draw a loop with one finger; the cells inside and under the line are selected while you draw. A new loop replaces the old selection.
+- [ ] Box works as before. Copy, paste, delete, rotate, flip, move and invert work for all three kinds of selection.
+- [ ] Switching to another tool clears the selection.

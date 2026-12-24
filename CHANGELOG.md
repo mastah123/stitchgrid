@@ -7,6 +7,14 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.37.0] - 2026-12-24
+
+### Added
+- Area selector has three tools: Wand, Lasso and Box. The Lasso selects everything inside the loop you draw. The Wand selects the touching cells of one color or, with "Whole pattern", every cell of that color; tap again to unselect.
+
+### Changed
+- The "select by fill" button is replaced by the Wand tool. Invert stays in the bar.
+
 ## [1.36.1] - 2026-12-24
 
 ### Changed

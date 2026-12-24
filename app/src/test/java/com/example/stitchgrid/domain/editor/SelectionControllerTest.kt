@@ -157,4 +157,26 @@ class SelectionControllerTest {
         c.delete()
         assertArrayEquals(shortArrayOf(0, 0, 0, 2, 0, 0, 0, 2, 1, 0, 0, 0), e.cells)
     }
+
+    @Test
+    fun `wand on the whole pattern takes every cell of that color`() {
+        val c = SelectionController(editor(regions))
+        c.toggleColor(0, 0)
+        assertEquals(3, c.selection!!.count)
+        assertTrue(c.selection!!.contains(0, 2))
+        c.toggleColor(1, 0)
+        assertNull(c.selection)
+    }
+
+    @Test
+    fun `lasso selects the cells inside the loop and follows the finger`() {
+        val c = SelectionController(editor(ShortArray(25), 5, 5))
+        c.lassoBegin(0, 0)
+        for ((x, y) in listOf(1 to 0, 2 to 0, 2 to 1, 2 to 2, 1 to 2, 0 to 2, 0 to 1)) c.lassoDrag(x, y)
+        assertEquals(9, c.selection!!.count)
+        assertFalse(c.lassoDrag(0, 1))
+        c.end()
+        c.lassoBegin(4, 4)
+        assertEquals(1, c.selection!!.count)
+    }
 }

@@ -14,6 +14,7 @@ class SelectionController(
         private set
 
     private var anchor: GridPoint? = null
+    private val loop = ArrayList<GridPoint>()
 
     val hasClipboard: Boolean get() = clipboard != null
 
@@ -36,6 +37,33 @@ class SelectionController(
 
     fun end() {
         anchor = null
+        loop.clear()
+    }
+
+    /** Starts a lasso loop at ([x], [y]); the loop replaces the current selection. */
+    fun lassoBegin(x: Int, y: Int) {
+        loop.clear()
+        loop.add(clamped(x, y))
+        selection = loopSelection()
+    }
+
+    /** Extends the lasso loop. Returns true when the selection changed. */
+    fun lassoDrag(x: Int, y: Int): Boolean {
+        val p = clamped(x, y)
+        if (loop.isEmpty() || loop.last() == p) return false
+        loop.add(p)
+        val next = loopSelection()
+        if (next == selection) return false
+        selection = next
+        return true
+    }
+
+    private fun clamped(x: Int, y: Int) = GridPoint(x.coerceIn(0, editor.width - 1), y.coerceIn(0, editor.height - 1))
+
+    private fun loopSelection(): Selection? {
+        val grid = Lasso.fill(loop, editor.width, editor.height)
+        for (i in grid.indices) if (grid[i] && !editor.inBounds(i % editor.width, i / editor.width)) grid[i] = false
+        return Selection.fromGrid(grid, editor.width, editor.height)
     }
 
     fun selectAll() {
@@ -43,12 +71,22 @@ class SelectionController(
     }
 
     /**
-     * Fill-select: the region of touching cells with the same color around ([x], [y]) is added to
+     * Magic wand: the region of touching cells with the same color around ([x], [y]) is added to
      * the selection, or taken out of it when that cell is already selected.
      */
     fun toggleRegion(x: Int, y: Int) {
         if (x !in 0 until editor.width || y !in 0 until editor.height || !editor.inBounds(x, y)) return
-        val region = FloodFill.region(editor.cells, editor.width, editor.height, x, y, NO_VALUE) { cx, cy -> editor.inBounds(cx, cy) }
+        toggle(x, y, FloodFill.region(editor.cells, editor.width, editor.height, x, y, NO_VALUE) { cx, cy -> editor.inBounds(cx, cy) })
+    }
+
+    /** Magic wand for the whole pattern: every cell with the color of ([x], [y]), toggled like [toggleRegion]. */
+    fun toggleColor(x: Int, y: Int) {
+        if (x !in 0 until editor.width || y !in 0 until editor.height || !editor.inBounds(x, y)) return
+        val target = editor.cells[y * editor.width + x]
+        toggle(x, y, editor.cells.indices.filter { editor.cells[it] == target && editor.inBounds(it % editor.width, it / editor.width) })
+    }
+
+    private fun toggle(x: Int, y: Int, region: Iterable<Int>) {
         val grid = selection?.toGrid(editor.width, editor.height) ?: BooleanArray(editor.width * editor.height)
         val add = !grid[y * editor.width + x]
         for (i in region) grid[i] = add

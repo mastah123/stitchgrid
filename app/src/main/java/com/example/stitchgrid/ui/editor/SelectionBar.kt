@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -32,13 +31,13 @@ class SelectionActions(
     val onSelectAll: () -> Unit,
     val onDeselect: () -> Unit,
     val onInvert: () -> Unit,
-    val onSelectByFill: () -> Unit,
+    val onWandWhole: (Boolean) -> Unit,
 )
 
 /**
- * Actions for the Select tool in two rows of small icons: all, none, fill-select, invert, copy, paste, delete,
- * then rotate, flip horizontally, flip vertically and the four move arrows (left, right, up, down). Without a
- * selection only Select all, Invert, fill-select and Paste work.
+ * Actions for the area tools in two rows of small icons: all, none, invert, copy, paste, delete, then rotate,
+ * flip horizontally, flip vertically and the four move arrows (left, right, up, down). Without a selection
+ * only Select all, Invert and Paste work.
  */
 @Composable
 fun SelectionBar(
@@ -70,7 +69,6 @@ fun SelectionBar(
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                     Action(R.string.sel_all, R.drawable.ic_sel_all, true, actions.onSelectAll)
                     Action(R.string.sel_none, R.drawable.ic_sel_none, has, actions.onDeselect)
-                    ActionButton(R.string.sel_fill, R.drawable.ic_sel_fill, true, state.selectByFill, actions.onSelectByFill)
                     Action(R.string.sel_invert, R.drawable.ic_sel_invert, true, actions.onInvert)
                     Action(R.string.sel_copy, R.drawable.ic_sel_copy, has, actions.onCopy)
                     Action(R.string.sel_paste, R.drawable.ic_sel_paste, state.hasClipboard, actions.onPaste)
@@ -91,21 +89,8 @@ fun SelectionBar(
 }
 
 @Composable
-private fun Action(labelRes: Int, iconRes: Int, enabled: Boolean, onClick: () -> Unit) =
-    ActionButton(labelRes, iconRes, enabled, false, onClick)
-
-@Composable
-private fun ActionButton(labelRes: Int, iconRes: Int, enabled: Boolean, highlighted: Boolean, onClick: () -> Unit) {
-    IconButton(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier.size(40.dp),
-        colors = if (highlighted) {
-            IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-        } else {
-            IconButtonDefaults.iconButtonColors()
-        },
-    ) {
+private fun Action(labelRes: Int, iconRes: Int, enabled: Boolean, onClick: () -> Unit) {
+    IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(40.dp)) {
         Icon(painterResource(iconRes), contentDescription = stringResource(labelRes), modifier = Modifier.size(20.dp))
     }
 }

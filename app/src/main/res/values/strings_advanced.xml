@@ -2,7 +2,7 @@
 <resources>
     <!-- Select tool -->
     <string name="tool_select">Select</string>
-    <string name="selection_hint">Drag to select an area, or turn on fill-select and tap a color.</string>
+    <string name="selection_hint">Wand: tap a color. Lasso: draw a loop. Box: drag an area.</string>
     <string name="selection_size">%1$d × %2$d selected</string>
     <string name="sel_copy">Copy</string>
     <string name="sel_delete">Delete</string>
@@ -13,7 +13,11 @@
     <string name="sel_all">All</string>
     <string name="sel_none">None</string>
     <string name="sel_invert">Invert selection</string>
-    <string name="sel_fill">Select by fill</string>
+    <string name="tool_box">Box</string>
+    <string name="tool_lasso">Lasso</string>
+    <string name="tool_wand">Wand</string>
+    <string name="wand_touching">Touching</string>
+    <string name="wand_whole">Whole pattern</string>
     <string name="sel_move_up">Move up</string>
     <string name="sel_move_down">Move down</string>
     <string name="sel_move_left">Move left</string>

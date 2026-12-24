@@ -66,7 +66,7 @@ class EditorViewModel(
     private var tool = if (settings.startTool == StartTool.ERASER) Tool.ERASER else Tool.PENCIL
     private var toolActive = settings.startTool != StartTool.NONE
     private var toolBeforePicker = Tool.PENCIL
-    private var selectByFill = false
+    private var wandWhole = false
     private var mirror = MirrorMode.NONE
     private var tiles = 1
     private var filledShapes = false
@@ -138,7 +138,7 @@ class EditorViewModel(
 
     fun selectTool(newTool: Tool) {
         toolActive = true
-        if (newTool != Tool.SELECT) selection?.deselect()
+        if (!newTool.isSelect) selection?.deselect()
         if (newTool == Tool.EYEDROPPER && tool != Tool.EYEDROPPER) toolBeforePicker = tool
         tool = newTool
         publish()
@@ -235,8 +235,12 @@ class EditorViewModel(
         if (!canEdit()) return
         val x = touch.x
         val y = touch.y
-        if (tool == Tool.SELECT) {
-            if (selectByFill) selection?.toggleRegion(x, y) else selection?.begin(x, y)
+        if (tool.isSelect) {
+            when (tool) {
+                Tool.WAND -> if (wandWhole) selection?.toggleColor(x, y) else selection?.toggleRegion(x, y)
+                Tool.LASSO -> selection?.lassoBegin(x, y)
+                else -> selection?.begin(x, y)
+            }
             publish()
             return
         }
@@ -267,8 +271,13 @@ class EditorViewModel(
 
     fun moveStroke(touch: GridTouch) {
         val e = active() ?: return
-        if (tool == Tool.SELECT) {
-            if (!selectByFill && selection?.drag(touch.x, touch.y) == true) publish()
+        if (tool.isSelect) {
+            val changed = when (tool) {
+                Tool.SELECT -> selection?.drag(touch.x, touch.y) == true
+                Tool.LASSO -> selection?.lassoDrag(touch.x, touch.y) == true
+                else -> false
+            }
+            if (changed) publish()
             return
         }
         val before = e.revision
@@ -284,7 +293,7 @@ class EditorViewModel(
 
     fun endStroke() {
         val e = active() ?: return
-        if (tool == Tool.SELECT) {
+        if (tool.isSelect) {
             selection?.end()
             publish()
             return
@@ -305,7 +314,7 @@ class EditorViewModel(
 
     fun cancelStroke() {
         val e = active() ?: return
-        if (tool == Tool.SELECT) {
+        if (tool.isSelect) {
             selection?.deselect()
             publish()
             return
@@ -407,10 +416,9 @@ class EditorViewModel(
 
     fun invertSelection() = runSelection(mutates = false) { it.invert(); SelectionResult.NOTHING_CHANGED }
 
-    /** Turns fill-select on or off: a tap then selects (or unselects) a whole region of one color. */
-    fun toggleSelectByFill() {
-        selectByFill = !selectByFill
-        selection?.end()
+    /** Chooses what the magic wand picks: the touching cells of one color, or every cell of that color. */
+    fun setWandWhole(whole: Boolean) {
+        wandWhole = whole
         publish()
     }
 
@@ -528,7 +536,7 @@ class EditorViewModel(
                 showGrid = showGrid,
                 showNumbers = showNumbers,
                 selection = selection?.selection,
-                selectByFill = selectByFill,
+                wandWhole = wandWhole,
                 hasClipboard = selection?.hasClipboard == true,
                 canUndo = e.canUndo,
                 canRedo = e.canRedo,
