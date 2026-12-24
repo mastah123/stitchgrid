@@ -56,6 +56,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -256,12 +257,14 @@ private fun DraggableLayerList(
     var rowHeight by remember { mutableFloatStateOf(0f) }
     var dragging by remember { mutableStateOf<Int?>(null) } // layer index
     var dragY by remember { mutableFloatStateOf(0f) }
+    val gap = 8.dp
+    val step = rowHeight + with(LocalDensity.current) { gap.toPx() }
 
     // Row position on screen: 0 is the top layer.
     fun positionOf(layerIndex: Int) = count - 1 - layerIndex
     val draggedFrom = dragging?.let(::positionOf)
     val draggedTo = if (draggedFrom != null && rowHeight > 0f) {
-        (draggedFrom + (dragY / rowHeight).roundToInt()).coerceIn(0, count - 1)
+        (draggedFrom + (dragY / step).roundToInt()).coerceIn(0, count - 1)
     } else {
         draggedFrom
     }
@@ -275,14 +278,15 @@ private fun DraggableLayerList(
         val shift = when {
             isDragged -> dragY
             draggedFrom == null || draggedTo == null -> 0f
-            draggedTo > draggedFrom && position in (draggedFrom + 1)..draggedTo -> -rowHeight
-            draggedTo < draggedFrom && position in draggedTo until draggedFrom -> rowHeight
+            draggedTo > draggedFrom && position in (draggedFrom + 1)..draggedTo -> -step
+            draggedTo < draggedFrom && position in draggedTo until draggedFrom -> step
             else -> 0f
         }
         val currentIndex by rememberUpdatedState(index)
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
+                .padding(bottom = gap)
                 .fillMaxWidth()
                 .onSizeChanged { if (position == 0) rowHeight = it.height.toFloat() }
                 .zIndex(if (isDragged) 1f else 0f)
@@ -307,7 +311,7 @@ private fun DraggableLayerList(
                             if (from != null && rowHeight > 0f) {
                                 // Position counts from the top, layer index from the bottom.
                                 val start = positionOf(from)
-                                val target = (start + (dragY / rowHeight).roundToInt()).coerceIn(0, count - 1)
+                                val target = (start + (dragY / step).roundToInt()).coerceIn(0, count - 1)
                                 if (target != start) onMove(from, start - target)
                             }
                             dragY = 0f

@@ -593,3 +593,10 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] The bar above the tools shows labeled icons on two pages; swipe sideways, the dots follow. The hint or size text is readable on any canvas color.
 - [ ] Wand: touching cells; Wand all: every cell of that color. Lasso and Box as before. Copy, paste, delete, rotate, flip and move work.
 - [ ] Choosing the pencil or another group clears the selection.
+
+## 1.38.1 View memory and layer spacing
+
+- [ ] Editor: zoom in and move the canvas, press back, reopen the pattern: same zoom and position. Same after swiping the app away and opening it again.
+- [ ] Same check in the tracker and in Preview.
+- [ ] Editor to tracker and back: each keeps its own zoom and position.
+- [ ] Layers panel: the rows have a gap between them; long-press drag still reorders.

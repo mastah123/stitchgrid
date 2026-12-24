@@ -61,7 +61,10 @@ class Viewport {
         return true
     }
 
-    private var placed = false
+    private var placedState by mutableStateOf(false)
+
+    /** True once the grid has been put in place; before that the position is not worth saving. */
+    val isPlaced: Boolean get() = placedState
     private var placedSize = IntSize.Zero
     private var placedGrid = IntSize.Zero
 
@@ -74,9 +77,9 @@ class Viewport {
     fun settle(gridWidth: Int, gridHeight: Int, initial: () -> Unit) {
         if (canvasSize.width <= 0 || canvasSize.height <= 0) return
         val grid = IntSize(gridWidth, gridHeight)
-        if (!placed || grid != placedGrid) {
-            if (!(!placed && applyPending(gridWidth, gridHeight))) initial()
-            placed = true
+        if (!placedState || grid != placedGrid) {
+            if (!(!placedState && applyPending(gridWidth, gridHeight))) initial()
+            placedState = true
         } else if (canvasSize != placedSize && cellPx > 0f) {
             val centerX = (placedSize.width / 2f - offset.x) / cellPx
             val centerY = (placedSize.height / 2f - offset.y) / cellPx

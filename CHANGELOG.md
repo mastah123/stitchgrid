@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.38.1] - 2026-12-24
+
+### Fixed
+- The canvas zoom and position are now saved a moment after every zoom or move (and when the app is paused or the screen is closed), not only when the screen closes, in the editor, the tracker and Preview.
+- Layers: more space between the rows.
+
 ## [1.38.0] - 2026-12-24
 
 ### Changed
