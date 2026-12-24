@@ -7,6 +7,17 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.39.0] - 2026-12-24
+
+### Added
+- Export: a Shape choice (Box, Cross, Bead) for the PNG and PDF chart. Presets keep it; older presets use Box.
+
+### Changed
+- Every craft is now drawn with plain boxes in the editor and the tracker. Preview opens with the flat style for every craft (Stitch and Bead can still be chosen there).
+
+### Removed
+- The per-craft cell drawing code.
+
 ## [1.38.1] - 2026-12-24
 
 ### Fixed

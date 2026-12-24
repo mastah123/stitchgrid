@@ -7,6 +7,7 @@ import com.example.stitchgrid.domain.ColorMath
 import com.example.stitchgrid.domain.PartialKind
 import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.export.ChartLayout
+import com.example.stitchgrid.domain.export.ExportShape
 import kotlin.math.max
 
 /**
@@ -19,6 +20,7 @@ class ChartDrawer(
     private val showGrid: Boolean,
     /** A bolder grid line every this many cells; 0 for none. */
     private val guideEvery: Int = 10,
+    private val shape: ExportShape = ExportShape.BOX,
 ) {
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
@@ -58,11 +60,33 @@ class ChartDrawer(
                 if (v <= 0 || v > pattern.palette.size) continue
                 if (!pattern.shape.contains(pattern.width, pattern.height, x, y)) continue
                 val color = pattern.palette[v - 1]
-                fill.color = color.argb
-                canvas.drawRect(x * cell, y * cell, (x + 1) * cell, (y + 1) * cell, fill)
+                drawCell(canvas, x * cell, y * cell, cell, color.argb)
                 if (showSymbols && cell >= MIN_SYMBOL_CELL) {
                     symbolPaint.color = if (ColorMath.isLight(color.argb)) 0xFF000000.toInt() else 0xFFFFFFFF.toInt()
                     canvas.drawText(color.symbol, (x + 0.5f) * cell, (y + 0.5f) * cell - offset, symbolPaint)
+                }
+            }
+        }
+    }
+
+    private fun drawCell(canvas: Canvas, left: Float, top: Float, cell: Float, argb: Int) {
+        fill.color = argb
+        when (shape) {
+            ExportShape.BOX -> canvas.drawRect(left, top, left + cell, top + cell, fill)
+            ExportShape.CROSS -> {
+                val pad = cell * 0.12f
+                stitchPaint.color = argb
+                stitchPaint.strokeWidth = cell * 0.24f
+                canvas.drawLine(left + pad, top + pad, left + cell - pad, top + cell - pad, stitchPaint)
+                canvas.drawLine(left + cell - pad, top + pad, left + pad, top + cell - pad, stitchPaint)
+            }
+            ExportShape.BEAD -> {
+                val cx = left + cell / 2f
+                val cy = top + cell / 2f
+                canvas.drawCircle(cx, cy, cell * 0.46f, fill)
+                if (!showSymbols || cell < MIN_SYMBOL_CELL) {
+                    fill.color = 0xFFFFFFFF.toInt()
+                    canvas.drawCircle(cx, cy, cell * 0.14f, fill)
                 }
             }
         }

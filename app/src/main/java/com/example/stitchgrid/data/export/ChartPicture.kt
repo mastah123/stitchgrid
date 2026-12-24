@@ -74,7 +74,7 @@ object ChartPicture {
             canvas.drawRect(chartLeft, chartTop, chartLeft + chartW, chartTop + chartH, shadow)
         }
         val tile = ChartLayout.Tile(0, 0, pattern.width, pattern.height)
-        ChartDrawer(pattern, options.showSymbols, options.showGrid, options.guideEvery)
+        ChartDrawer(pattern, options.showSymbols, options.showGrid, options.guideEvery, options.shape)
             .draw(canvas, tile, cell, chartLeft, chartTop, NUMBER_SIZE)
         y = chartTop + chartH + 12f
 

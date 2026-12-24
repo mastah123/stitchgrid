@@ -16,7 +16,6 @@ import com.example.stitchgrid.domain.editor.LayerStack
 import com.example.stitchgrid.domain.CropMargins
 import com.example.stitchgrid.domain.CraftType
 import com.example.stitchgrid.domain.capabilities
-import com.example.stitchgrid.domain.cellStyle
 import com.example.stitchgrid.domain.PartialKind
 import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.PatternShape
@@ -544,7 +543,6 @@ class EditorViewModel(
                 brushSize = brushSize,
                 craft = craft.capabilities(),
                 shape = shape,
-                cellStyle = craft.cellStyle(),
                 layers = layers.mapIndexed { i, l ->
                     LayerInfo(
                         l.name,

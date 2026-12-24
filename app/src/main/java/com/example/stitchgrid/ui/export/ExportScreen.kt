@@ -59,6 +59,7 @@ import com.example.stitchgrid.domain.export.ExportFileName
 import com.example.stitchgrid.domain.export.ExportFormat
 import com.example.stitchgrid.domain.export.ExportOptions
 import com.example.stitchgrid.domain.export.ExportPreset
+import com.example.stitchgrid.domain.export.ExportShape
 import com.example.stitchgrid.domain.export.ExportSize
 import com.example.stitchgrid.ui.AppTopBar
 
@@ -162,6 +163,9 @@ private fun ExportContent(
     val o = ui.options
     val isPng = o.format == ExportFormat.PNG
     val guidesOff = stringResource(R.string.export_guides_off)
+    val shapeBox = stringResource(R.string.export_shape_box)
+    val shapeCross = stringResource(R.string.export_shape_cross)
+    val shapeBead = stringResource(R.string.export_shape_bead)
     var addingPreset by rememberSaveable { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<ExportPreset?>(null) }
 
@@ -211,6 +215,20 @@ private fun ExportContent(
                         onSelect = { g -> viewModel.update { it.copy(guideEvery = g) } },
                     )
                 }
+            }
+            LabeledRow(stringResource(R.string.export_shape)) {
+                SegmentedChoice(
+                    options = ExportShape.entries,
+                    selected = o.shape,
+                    label = {
+                        when (it) {
+                            ExportShape.BOX -> shapeBox
+                            ExportShape.CROSS -> shapeCross
+                            ExportShape.BEAD -> shapeBead
+                        }
+                    },
+                    onSelect = { s -> viewModel.update { it.copy(shape = s) } },
+                )
             }
             SwitchRow(stringResource(R.string.export_symbols), o.showSymbols) { on -> viewModel.update { it.copy(showSymbols = on) } }
         }

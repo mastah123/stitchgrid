@@ -11,6 +11,10 @@
     <string name="export_grid">Grid</string>
     <string name="export_guides">Bold line every</string>
     <string name="export_guides_off">Off</string>
+    <string name="export_shape">Shape</string>
+    <string name="export_shape_box">Box</string>
+    <string name="export_shape_cross">Cross</string>
+    <string name="export_shape_bead">Bead</string>
     <string name="export_symbols">Symbols</string>
     <string name="export_title_legend">Title and legend</string>
     <string name="export_watermark">Watermark</string>

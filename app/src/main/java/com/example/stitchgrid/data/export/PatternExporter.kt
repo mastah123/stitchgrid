@@ -75,7 +75,7 @@ class PatternExporter(private val context: Context) {
             val columns = ChartLayout.fit(PAGE_W - 2 * MARGIN - NUMBER_SPACE, cell)
             val rows = ChartLayout.fit(PAGE_H - 2 * MARGIN - NUMBER_SPACE - 14f, cell)
             val tiles = ChartLayout.tiles(pattern.width, pattern.height, columns, rows)
-            val drawer = ChartDrawer(pattern, options.showSymbols, options.showGrid, options.guideEvery)
+            val drawer = ChartDrawer(pattern, options.showSymbols, options.showGrid, options.guideEvery, options.shape)
             val label = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.DKGRAY
                 textSize = 9f

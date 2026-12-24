@@ -5,6 +5,9 @@ enum class ExportFormat { PNG, PDF }
 /** Picture size: how large each cell is drawn in a PNG compared with the largest size. */
 enum class ExportSize(val scale: Float) { L(1f), M(0.6f), S(0.35f) }
 
+/** How each cell is drawn in the chart. */
+enum class ExportShape { BOX, CROSS, BEAD }
+
 /** Everything the person can choose for the picture or chart. */
 data class ExportOptions(
     val format: ExportFormat = ExportFormat.PNG,
@@ -17,10 +20,11 @@ data class ExportOptions(
     val showTitle: Boolean = true,
     val watermark: Boolean = false,
     val shadow: Boolean = false,
+    val shape: ExportShape = ExportShape.BOX,
 ) {
     /** One line of text that [decode] reads back. */
     fun encode(): String = listOf(
-        format.name, size.name, showGrid, guideEvery, showSymbols, showTitle, watermark, shadow,
+        format.name, size.name, showGrid, guideEvery, showSymbols, showTitle, watermark, shadow, shape.name,
     ).joinToString("|")
 
     companion object {
@@ -29,12 +33,14 @@ data class ExportOptions(
         /** The options in [text] made by [encode], or null when it is not valid. */
         fun decode(text: String): ExportOptions? {
             val p = text.split('|')
-            if (p.size != 8) return null
+            if (p.size != 8 && p.size != 9) return null
             val format = ExportFormat.entries.firstOrNull { it.name == p[0] } ?: return null
             val size = ExportSize.entries.firstOrNull { it.name == p[1] } ?: return null
             val guide = p[3].toIntOrNull()?.takeIf { it in GUIDE_CHOICES } ?: return null
             val flags = listOf(p[2], p[4], p[5], p[6], p[7]).map { it.toBooleanStrictOrNull() ?: return null }
-            return ExportOptions(format, size, flags[0], guide, flags[1], flags[2], flags[3], flags[4])
+            // Presets saved before shapes existed have 8 parts and keep the box.
+            val shape = if (p.size == 9) ExportShape.entries.firstOrNull { it.name == p[8] } ?: return null else ExportShape.BOX
+            return ExportOptions(format, size, flags[0], guide, flags[1], flags[2], flags[3], flags[4], shape)
         }
     }
 }

@@ -49,4 +49,12 @@ class ExportOptionsTest {
         val full = (1..ExportPresets.MAX_PRESETS).map { ExportPreset("P$it", ExportOptions()) }
         assertNull(ExportPresets.with(full, ExportPreset("New", ExportOptions())))
     }
+
+    @Test
+    fun `shape is kept and old presets without a shape get the box`() {
+        val cross = ExportOptions(shape = ExportShape.CROSS)
+        assertEquals(cross, ExportOptions.decode(cross.encode()))
+        assertEquals(ExportOptions(), ExportOptions.decode("PNG|L|true|10|true|true|false|false"))
+        assertNull(ExportOptions.decode("PNG|L|true|10|true|true|false|false|STAR"))
+    }
 }

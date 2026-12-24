@@ -600,3 +600,10 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Same check in the tracker and in Preview.
 - [ ] Editor to tracker and back: each keeps its own zoom and position.
 - [ ] Layers panel: the rows have a gap between them; long-press drag still reorders.
+
+## 1.39.0 Boxes everywhere, shapes in Export
+
+- [ ] Create patterns of different crafts (cross stitch, Perler, beading, crochet, embroidery): the editor and the tracker show plain colored boxes for all of them.
+- [ ] Preview opens flat for every craft; Stitch and Bead still work from its buttons.
+- [ ] Export: the Shape row shows Box, Cross, Bead; the preview and the saved PNG and PDF change accordingly. With symbols on, symbols stay readable on Cross and Bead.
+- [ ] Add a preset with Cross, change the shape, tap the preset: the shape returns.

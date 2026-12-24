@@ -115,7 +115,7 @@ fun TrackCanvas(
                 }
             },
     ) {
-        drawPatternGrid(viewport, state.width, state.height, state.cells, visuals, showGrid = true, colors = colors, style = state.cellStyle)
+        drawPatternGrid(viewport, state.width, state.height, state.cells, visuals, showGrid = true, colors = colors)
         drawOutsideShape(viewport, state.width, state.height, state.shape, colors)
         drawPartials(viewport, state.partials, visuals.colors, colors)
         drawBackstitches(viewport, state.backstitches, visuals.colors, colors)

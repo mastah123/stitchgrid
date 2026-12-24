@@ -30,7 +30,7 @@ class PreviewViewModel(repository: PatternRepository, patternId: Long) : ViewMod
                 if (pattern == null) {
                     PreviewUiState.NotFound
                 } else {
-                    PreviewUiState.Ready(pattern, PreviewStyle.forCraft(pattern.craftType))
+                    PreviewUiState.Ready(pattern, PreviewStyle.FLAT)
                 }
             } catch (e: CancellationException) {
                 throw e

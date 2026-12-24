@@ -3,7 +3,6 @@ package com.example.stitchgrid.ui.track
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.stitchgrid.data.PatternRepository
-import com.example.stitchgrid.domain.cellStyle
 import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.editor.GridPoint
 import com.example.stitchgrid.domain.tracking.RowNotes
@@ -257,7 +256,6 @@ class TrackViewModel(
                 trackedMillis = savedMillis + timer.pendingMs(now),
                 timerRunning = timer.isCounting(now),
                 shape = p.shape,
-                cellStyle = p.craftType.cellStyle(),
                 rowNotes = rowNotes,
             ),
         )
