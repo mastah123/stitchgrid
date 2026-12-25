@@ -50,6 +50,7 @@
     <string name="message_resize_failed">Could not resize the pattern</string>
     <string name="menu_center">Center content</string>
     <string name="menu_clear">Clear canvas…</string>
+    <string name="menu_remove_unused">Remove unused colors</string>
     <string name="menu_lock_canvas">Lock canvas</string>
     <string name="clear_title">Clear canvas?</string>
     <string name="clear_body">Everything on the selected layer is removed. You can undo this.</string>

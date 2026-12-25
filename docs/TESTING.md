@@ -651,3 +651,9 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] A very detailed multi-color drawing either builds or shows the "couldn't be knotted" message without freezing the screen; switching Type may fix it.
 - [ ] More than 12 colors shows the color limit message.
 - [ ] Presets remember the Type; older presets open as Alpha.
+
+## 1.45.0 Remove unused colors
+
+- [ ] Editor, three-dot menu, Pattern: Remove unused colors. Add two colors you never draw with, run it: they disappear, the drawn colors keep their stitches and symbols.
+- [ ] Run it again: "Nothing to change" message.
+- [ ] With several layers, a color used only on another layer stays. Undo still works for drawing after the removal; the canvas lock blocks it.

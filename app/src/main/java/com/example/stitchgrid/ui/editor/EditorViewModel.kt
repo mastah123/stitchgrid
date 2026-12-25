@@ -374,6 +374,30 @@ class EditorViewModel(
             messageChannel.trySend(EditorMessage.COLOR_IN_USE)
             return
         }
+        afterColorRemoved(e, index)
+        requestSave()
+        publish()
+    }
+
+    /** Removes every palette color that no stitch, partial stitch or backstitch on any layer uses. */
+    fun removeUnusedColors() {
+        val e = active() ?: return
+        if (!canEdit()) return
+        var removed = 0
+        for (index in e.palette.indices.reversed()) {
+            if (Layers.usesColor(layers, activeLayer, index) || !e.removeColor(index)) continue
+            afterColorRemoved(e, index)
+            removed++
+        }
+        if (removed == 0) {
+            messageChannel.trySend(EditorMessage.NOTHING_TO_CHANGE)
+            return
+        }
+        requestSave()
+        publish()
+    }
+
+    private fun afterColorRemoved(e: PatternEditor, index: Int) {
         layers = Layers.removeColor(layers, activeLayer, index)
         selection?.clipboard = null // it refers to the old color numbers
         selectedColor = when {
@@ -382,8 +406,6 @@ class EditorViewModel(
             selectedColor > index -> selectedColor - 1
             else -> selectedColor
         }
-        requestSave()
-        publish()
     }
 
     fun loadThreadColors() {

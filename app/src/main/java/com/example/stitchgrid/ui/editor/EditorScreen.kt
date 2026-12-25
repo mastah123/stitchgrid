@@ -94,6 +94,7 @@ fun EditorScreen(
             onFit = { ready?.let { viewport.fit(it.width, it.height) } },
             onCenter = viewModel::centerContent,
             onClear = { showClear = true },
+            onRemoveUnused = viewModel::removeUnusedColors,
             onLock = viewModel::toggleCanvasLock,
             onOutline = viewModel::outlineSubject,
             onAssistantGrid = viewModel::cycleAssistantGrid,

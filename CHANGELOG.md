@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.45.0] - 2026-12-25
+
+### Added
+- Editor menu, Pattern: "Remove unused colors" removes every palette color that no stitch, partial stitch or backstitch uses (empty cells are ignored).
+
 ## [1.44.0] - 2026-12-25
 
 ### Added

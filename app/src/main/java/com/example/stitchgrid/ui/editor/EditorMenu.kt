@@ -35,6 +35,7 @@ class EditorMenuActions(
     val onFit: () -> Unit,
     val onCenter: () -> Unit,
     val onClear: () -> Unit,
+    val onRemoveUnused: () -> Unit,
     val onLock: () -> Unit,
     val onOutline: () -> Unit,
     val onAssistantGrid: () -> Unit,
@@ -62,6 +63,7 @@ fun ColumnScope.EditorMenuItems(state: EditorUiState, actions: EditorMenuActions
                 MenuItem(stringResource(R.string.menu_export), dismiss, actions.onExport)
                 MenuItem(stringResource(R.string.menu_crop), dismiss, actions.onCrop)
                 MenuItem(stringResource(R.string.menu_center), dismiss, actions.onCenter)
+                MenuItem(stringResource(R.string.menu_remove_unused), dismiss, actions.onRemoveUnused)
                 MenuItem(stringResource(R.string.menu_clear), dismiss, actions.onClear)
             }
             MenuGroup.DRAW -> {
