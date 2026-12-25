@@ -676,3 +676,11 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Track a Bracelet pattern with up to a few colors: the row card under the canvas shows the current row's knots, for example "AB ↘   CD ↙", and changes with the row arrows.
 - [ ] Row 1 starts with the strings in order A, B, C ... The first knot of row 2 uses the strings left after row 1's swaps.
 - [ ] A drawing that can't be knotted, other crafts, and empty patterns show no steps line.
+
+## 1.49.0 Bracelet chart import
+
+- [ ] Library, Import image: a third choice, Import bracelet chart. Pick a chart picture (oval knots with dark outlines, such as the chart you sent) and crop to the chart without the title.
+- [ ] The preview shows the knots as a small pattern; the Details tab has the name; Size, Colors and Clean-up tabs are not shown.
+- [ ] Create: a Bracelet pattern opens with the greyed last cell in every second row, and its Export (Knots) looks like the picture.
+- [ ] A picture without knots shows "No knots found" and Create stays disabled.
+- [ ] Charts with very dark knots (black) are not found; pick colors that are lighter than the outlines.

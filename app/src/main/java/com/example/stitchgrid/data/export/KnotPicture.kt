@@ -101,7 +101,7 @@ object KnotPicture {
         val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
             color = 0xFF333333.toInt()
-            strokeWidth = max(1f, spacing * 0.05f)
+            strokeWidth = max(2f, spacing * 0.08f)
         }
         val chartTop = top + header
 

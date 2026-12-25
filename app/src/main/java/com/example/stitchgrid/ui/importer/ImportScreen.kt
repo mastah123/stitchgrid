@@ -158,7 +158,9 @@ private fun ReadyContent(ui: ImportReady, viewModel: ImportViewModel, onChooseOt
     val result = ui.result
     val canCreate = result != null && result.palette.isNotEmpty() && PatternRules.isValidName(ui.name) && !ui.creating
     var tabIndex by rememberSaveable { mutableStateOf(0) }
-    val tab = ImportTab.entries[tabIndex]
+    // A knot chart has no size, color or clean-up options.
+    val tabs = if (ui.bracelet) listOf(ImportTab.PREVIEW, ImportTab.DETAILS) else ImportTab.entries
+    val tab = tabs[tabIndex.coerceIn(0, tabs.size - 1)]
 
     Column(modifier = Modifier.fillMaxSize()) {
         // The picture with its crop frame takes the room above the tabs.
@@ -175,7 +177,7 @@ private fun ReadyContent(ui: ImportReady, viewModel: ImportViewModel, onChooseOt
             TextButton(onClick = viewModel::resetCrop) { Text(stringResource(R.string.import_crop_reset)) }
         }
         ScrollableTabRow(selectedTabIndex = tabIndex, edgePadding = 8.dp) {
-            ImportTab.entries.forEachIndexed { index, entry ->
+            tabs.forEachIndexed { index, entry ->
                 Tab(selected = index == tabIndex, onClick = { tabIndex = index }, text = { Text(stringResource(entry.label)) })
             }
         }
@@ -204,7 +206,17 @@ private fun ReadyContent(ui: ImportReady, viewModel: ImportViewModel, onChooseOt
 
 @Composable
 private fun PreviewTab(ui: ImportReady) {
-    val result = ui.result ?: return
+    val result = ui.result
+    if (result == null) {
+        if (ui.bracelet && !ui.busy) {
+            Text(
+                stringResource(R.string.import_no_knots),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+        return
+    }
     PatternPreview(result, modifier = Modifier.fillMaxWidth())
     Text(
         stringResource(R.string.import_preview_info, result.width, result.height, result.palette.size),

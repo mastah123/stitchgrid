@@ -65,10 +65,11 @@ class PatternRepository(
         height: Int,
         palette: List<PaletteColor>,
         cells: ShortArray,
+        shape: PatternShape = PatternShape.SQUARE,
     ): Long {
         require(PatternRules.isValidName(name)) { "Pattern name must not be blank" }
         val now = clock()
-        val pattern = Pattern.empty(PatternRules.normalizeName(name), craftType, width, height, now)
+        val pattern = Pattern.empty(PatternRules.normalizeName(name), craftType, width, height, now, shape)
             .withDesign(palette, cells, emptyList(), emptyList(), now)
         return dao.insert(pattern.toEntity())
     }

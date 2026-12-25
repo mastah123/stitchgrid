@@ -7,6 +7,14 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.49.0] - 2026-12-25
+
+### Added
+- Import a bracelet chart: Import image has a new choice, "Import bracelet chart". The oval knots and their colors are read from a picture of a knot chart and become a Bracelet pattern in the brick layout.
+
+### Changed
+- Knot chart outlines are a little thicker so they read better and are easier to import again.
+
 ## [1.48.0] - 2026-12-25
 
 ### Added

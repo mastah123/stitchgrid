@@ -27,6 +27,8 @@ data class ImportReady(
     val creating: Boolean,
     /** True for the pixel-art import, where the grid is found from the picture. */
     val pixelArt: Boolean = false,
+    /** True when the picture is a bracelet knot chart: the knots are read from it instead of scaling it. */
+    val bracelet: Boolean = false,
     /** The grid found in pixel-art mode; null when none was found or the size is set by hand. */
     val detectedGrid: DetectedGrid? = null,
 )
@@ -40,6 +42,6 @@ sealed interface ImportUiState {
 }
 
 /** How a picture is turned into a pattern. */
-enum class ImportMode { NORMAL, PIXEL_ART }
+enum class ImportMode { NORMAL, PIXEL_ART, BRACELET_CHART }
 
 enum class ImportMessage { CREATE_FAILED }

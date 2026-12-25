@@ -30,6 +30,9 @@ fun ImportTypeDialog(onDismiss: () -> Unit, onChoose: (ImportMode) -> Unit) {
                 TypeCard(R.string.create_import_normal, R.string.create_import_normal_hint) {
                     onChoose(ImportMode.NORMAL)
                 }
+                TypeCard(R.string.create_import_bracelet, R.string.create_import_bracelet_hint) {
+                    onChoose(ImportMode.BRACELET_CHART)
+                }
             }
         },
         confirmButton = {},

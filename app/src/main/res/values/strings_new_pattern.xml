@@ -8,6 +8,8 @@
     <string name="create_import_type_title">Import image</string>
     <string name="create_import_pixel_art">Import pixel art</string>
     <string name="create_import_pixel_art_hint">For clean pixel art. The grid is detected automatically.</string>
+    <string name="create_import_bracelet">Import bracelet chart</string>
+    <string name="create_import_bracelet_hint">A picture of a knot chart. The knots and their colors are read from it.</string>
     <string name="create_import_normal">Import normal image</string>
     <string name="create_import_normal_hint">For photos and drawings. You choose the size and colors.</string>
     <string name="import_grid_detect">Detect grid automatically</string>

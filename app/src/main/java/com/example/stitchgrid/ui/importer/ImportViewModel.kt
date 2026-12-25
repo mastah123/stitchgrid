@@ -8,11 +8,13 @@ import com.example.stitchgrid.data.PatternRepository
 import com.example.stitchgrid.data.ThreadPalettes
 import com.example.stitchgrid.domain.CraftType
 import com.example.stitchgrid.domain.PatternRules
+import com.example.stitchgrid.domain.PatternShape
 import com.example.stitchgrid.domain.ThreadColor
 import com.example.stitchgrid.domain.imaging.CropRect
 import com.example.stitchgrid.domain.imaging.DetectedGrid
 import com.example.stitchgrid.domain.imaging.ImageImporter
 import com.example.stitchgrid.domain.imaging.ImportOptions
+import com.example.stitchgrid.domain.imaging.KnotChartReader
 import com.example.stitchgrid.domain.imaging.PixelGridDetector
 import com.example.stitchgrid.domain.imaging.RgbaImage
 import com.example.stitchgrid.domain.SymbolPool
@@ -49,6 +51,7 @@ class ImportViewModel(
     val created: Flow<CreatedPattern> = createdChannel.receiveAsFlow()
 
     private val pixelArt = mode == ImportMode.PIXEL_ART
+    private val braceletChart = mode == ImportMode.BRACELET_CHART
     private var threads: List<ThreadColor> = emptyList()
     private var recomputeJob: Job? = null
     private var gridCache: GridCache? = null
@@ -63,7 +66,7 @@ class ImportViewModel(
                 threads = emptyList()
             }
             if (threads.isNotEmpty() && ready() != null) {
-                change(refresh = true) { it.copy(threadsAvailable = true, matchThreads = !pixelArt) }
+                change(refresh = true) { it.copy(threadsAvailable = true, matchThreads = !pixelArt && !braceletChart) }
             }
         }
     }
@@ -83,17 +86,22 @@ class ImportViewModel(
                         longSide = ImageImporter.AUTO_LONG_SIDE,
                         autoColors = !pixelArt,
                         colorCount = if (pixelArt) SymbolPool.MAX_COLORS else ImageImporter.AUTO_COLORS,
-                        matchThreads = threads.isNotEmpty() && !pixelArt,
+                        matchThreads = threads.isNotEmpty() && !pixelArt && !braceletChart,
                         threadsAvailable = threads.isNotEmpty(),
                         dither = false,
                         removeBackground = false,
                         tolerance = ImportOptions.DEFAULT_TOLERANCE.toInt(),
                         name = defaultName,
-                        craft = if (pixelArt) CraftType.PIXEL else CraftType.CROSS_STITCH,
+                        craft = when {
+                            braceletChart -> CraftType.BRACELET
+                            pixelArt -> CraftType.PIXEL
+                            else -> CraftType.CROSS_STITCH
+                        },
                         result = null,
                         busy = true,
                         creating = false,
                         pixelArt = pixelArt,
+                        bracelet = braceletChart,
                     ),
                 )
                 recompute(immediately = true)
@@ -156,6 +164,7 @@ class ImportViewModel(
             try {
                 val id = repository.createFromImport(
                     current.name, current.craft, result.width, result.height, result.palette, result.cells,
+                    if (current.bracelet) PatternShape.BRACELET else PatternShape.SQUARE,
                 )
                 createdChannel.send(CreatedPattern(id))
             } catch (e: CancellationException) {
@@ -201,14 +210,18 @@ class ImportViewModel(
                 gridSize = grid?.let { it.columns to it.rows },
             )
             val result = try {
-                withContext(Dispatchers.Default) { ImageImporter.import(cropped, options) }
+                withContext(Dispatchers.Default) {
+                    if (snapshot.bracelet) KnotChartReader.read(cropped) else ImageImporter.import(cropped, options)
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 null
             }
             val latest = ready() ?: return@launch
-            _state.value = ImportUiState.Ready(latest.copy(result = result ?: latest.result, detectedGrid = grid, busy = false))
+            _state.value = ImportUiState.Ready(
+                latest.copy(result = if (latest.bracelet) result else result ?: latest.result, detectedGrid = grid, busy = false),
+            )
         }
     }
 
