@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.47.0] - 2026-12-25
+
+### Added
+- Bracelet patterns now have a board shape: the last cell of every second row is greyed out and cannot be drawn on, matching the knot rows that have one knot fewer.
+
 ## [1.46.0] - 2026-12-25
 
 ### Added

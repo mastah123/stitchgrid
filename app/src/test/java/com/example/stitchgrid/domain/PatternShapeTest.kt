@@ -86,4 +86,15 @@ class PatternShapeTest {
         assertEquals(PatternShape.SQUARE, PatternShape.fromName("TRIANGLE"))
         assertEquals(PatternShape.SQUARE, PatternShape.fromName(""))
     }
+
+    @Test
+    fun `a bracelet has one cell fewer in every second row`() {
+        val b = PatternShape.BRACELET
+        assertTrue(b.contains(4, 4, 3, 0))
+        assertFalse(b.contains(4, 4, 3, 1))
+        assertTrue(b.contains(4, 4, 2, 1))
+        assertTrue(b.contains(4, 4, 3, 2))
+        assertFalse(b.contains(4, 4, 3, 3))
+        assertEquals(14, count(b, 4, 4))
+    }
 }

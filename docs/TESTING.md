@@ -663,3 +663,10 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] New pattern: Bracelet is in the craft list; the canvas starts 8 x 30.
 - [ ] Draw a small shape with two or three colors, open Export: the Knots chart is already selected. The unused last cell of every second row does not change the chart.
 - [ ] Other crafts still open Export on Pixels. Existing patterns are unchanged.
+
+## 1.47.0 Bracelet board
+
+- [ ] New pattern, craft Bracelet: no shape picker; width and height can be typed under Custom size.
+- [ ] In the editor the last cell of rows 2, 4, 6 ... is greyed out; pencil, fill, line, rectangle and eraser do nothing there; selection and mirror skip it.
+- [ ] Export (Knots) is unchanged. Perler still offers Square, Circle and Hexagon only.
+- [ ] Bracelet patterns made in 1.46.0 are still square boards (all cells usable) and still work.

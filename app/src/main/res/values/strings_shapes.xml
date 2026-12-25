@@ -6,5 +6,6 @@
     <string name="shape_square">Square</string>
     <string name="shape_circle">Circle</string>
     <string name="shape_hexagon">Hexagon</string>
+    <string name="shape_bracelet">Bracelet</string>
     <string name="shape_hexagon_size">The board is %1$d × %2$d cells.</string>
 </resources>

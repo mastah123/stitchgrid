@@ -46,8 +46,14 @@ fun NewPatternDialog(
     var heightText by rememberSaveable { mutableStateOf(initialCraft.defaultHeight.toString()) }
 
     val craft = CraftType.fromName(craftName)
-    // Only Perler beads come on boards of different shapes.
-    val shape = if (craft == CraftType.PERLER) PatternShape.fromName(shapeName) else PatternShape.SQUARE
+    // Only Perler beads come on boards of different shapes; a bracelet has its own.
+    val shape = when (craft) {
+        CraftType.PERLER -> PatternShape.fromName(shapeName).takeIf { it != PatternShape.BRACELET } ?: PatternShape.SQUARE
+        CraftType.BRACELET -> PatternShape.BRACELET
+        else -> PatternShape.SQUARE
+    }
+    // Square and bracelet boards take any width and height.
+    val freeHeight = shape == PatternShape.SQUARE || shape == PatternShape.BRACELET
     val custom = sizeKey == SIZE_CUSTOM
 
     // The size before the shape is applied: the craft's standard, a square preset, or what was typed.
@@ -57,14 +63,14 @@ fun NewPatternDialog(
         else -> sizeKey.toIntOrNull()
     }
     val baseHeight = when {
-        custom && shape == PatternShape.SQUARE -> PatternRules.parseSize(heightText)
+        custom && freeHeight -> PatternRules.parseSize(heightText)
         sizeKey == SIZE_STANDARD -> craft.defaultHeight
         else -> baseWidth
     }
     // A circle is as high as it is wide, a hexagon's height follows from its width.
     val width = baseWidth
     val height = when (shape) {
-        PatternShape.SQUARE -> baseHeight
+        PatternShape.SQUARE, PatternShape.BRACELET -> baseHeight
         else -> width?.let { shape.heightFor(it).coerceIn(PatternRules.MIN_SIZE, PatternRules.MAX_SIZE) }
     }
     val canCreate = PatternRules.isValidName(name) && width != null && height != null
@@ -97,7 +103,7 @@ fun NewPatternDialog(
                 if (craft == CraftType.PERLER) {
                     DropdownField(
                         label = stringResource(R.string.field_shape),
-                        options = PatternShape.entries,
+                        options = PatternShape.entries.filter { it != PatternShape.BRACELET },
                         selected = shape,
                         optionLabel = { stringResource(it.labelRes()) },
                         onSelect = { shapeName = it.name },
@@ -117,7 +123,7 @@ fun NewPatternDialog(
                     },
                 )
                 if (custom) {
-                    if (shape == PatternShape.SQUARE) {
+                    if (freeHeight) {
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             SizeField(widthText, R.string.field_width, { widthText = it }, Modifier.weight(1f))
                             SizeField(heightText, R.string.field_height, { heightText = it }, Modifier.weight(1f))
