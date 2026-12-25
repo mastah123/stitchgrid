@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.export.ChartLayout
+import com.example.stitchgrid.domain.export.ExportLayout
 import com.example.stitchgrid.domain.export.ExportOptions
 import com.example.stitchgrid.domain.export.ShoppingList
 import kotlin.math.max
@@ -31,6 +32,7 @@ object ChartPicture {
      * which the preview uses; the PNG export passes null.
      */
     fun render(pattern: Pattern, options: ExportOptions, maxSide: Int? = null): Bitmap {
+        if (options.layout == ExportLayout.KNOTS) return KnotPicture.render(pattern, options, maxSide)
         var cell = max(2f, ChartLayout.pngCellSize(pattern.width, pattern.height) * options.size.scale)
         if (maxSide != null) cell = min(cell, max(2f, (maxSide - MARGIN_LEFT) / max(pattern.width, pattern.height)))
         val pad = if (options.shadow) 28f else 8f

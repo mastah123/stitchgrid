@@ -57,7 +57,10 @@ import com.example.stitchgrid.R
 import com.example.stitchgrid.data.backup.BackupFormat
 import com.example.stitchgrid.domain.export.ExportFileName
 import com.example.stitchgrid.domain.export.ExportFormat
+import com.example.stitchgrid.domain.export.ExportLayout
 import com.example.stitchgrid.domain.export.ExportOptions
+import com.example.stitchgrid.domain.export.KnotChartBuilder
+import com.example.stitchgrid.domain.export.KnotProblem
 import com.example.stitchgrid.domain.export.ExportPreset
 import com.example.stitchgrid.domain.export.ExportShape
 import com.example.stitchgrid.domain.export.ExportSize
@@ -125,7 +128,7 @@ fun ExportScreen(viewModel: ExportViewModel, onBack: () -> Unit) {
         bottomBar = {
             if (ready != null && base != null) {
                 ExportBottomBar(
-                    enabled = !ready.busy,
+                    enabled = !ready.busy && ready.knotProblem == null,
                     onShare = viewModel::share,
                     onSave = {
                         if (ready.options.format == ExportFormat.PDF) pdfLauncher.launch("$base.pdf") else pngLauncher.launch("$base.png")
@@ -166,6 +169,8 @@ private fun ExportContent(
     val shapeBox = stringResource(R.string.export_shape_box)
     val shapeCross = stringResource(R.string.export_shape_cross)
     val shapeBead = stringResource(R.string.export_shape_bead)
+    val layoutPixels = stringResource(R.string.export_layout_pixels)
+    val layoutKnots = stringResource(R.string.export_layout_knots)
     var addingPreset by rememberSaveable { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<ExportPreset?>(null) }
 
@@ -185,6 +190,14 @@ private fun ExportContent(
         }
 
         ExportCard {
+            LabeledRow(stringResource(R.string.export_layout)) {
+                SegmentedChoice(
+                    options = ExportLayout.entries,
+                    selected = o.layout,
+                    label = { if (it == ExportLayout.PIXELS) layoutPixels else layoutKnots },
+                    onSelect = { l -> viewModel.update { it.copy(layout = l) } },
+                )
+            }
             LabeledRow(stringResource(R.string.export_format)) {
                 SegmentedChoice(
                     options = ExportFormat.entries,
@@ -204,33 +217,39 @@ private fun ExportContent(
             }
         }
 
-        ExportCard {
-            SwitchRow(stringResource(R.string.export_grid), o.showGrid) { on -> viewModel.update { it.copy(showGrid = on) } }
-            if (o.showGrid) {
-                LabeledRow(stringResource(R.string.export_guides)) {
+        if (o.layout == ExportLayout.KNOTS) {
+            ExportCard {
+                SwitchRow(stringResource(R.string.export_arrows), o.showSymbols) { on -> viewModel.update { it.copy(showSymbols = on) } }
+            }
+        } else {
+            ExportCard {
+                SwitchRow(stringResource(R.string.export_grid), o.showGrid) { on -> viewModel.update { it.copy(showGrid = on) } }
+                if (o.showGrid) {
+                    LabeledRow(stringResource(R.string.export_guides)) {
+                        SegmentedChoice(
+                            options = ExportOptions.GUIDE_CHOICES,
+                            selected = o.guideEvery,
+                            label = { if (it == 0) guidesOff else it.toString() },
+                            onSelect = { g -> viewModel.update { it.copy(guideEvery = g) } },
+                        )
+                    }
+                }
+                LabeledRow(stringResource(R.string.export_shape)) {
                     SegmentedChoice(
-                        options = ExportOptions.GUIDE_CHOICES,
-                        selected = o.guideEvery,
-                        label = { if (it == 0) guidesOff else it.toString() },
-                        onSelect = { g -> viewModel.update { it.copy(guideEvery = g) } },
+                        options = ExportShape.entries,
+                        selected = o.shape,
+                        label = {
+                            when (it) {
+                                ExportShape.BOX -> shapeBox
+                                ExportShape.CROSS -> shapeCross
+                                ExportShape.BEAD -> shapeBead
+                            }
+                        },
+                        onSelect = { s -> viewModel.update { it.copy(shape = s) } },
                     )
                 }
+                SwitchRow(stringResource(R.string.export_symbols), o.showSymbols) { on -> viewModel.update { it.copy(showSymbols = on) } }
             }
-            LabeledRow(stringResource(R.string.export_shape)) {
-                SegmentedChoice(
-                    options = ExportShape.entries,
-                    selected = o.shape,
-                    label = {
-                        when (it) {
-                            ExportShape.BOX -> shapeBox
-                            ExportShape.CROSS -> shapeCross
-                            ExportShape.BEAD -> shapeBead
-                        }
-                    },
-                    onSelect = { s -> viewModel.update { it.copy(shape = s) } },
-                )
-            }
-            SwitchRow(stringResource(R.string.export_symbols), o.showSymbols) { on -> viewModel.update { it.copy(showSymbols = on) } }
         }
 
         ExportCard {
@@ -264,7 +283,7 @@ private fun ExportContent(
             OutlinedButton(onClick = onSaveBackup, enabled = !ui.busy, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.export_backup))
             }
-            OutlinedButton(onClick = viewModel::print, enabled = !ui.busy, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = viewModel::print, enabled = !ui.busy && ui.knotProblem == null, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.export_print))
             }
         }
@@ -308,10 +327,25 @@ private fun PreviewCard(ui: ExportUi) {
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp),
             )
+        } else if (ui.knotProblem != null) {
+            Text(
+                text = knotProblemText(ui.knotProblem),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.DarkGray,
+                modifier = Modifier.padding(16.dp),
+            )
         } else {
             CircularProgressIndicator()
         }
     }
+}
+
+@Composable
+private fun knotProblemText(problem: KnotProblem): String = when (problem) {
+    KnotProblem.Empty -> stringResource(R.string.knot_problem_empty)
+    KnotProblem.TooBig -> stringResource(R.string.knot_problem_big, KnotChartBuilder.MAX_WIDTH, KnotChartBuilder.MAX_ROWS)
+    is KnotProblem.TooManyColors -> stringResource(R.string.knot_problem_colors, problem.count)
+    KnotProblem.CannotBeKnotted -> stringResource(R.string.knot_problem_impossible)
 }
 
 @Composable

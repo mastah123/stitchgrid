@@ -10,7 +10,9 @@ import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.export.ChartLayout
 import com.example.stitchgrid.domain.export.ExportFileName
 import com.example.stitchgrid.domain.export.ExportFormat
+import com.example.stitchgrid.domain.export.ExportLayout
 import com.example.stitchgrid.domain.export.ExportOptions
+import com.example.stitchgrid.domain.export.ExportSize
 import com.example.stitchgrid.domain.export.ShoppingList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -39,6 +41,11 @@ class PatternExporter(private val context: Context) {
     suspend fun writePdf(pattern: Pattern, uri: Uri, options: ExportOptions) = withContext(Dispatchers.IO) {
         val document = PdfDocument()
         try {
+            if (options.layout == ExportLayout.KNOTS) {
+                writeKnotPages(document, pattern, options)
+                open(uri).use { document.writeTo(it) }
+                return@withContext
+            }
             val items = ShoppingList.build(pattern)
             var pageNumber = 1
             fun newPage() = document.startPage(PdfDocument.PageInfo.Builder(PAGE_W, PAGE_H, pageNumber++).create())
@@ -104,6 +111,27 @@ class PatternExporter(private val context: Context) {
     }
 
     /** Writes the picture or the chart (by [ExportOptions.format]) to a temporary file for sharing or printing. */
+    /** The knot chart as one tall picture cut into page-sized slices. */
+    private fun writeKnotPages(document: PdfDocument, pattern: Pattern, options: ExportOptions) {
+        val bitmap = KnotPicture.render(pattern, options.copy(size = ExportSize.L, shadow = false))
+        try {
+            val scale = (PAGE_W - 2 * MARGIN) / bitmap.width
+            val sliceHeight = ((PAGE_H - 2 * MARGIN) / scale).toInt().coerceAtLeast(1)
+            var top = 0
+            var number = 1
+            while (top < bitmap.height) {
+                val bottom = minOf(top + sliceHeight, bitmap.height)
+                val page = document.startPage(PdfDocument.PageInfo.Builder(PAGE_W, PAGE_H, number++).create())
+                val target = android.graphics.RectF(MARGIN.toFloat(), MARGIN.toFloat(), MARGIN + bitmap.width * scale, MARGIN + (bottom - top) * scale)
+                page.canvas.drawBitmap(bitmap, android.graphics.Rect(0, top, bitmap.width, bottom), target, null)
+                document.finishPage(page)
+                top = bottom
+            }
+        } finally {
+            bitmap.recycle()
+        }
+    }
+
     suspend fun cacheFile(pattern: Pattern, options: ExportOptions): File {
         val pdf = options.format == ExportFormat.PDF
         val file = freshCacheFile("${ExportFileName.base(pattern.name)}.${if (pdf) "pdf" else "png"}")

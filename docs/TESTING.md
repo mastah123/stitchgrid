@@ -634,3 +634,12 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Editor menu opens with three titles: Pattern, Drawing, View. Tapping a title opens its items and closes the other group; tapping it again closes it. Every item still works and closes the menu; ticks show for Long-press pick, Lock canvas, Numbers, Grid (and Symbols where the craft has them).
 - [ ] With a group open on a small phone the menu scrolls to the last item.
 - [ ] Layers panel leaves a strip of the canvas visible on the left; all icons fit in each row.
+
+## 1.43.0 Knot chart
+
+- [ ] Export, Chart row: Pixels and Knots. Pixels works as before (grid, guides, shape, symbols).
+- [ ] Knots with a two-color pattern (for example a small heart on a plain background, 8 to 12 wide): the preview shows string letters with colored dots on top, brick-shaped rows of oval knots with arrows, row numbers left and right. Arrows off hides the arrows.
+- [ ] Follow the first rows by hand: each knot shows the color of the left string for a right arrow (forward) and of the right string for a left arrow (backward); after each knot the two strings swap places.
+- [ ] A pattern with three colors, an empty pattern and a pattern wider than 20 show their message and disable Share, Save and Print chart.
+- [ ] Save PNG and PDF in Knots: the PDF is cut into pages and nothing is missing. Presets remember the Knots choice.
+- [ ] Back on Pixels everything is unchanged.

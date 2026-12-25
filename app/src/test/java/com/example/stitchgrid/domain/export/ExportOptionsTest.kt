@@ -57,4 +57,12 @@ class ExportOptionsTest {
         assertEquals(ExportOptions(), ExportOptions.decode("PNG|L|true|10|true|true|false|false"))
         assertNull(ExportOptions.decode("PNG|L|true|10|true|true|false|false|STAR"))
     }
+
+    @Test
+    fun `layout is kept and older presets use pixels`() {
+        val knots = ExportOptions(layout = ExportLayout.KNOTS)
+        assertEquals(knots, ExportOptions.decode(knots.encode()))
+        assertEquals(ExportLayout.PIXELS, ExportOptions.decode("PNG|L|true|10|true|true|false|false|BOX")!!.layout)
+        assertNull(ExportOptions.decode("PNG|L|true|10|true|true|false|false|BOX|WEAVE"))
+    }
 }

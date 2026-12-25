@@ -7,9 +7,13 @@ import androidx.lifecycle.viewModelScope
 import com.example.stitchgrid.data.PatternRepository
 import com.example.stitchgrid.data.backup.BackupService
 import com.example.stitchgrid.data.export.ChartPicture
+import com.example.stitchgrid.data.export.KnotPicture
 import com.example.stitchgrid.data.export.PatternExporter
 import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.export.ExportFormat
+import com.example.stitchgrid.domain.export.ExportLayout
+import com.example.stitchgrid.domain.export.KnotProblem
+import com.example.stitchgrid.domain.export.KnotResult
 import com.example.stitchgrid.domain.export.ExportOptions
 import com.example.stitchgrid.domain.export.ExportPreset
 import com.example.stitchgrid.domain.export.ExportPresetStore
@@ -40,6 +44,8 @@ data class ExportUi(
     /** The picture as it will be exported (smaller), or null while it is being drawn. */
     val preview: Bitmap?,
     val busy: Boolean,
+    /** Why there is no knot chart while the Knots layout is chosen; null otherwise. */
+    val knotProblem: KnotProblem? = null,
 )
 
 sealed interface ExportLoadState {
@@ -72,6 +78,7 @@ class ExportViewModel(
     private var presets: List<ExportPreset> = emptyList()
     private var preview: Bitmap? = null
     private var previewJob: Job? = null
+    private var knotProblem: KnotProblem? = null
     private var busy = false
 
     private val _state = MutableStateFlow<ExportLoadState>(ExportLoadState.Loading)
@@ -192,6 +199,12 @@ class ExportViewModel(
         val p = pattern ?: return
         val wanted = options
         previewJob?.cancel()
+        knotProblem = if (wanted.layout == ExportLayout.KNOTS) (KnotPicture.build(p) as? KnotResult.Failed)?.problem else null
+        if (knotProblem != null) {
+            preview = null
+            publish()
+            return
+        }
         previewJob = viewModelScope.launch {
             try {
                 val bitmap = withContext(Dispatchers.Default) { ChartPicture.render(p, wanted, PREVIEW_SIDE) }
@@ -208,7 +221,7 @@ class ExportViewModel(
     private fun publish() {
         val p = pattern ?: return
         _state.value = ExportLoadState.Ready(
-            ExportUi(p.name, p.width, p.height, items, text, options, presets, preview, busy),
+            ExportUi(p.name, p.width, p.height, items, text, options, presets, preview, busy, knotProblem),
         )
     }
 

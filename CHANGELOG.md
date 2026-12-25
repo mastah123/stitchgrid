@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.43.0] - 2026-12-25
+
+### Added
+- Export: a Pixels / Knots switch. Knots draws a friendship-bracelet knot chart (PNG or PDF) from a two-color pattern: strings with letters and start colors, rows numbered on both sides, and a forward or backward arrow on every knot. The width of the pattern is the number of knots in an even row (strings = 2 x width), and in every second row the last column is not used. Up to 20 wide and 150 rows. A pattern that uses more than two colors, or a drawing that cannot be knotted, shows a message and Share, Save and Print are off.
+
 ## [1.42.1] - 2026-12-24
 
 ### Changed
