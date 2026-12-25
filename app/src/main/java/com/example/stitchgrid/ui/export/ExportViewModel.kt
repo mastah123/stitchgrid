@@ -9,6 +9,7 @@ import com.example.stitchgrid.data.backup.BackupService
 import com.example.stitchgrid.data.export.ChartPicture
 import com.example.stitchgrid.data.export.KnotPicture
 import com.example.stitchgrid.data.export.PatternExporter
+import com.example.stitchgrid.domain.CraftType
 import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.export.ExportFormat
 import com.example.stitchgrid.domain.export.ExportLayout
@@ -100,6 +101,8 @@ class ExportViewModel(
                     _state.value = ExportLoadState.NotFound
                 } else {
                     pattern = loaded
+                    // A bracelet is made of knots, so its chart starts as a knot chart.
+                    if (loaded.craftType == CraftType.BRACELET) options = options.copy(layout = ExportLayout.KNOTS)
                     knotResults.clear()
                     items = ShoppingList.build(loaded)
                     text = ShoppingList.toText(loaded.name, loaded.width, loaded.height, items)

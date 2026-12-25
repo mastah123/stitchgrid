@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.46.0] - 2026-12-25
+
+### Added
+- New craft "Bracelet" (default 8 wide, 30 rows). Its export opens as a knot chart. Each cell is one knot; the last cell of every second row is not used.
+
 ## [1.45.0] - 2026-12-25
 
 ### Added

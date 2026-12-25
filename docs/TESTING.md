@@ -657,3 +657,9 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Editor, three-dot menu, Pattern: Remove unused colors. Add two colors you never draw with, run it: they disappear, the drawn colors keep their stitches and symbols.
 - [ ] Run it again: "Nothing to change" message.
 - [ ] With several layers, a color used only on another layer stays. Undo still works for drawing after the removal; the canvas lock blocks it.
+
+## 1.46.0 Bracelet craft
+
+- [ ] New pattern: Bracelet is in the craft list; the canvas starts 8 x 30.
+- [ ] Draw a small shape with two or three colors, open Export: the Knots chart is already selected. The unused last cell of every second row does not change the chart.
+- [ ] Other crafts still open Export on Pixels. Existing patterns are unchanged.

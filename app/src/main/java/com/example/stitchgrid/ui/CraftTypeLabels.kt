@@ -11,6 +11,7 @@ fun CraftType.labelRes(): Int = when (this) {
     CraftType.PERLER -> R.string.craft_perler
     CraftType.CROCHET -> R.string.craft_crochet
     CraftType.BEADING -> R.string.craft_beading
+    CraftType.BRACELET -> R.string.craft_bracelet
     CraftType.EMBROIDERY -> R.string.craft_embroidery
     CraftType.OTHER -> R.string.craft_other
 }

@@ -29,7 +29,7 @@ class CraftCapabilitiesTest {
 
     @Test
     fun `other crafts can still be tracked`() {
-        listOf(CraftType.CROCHET, CraftType.BEADING, CraftType.PERLER, CraftType.EMBROIDERY, CraftType.OTHER).forEach {
+        listOf(CraftType.CROCHET, CraftType.BEADING, CraftType.BRACELET, CraftType.PERLER, CraftType.EMBROIDERY, CraftType.OTHER).forEach {
             assertTrue("$it", it.capabilities().tracking)
         }
     }
