@@ -3,7 +3,12 @@ package com.example.stitchgrid.ui.track
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.stitchgrid.data.PatternRepository
+import com.example.stitchgrid.data.export.KnotPicture
+import com.example.stitchgrid.domain.CraftType
 import com.example.stitchgrid.domain.Pattern
+import com.example.stitchgrid.domain.export.KnotInstructions
+import com.example.stitchgrid.domain.export.KnotResult
+import com.example.stitchgrid.domain.export.KnotStyle
 import com.example.stitchgrid.domain.editor.GridPoint
 import com.example.stitchgrid.domain.tracking.RowNotes
 import com.example.stitchgrid.domain.tracking.StitchTimer
@@ -12,6 +17,7 @@ import com.example.stitchgrid.domain.tracking.TrackingSession
 import com.example.stitchgrid.domain.tracking.TrackingSettings
 import com.example.stitchgrid.domain.tracking.TrackingStore
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -22,6 +28,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 class TrackViewModel(
     private val repository: PatternRepository,
@@ -39,6 +46,7 @@ class TrackViewModel(
     private val timer = StitchTimer()
     private var savedMillis = 0L
     private var rowNotes: Map<Int, String> = emptyMap()
+    private var knotRows: List<String> = emptyList()
 
     private val _state = MutableStateFlow<TrackLoadState>(TrackLoadState.Loading)
     val state: StateFlow<TrackLoadState> = _state.asStateFlow()
@@ -59,6 +67,7 @@ class TrackViewModel(
                     pattern = loaded
                     savedMillis = loaded.trackedMillis
                     rowNotes = loaded.rowNotes
+                    if (loaded.craftType == CraftType.BRACELET) knotRows = withContext(Dispatchers.Default) { knotSteps(loaded) }
                     session = TrackingSession(loaded, position)
                     initialFocus = position?.let { saved ->
                         val x = if (saved.lastX in 0 until loaded.width) saved.lastX else loaded.width / 2
@@ -72,6 +81,15 @@ class TrackViewModel(
                 _state.value = TrackLoadState.Failed
             }
         }
+    }
+
+    /** The written knots of each row, from the first knot chart (Alpha, else Normal) that can be made; empty if none. */
+    private fun knotSteps(p: Pattern): List<String> {
+        for (style in KnotStyle.entries) {
+            val result = KnotPicture.build(p, style)
+            if (result is KnotResult.Ok) return KnotInstructions.rows(result.chart)
+        }
+        return emptyList()
     }
 
     // Ticking
@@ -263,6 +281,7 @@ class TrackViewModel(
                 timerRunning = timer.isCounting(now),
                 shape = p.shape,
                 rowNotes = rowNotes,
+                knotRows = knotRows,
             ),
         )
     }

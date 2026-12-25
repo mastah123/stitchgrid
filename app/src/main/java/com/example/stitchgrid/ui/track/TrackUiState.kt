@@ -42,6 +42,8 @@ data class TrackUiState(
     val shape: PatternShape = PatternShape.SQUARE,
     /** Notes by row index (starting at 0). */
     val rowNotes: Map<Int, String> = emptyMap(),
+    /** Written knots for each row of a bracelet; empty when there is no knot chart. */
+    val knotRows: List<String> = emptyList(),
 )
 
 sealed interface TrackLoadState {

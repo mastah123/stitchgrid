@@ -46,6 +46,10 @@ fun TrackRowInfo(state: TrackUiState, modifier: Modifier = Modifier) {
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
             Text(text = rowLabel, style = MaterialTheme.typography.titleSmall)
+            val knots = state.knotRows.getOrNull(state.currentRow)
+            if (!knots.isNullOrEmpty()) {
+                Text(text = knots, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
             if (note != null) {
                 Text(
                     text = note,

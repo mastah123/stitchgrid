@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.48.0] - 2026-12-25
+
+### Added
+- Bracelet tracker: the row card shows the knots of the current row as written steps, for example "AB ↘   CD ↙" (the two strings in the knot and the knot's arrow).
+
 ## [1.47.0] - 2026-12-25
 
 ### Added

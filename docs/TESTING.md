@@ -670,3 +670,9 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] In the editor the last cell of rows 2, 4, 6 ... is greyed out; pencil, fill, line, rectangle and eraser do nothing there; selection and mirror skip it.
 - [ ] Export (Knots) is unchanged. Perler still offers Square, Circle and Hexagon only.
 - [ ] Bracelet patterns made in 1.46.0 are still square boards (all cells usable) and still work.
+
+## 1.48.0 Bracelet tracker steps
+
+- [ ] Track a Bracelet pattern with up to a few colors: the row card under the canvas shows the current row's knots, for example "AB ↘   CD ↙", and changes with the row arrows.
+- [ ] Row 1 starts with the strings in order A, B, C ... The first knot of row 2 uses the strings left after row 1's swaps.
+- [ ] A drawing that can't be knotted, other crafts, and empty patterns show no steps line.

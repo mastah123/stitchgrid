@@ -9,6 +9,7 @@ import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.export.ExportOptions
 import com.example.stitchgrid.domain.export.KnotChart
 import com.example.stitchgrid.domain.export.KnotChartBuilder
+import com.example.stitchgrid.domain.export.KnotInstructions
 import com.example.stitchgrid.domain.export.KnotKind
 import com.example.stitchgrid.domain.export.KnotResult
 import com.example.stitchgrid.domain.export.KnotStyle
@@ -18,7 +19,6 @@ import kotlin.math.min
 /** Draws the friendship-bracelet knot chart of a two-color pattern, for the PNG, the PDF and the preview. */
 object KnotPicture {
     private const val MARGIN_SIDE = 36f
-    private const val LETTERS = 26
     private const val TITLE_HEIGHT = 48f
     private const val FOOTER = 22f
 
@@ -29,8 +29,7 @@ object KnotPicture {
         }
 
     /** The letters above the strings: A to Z, then AA, AB ... */
-    fun stringLetter(index: Int): String =
-        if (index < LETTERS) ('A' + index).toString() else "${'A' + (index / LETTERS - 1)}${'A' + index % LETTERS}"
+    fun stringLetter(index: Int): String = KnotInstructions.stringLetter(index)
 
     /** Draws the picture; throws when the pattern has no knot chart (see [build]). */
     fun render(pattern: Pattern, options: ExportOptions, maxSide: Int? = null): Bitmap {

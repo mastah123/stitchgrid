@@ -127,4 +127,21 @@ class KnotChartTest {
             }
         }
     }
+
+    @Test
+    fun `written steps follow the strings through the swaps`() {
+        val chart = ok(KnotChartBuilder.build(ShortArray(6) { 1 }, 2, 3, KnotStyle.ALPHA, ::argbOf))
+        val rows = KnotInstructions.rows(chart)
+        assertEquals(3, rows.size)
+        // Row 1 ties A with B and C with D, which swap to B A D C; row 2 then ties A with D.
+        assertEquals("AB \u2198   CD \u2198", rows[0])
+        assertEquals("AD \u2198", rows[1])
+    }
+
+    @Test
+    fun `string letters run on after Z`() {
+        assertEquals("A", KnotInstructions.stringLetter(0))
+        assertEquals("Z", KnotInstructions.stringLetter(25))
+        assertEquals("AA", KnotInstructions.stringLetter(26))
+    }
 }
