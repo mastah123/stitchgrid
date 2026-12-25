@@ -13,11 +13,12 @@ import kotlin.math.sqrt
  * Reads a picture of a friendship-bracelet knot chart (oval knots with dark outlines, as in most online charts)
  * and turns it into a bracelet pattern: one cell per knot, in the brick layout of the bracelet board.
  *
- * Knots are found as the roundish areas closed in by dark outlines; the string lines and the gaps between the
- * knots have other shapes. Knots drawn in very dark colors can not be told from outlines and are not found.
+ * The picture is split into areas of one color. Knots are the roundish ones that do not touch the edge of the
+ * picture; string lines, outlines and arrows have other shapes. Any knot color works, dark ones too. A knot that is
+ * covered (by a watermark, say) is not found and its cell stays empty.
  */
 object KnotChartReader {
-    private const val DARK_BELOW = 120
+    private const val SAME_AREA_DISTANCE = 48
     private const val MAX_PIXELS = 4_000_000
     private const val MIN_SIDE = 6
     private const val SAME_COLOR_DISTANCE = 70
@@ -26,11 +27,21 @@ object KnotChartReader {
     fun read(image: RgbaImage): ImportResult? {
         val source = shrink(image)
         val label = label(source)
-        val knots = findKnots(source, label.ids, label.stats) ?: return null
+        val knots = findKnots(label.stats) ?: return null
         return layOut(knots)
     }
 
-    private class Component(var area: Int, var x0: Int, var x1: Int, var y0: Int, var y1: Int, var border: Boolean)
+    private class Component(
+        var area: Int,
+        var x0: Int,
+        var x1: Int,
+        var y0: Int,
+        var y1: Int,
+        var border: Boolean,
+        var r: Long = 0,
+        var g: Long = 0,
+        var b: Long = 0,
+    )
 
     private class Labels(val ids: IntArray, val stats: List<Component>)
 
@@ -47,24 +58,30 @@ object KnotChartReader {
         return RgbaImage(w, h, out)
     }
 
-    private fun isDark(argb: Int): Boolean {
-        if ((argb ushr 24) < 128) return false
-        val r = (argb shr 16) and 0xFF
-        val g = (argb shr 8) and 0xFF
-        val b = argb and 0xFF
-        return (299 * r + 587 * g + 114 * b) / 1000 < DARK_BELOW
-    }
+    /** The color of a pixel as 0xRRGGBB, where see-through pixels count as white. */
+    private fun rgbOf(argb: Int): Int = if ((argb ushr 24) < 128) 0xFFFFFF else argb and 0xFFFFFF
 
-    /** Labels every connected area of light pixels (dark outline pixels get -1). */
+    private fun close(a: Int, b: Int): Boolean =
+        abs(((a shr 16) and 0xFF) - ((b shr 16) and 0xFF)) +
+            abs(((a shr 8) and 0xFF) - ((b shr 8) and 0xFF)) +
+            abs((a and 0xFF) - (b and 0xFF)) <= SAME_AREA_DISTANCE
+
+    /**
+     * Splits the picture into areas of one color: from the first pixel of an area, every connected pixel whose color
+     * is close to that first pixel's belongs to it. Knots, string lines, outlines and the background all come out as
+     * separate areas, whatever their colors are.
+     */
     private fun label(image: RgbaImage): Labels {
         val w = image.width
         val h = image.height
-        val ids = IntArray(w * h) { if (isDark(image.pixels[it])) -1 else 0 }
+        val rgb = IntArray(w * h) { rgbOf(image.pixels[it]) }
+        val ids = IntArray(w * h)
         val stats = ArrayList<Component>()
         val stack = IntArray(w * h)
         for (start in ids.indices) {
             if (ids[start] != 0) continue
             val id = stats.size + 1
+            val seed = rgb[start]
             val c = Component(0, w, -1, h, -1, false)
             var top = 0
             stack[top++] = start
@@ -74,56 +91,43 @@ object KnotChartReader {
                 val x = p % w
                 val y = p / w
                 c.area++
+                c.r += (rgb[p] shr 16) and 0xFF
+                c.g += (rgb[p] shr 8) and 0xFF
+                c.b += rgb[p] and 0xFF
                 if (x < c.x0) c.x0 = x
                 if (x > c.x1) c.x1 = x
                 if (y < c.y0) c.y0 = y
                 if (y > c.y1) c.y1 = y
                 if (x == 0 || y == 0 || x == w - 1 || y == h - 1) c.border = true
-                if (x > 0 && ids[p - 1] == 0) { ids[p - 1] = id; stack[top++] = p - 1 }
-                if (x < w - 1 && ids[p + 1] == 0) { ids[p + 1] = id; stack[top++] = p + 1 }
-                if (y > 0 && ids[p - w] == 0) { ids[p - w] = id; stack[top++] = p - w }
-                if (y < h - 1 && ids[p + w] == 0) { ids[p + w] = id; stack[top++] = p + w }
+                if (x > 0 && ids[p - 1] == 0 && close(rgb[p - 1], seed)) { ids[p - 1] = id; stack[top++] = p - 1 }
+                if (x < w - 1 && ids[p + 1] == 0 && close(rgb[p + 1], seed)) { ids[p + 1] = id; stack[top++] = p + 1 }
+                if (y > 0 && ids[p - w] == 0 && close(rgb[p - w], seed)) { ids[p - w] = id; stack[top++] = p - w }
+                if (y < h - 1 && ids[p + w] == 0 && close(rgb[p + w], seed)) { ids[p + w] = id; stack[top++] = p + w }
             }
             stats.add(c)
         }
         return Labels(ids, stats)
     }
 
-    /** The knot-shaped areas with their middle and their most common color. */
-    private fun findKnots(image: RgbaImage, ids: IntArray, stats: List<Component>): List<Knot>? {
-        val roundish = ArrayList<Int>()
-        for ((i, c) in stats.withIndex()) {
+    /** The knot-shaped areas with their middle and their color. */
+    private fun findKnots(stats: List<Component>): List<Knot>? {
+        val roundish = ArrayList<Component>()
+        for (c in stats) {
             val bw = c.x1 - c.x0 + 1
             val bh = c.y1 - c.y0 + 1
             if (c.border || bw < MIN_SIDE || bh < MIN_SIDE) continue
             val fill = c.area.toDouble() / (bw * bh)
             val aspect = bw.toDouble() / bh
-            if (fill in 0.58..0.9 && aspect in 0.55..1.25) roundish.add(i)
+            if (fill in 0.5..0.92 && aspect in 0.55..1.25) roundish.add(c)
         }
         if (roundish.isEmpty()) return null
-        val areas = roundish.map { stats[it].area }.sorted()
+        val areas = roundish.map { it.area }.sorted()
         val median = areas[areas.size / 2]
-        val chosen = roundish.filter { stats[it].area in (median * 0.55).toInt()..(median * 1.8).toInt() }
+        val chosen = roundish.filter { it.area in (median * 0.55).toInt()..(median * 1.8).toInt() }
         if (chosen.isEmpty()) return null
-
-        val slot = IntArray(stats.size + 1) { -1 }
-        chosen.forEachIndexed { n, i -> slot[i + 1] = n }
-        val bins = List(chosen.size) { HashMap<Int, IntArray>() }
-        for (p in ids.indices) {
-            val n = if (ids[p] > 0) slot[ids[p]] else -1
-            if (n < 0) continue
-            val argb = image.pixels[p]
-            val key = (((argb shr 20) and 0xF) shl 8) or (((argb shr 12) and 0xF) shl 4) or ((argb shr 4) and 0xF)
-            val bin = bins[n].getOrPut(key) { IntArray(4) }
-            bin[0]++
-            bin[1] += (argb shr 16) and 0xFF
-            bin[2] += (argb shr 8) and 0xFF
-            bin[3] += argb and 0xFF
-        }
-        return chosen.mapIndexed { n, i ->
-            val c = stats[i]
-            val best = bins[n].values.maxByOrNull { it[0] }!!
-            val argb = 0xFF000000.toInt() or ((best[1] / best[0]) shl 16) or ((best[2] / best[0]) shl 8) or (best[3] / best[0])
+        return chosen.map { c ->
+            val argb = 0xFF000000.toInt() or
+                ((c.r / c.area).toInt() shl 16) or ((c.g / c.area).toInt() shl 8) or (c.b / c.area).toInt()
             Knot((c.x0 + c.x1) / 2f, (c.y0 + c.y1) / 2f, c.x1 - c.x0 + 1, c.y1 - c.y0 + 1, argb)
         }
     }

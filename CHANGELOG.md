@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.50.2] - 2026-12-25
+
+### Fixed
+- Bracelet chart import found no knots in charts with dark blue (or other dark) knots. The picture is now split into areas of one color instead of by dark outlines, so knots of any color are found. Checked against a screenshot of a 3-column, 12-row chart: 29 of 33 knots found, 12 rows and 3 columns read; the rest were hidden by a watermark and stay empty.
+
 ## [1.50.1] - 2026-12-25
 
 ### Fixed

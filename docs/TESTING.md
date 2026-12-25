@@ -683,7 +683,7 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] The preview shows the knots as a small pattern; the Details tab has the name; Size, Colors and Clean-up tabs are not shown.
 - [ ] Create: a Bracelet pattern opens with the greyed last cell in every second row, and its Export (Knots) looks like the picture.
 - [ ] A picture without knots shows "No knots found" and Create stays disabled.
-- [ ] Charts with very dark knots (black) are not found; pick colors that are lighter than the outlines.
+- [ ] Charts with dark knots (navy, black) are read too. Knots hidden by a watermark or text stay empty cells.
 
 ## 1.50.0 Knot strings
 
@@ -696,3 +696,7 @@ Test on a real device or emulator, in both light and dark mode.
 
 - [ ] Editor, tracker and preview: drag the grid in every direction, also with a small grid; it no longer snaps to the corners and can go far past the edges, always leaving a strip in view.
 - [ ] Pinch zooms out to a quarter of the fitted size and in to larger cells. Fit still centers the grid.
+
+## 1.50.2 Chart import, dark knots
+
+- [ ] Import the blue and white 3-column chart (dark navy, light blue, white knots): 12 rows, 3 columns, 3 colors; a knot or two under the watermark may be empty.
