@@ -53,4 +53,19 @@ class ViewportSettleTest {
         v.canvasSize = IntSize(400, 800)
         assertFalse(v.isPlaced)
     }
+
+    @Test
+    fun `the grid can be panned freely until only a strip is left`() {
+        val v = Viewport()
+        v.canvasSize = IntSize(400, 800)
+        v.fit(30, 40)
+        v.transform(androidx.compose.ui.geometry.Offset.Zero, androidx.compose.ui.geometry.Offset(-5000f, -5000f), 1f, 30, 40)
+        val s = v.snapshot()!!
+        // The right and bottom edges are still on screen (a strip is left), not stuck to the corner.
+        assertTrue(s.centerX * s.cellPx - 200f < 30 * s.cellPx)
+        assertTrue(v.offset.x + 30 * v.cellPx >= 1f)
+        assertTrue(v.offset.y + 40 * v.cellPx >= 1f)
+        v.transform(androidx.compose.ui.geometry.Offset.Zero, androidx.compose.ui.geometry.Offset(200f, 200f), 1f, 30, 40)
+        assertTrue(v.offset.x > -30 * v.cellPx + 96f)
+    }
 }

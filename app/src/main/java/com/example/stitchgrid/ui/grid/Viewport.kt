@@ -51,7 +51,7 @@ class Viewport {
         val view = pending ?: return false
         val fitted = fitCellPx(gridWidth, gridHeight) ?: return false
         pending = null
-        minCellPx = max(1f, fitted * 0.5f)
+        minCellPx = max(1f, fitted * 0.25f)
         cellPx = view.cellPx.coerceIn(minCellPx, MAX_CELL_PX)
         offset = Offset(
             canvasSize.width / 2f - view.centerX * cellPx,
@@ -93,7 +93,7 @@ class Viewport {
     /** Fits the whole grid into the canvas and centers it. */
     fun fit(gridWidth: Int, gridHeight: Int) {
         val fitted = fitCellPx(gridWidth, gridHeight) ?: return
-        minCellPx = max(1f, fitted * 0.5f)
+        minCellPx = max(1f, fitted * 0.25f)
         cellPx = fitted
         offset = Offset(
             (canvasSize.width - gridWidth * fitted) / 2f,
@@ -107,7 +107,7 @@ class Viewport {
      */
     fun focusOn(gridWidth: Int, gridHeight: Int, cellX: Int, cellY: Int, targetCellPx: Float) {
         val fitted = fitCellPx(gridWidth, gridHeight) ?: return
-        minCellPx = max(1f, fitted * 0.5f)
+        minCellPx = max(1f, fitted * 0.25f)
         cellPx = max(fitted, targetCellPx).coerceAtMost(MAX_CELL_PX)
         offset = Offset(
             canvasSize.width / 2f - (cellX + 0.5f) * cellPx,
@@ -169,16 +169,16 @@ class Viewport {
         )
     }
 
+    /** Any part of the grid may be moved anywhere, as long as a strip of it stays on screen. */
     private fun clampAxis(value: Float, gridPx: Float, canvasPx: Float): Float {
-        val lo = if (gridPx >= canvasPx) canvasPx - gridPx - EDGE_SLACK_PX else 0f
-        val hi = if (gridPx >= canvasPx) EDGE_SLACK_PX else canvasPx - gridPx
-        return value.coerceIn(min(lo, hi), max(lo, hi))
+        val visible = min(gridPx, min(canvasPx, VISIBLE_PX))
+        return value.coerceIn(visible - gridPx, canvasPx - visible)
     }
 
     companion object {
         private const val DEFAULT_CELL_PX = 20f
-        private const val MAX_CELL_PX = 96f
+        private const val MAX_CELL_PX = 160f
         private const val FIT_MARGIN = 0.96f
-        private const val EDGE_SLACK_PX = 48f
+        private const val VISIBLE_PX = 96f
     }
 }

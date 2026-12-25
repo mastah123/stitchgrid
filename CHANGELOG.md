@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.50.1] - 2026-12-25
+
+### Fixed
+- Zooming and panning are free: the grid can be moved anywhere (a strip of it stays on screen) instead of sticking to the edges, and it can be zoomed out further and in closer.
+
 ## [1.50.0] - 2026-12-25
 
 ### Added

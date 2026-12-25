@@ -691,3 +691,8 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Tap a string: its square gets a thick outline and takes the next color; the preview redraws with that string starting in that color and the knot colors unchanged. Tap through all colors: it becomes free again.
 - [ ] Fix a string to a color that makes the drawing impossible: the "couldn't be knotted" message shows; free the string and the chart returns.
 - [ ] Free all strings resets. Share, Save and Print use the fixed strings. Switching Alpha/Normal keeps them.
+
+## 1.50.1 Free pan and zoom
+
+- [ ] Editor, tracker and preview: drag the grid in every direction, also with a small grid; it no longer snaps to the corners and can go far past the edges, always leaving a strip in view.
+- [ ] Pinch zooms out to a quarter of the fitted size and in to larger cells. Fit still centers the grid.
