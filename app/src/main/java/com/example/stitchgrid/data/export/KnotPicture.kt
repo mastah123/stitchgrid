@@ -9,7 +9,9 @@ import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.export.ExportOptions
 import com.example.stitchgrid.domain.export.KnotChart
 import com.example.stitchgrid.domain.export.KnotChartBuilder
+import com.example.stitchgrid.domain.export.KnotKind
 import com.example.stitchgrid.domain.export.KnotResult
+import com.example.stitchgrid.domain.export.KnotStyle
 import kotlin.math.max
 import kotlin.math.min
 
@@ -21,8 +23,8 @@ object KnotPicture {
     private const val FOOTER = 22f
 
     /** The chart for [pattern], or the reason there is none. */
-    fun build(pattern: Pattern): KnotResult =
-        KnotChartBuilder.build(pattern.cells, pattern.width, pattern.height) { value ->
+    fun build(pattern: Pattern, style: KnotStyle): KnotResult =
+        KnotChartBuilder.build(pattern.cells, pattern.width, pattern.height, style) { value ->
             if (value.toInt() == 0) Color.WHITE else pattern.palette[value - 1].argb
         }
 
@@ -32,7 +34,12 @@ object KnotPicture {
 
     /** Draws the picture; throws when the pattern has no knot chart (see [build]). */
     fun render(pattern: Pattern, options: ExportOptions, maxSide: Int? = null): Bitmap {
-        val chart = (build(pattern) as? KnotResult.Ok)?.chart ?: throw IllegalStateException("No knot chart")
+        val chart = (build(pattern, options.knotStyle) as? KnotResult.Ok)?.chart ?: throw IllegalStateException("No knot chart")
+        return renderChart(pattern.name, chart, options, maxSide)
+    }
+
+    /** Draws an already built [chart]. */
+    fun renderChart(name: String, chart: KnotChart, options: ExportOptions, maxSide: Int? = null): Bitmap {
         var spacing = max(8f, 30f * options.size.scale)
         if (maxSide != null) spacing = min(spacing, max(4f, (maxSide - 2 * MARGIN_SIDE) / chart.strings))
         val pad = if (options.shadow) 28f else 8f
@@ -53,7 +60,7 @@ object KnotPicture {
         if (options.showTitle) {
             text.textSize = 20f
             text.typeface = Typeface.DEFAULT_BOLD
-            canvas.drawText(pattern.name, pad, pad + 20f, text)
+            canvas.drawText(name, pad, pad + 20f, text)
             text.typeface = Typeface.DEFAULT
             text.textSize = 11f
             text.color = Color.DKGRAY
@@ -128,7 +135,7 @@ object KnotPicture {
                 lastX[string] = cx
                 lastY[string] = cy
             }
-            slots[k.slot] = slots[k.slot + 1].also { slots[k.slot + 1] = slots[k.slot] }
+            if (k.kind.swaps) slots[k.slot] = slots[k.slot + 1].also { slots[k.slot + 1] = slots[k.slot] }
         }
         val bottom = chartTop + chart.rows * rowHeight + spacing * 0.5f
         for (slot in 0 until chart.strings) {
@@ -151,13 +158,26 @@ object KnotPicture {
             canvas.drawOval(cx - spacing * 0.46f, cy - rowHeight * 0.46f, cx + spacing * 0.46f, cy + rowHeight * 0.46f, edge)
             if (arrows && spacing >= 12f) {
                 arrow.color = if (isDark(k.argb)) Color.WHITE else Color.BLACK
-                val dir = if (k.forward) 1f else -1f
-                val half = spacing * 0.2f
-                canvas.drawLine(cx - dir * half, cy, cx + dir * half, cy, arrow)
-                canvas.drawLine(cx + dir * half, cy, cx + dir * (half - spacing * 0.12f), cy - spacing * 0.1f, arrow)
-                canvas.drawLine(cx + dir * half, cy, cx + dir * (half - spacing * 0.12f), cy + spacing * 0.1f, arrow)
+                drawArrow(canvas, arrow, k.kind, chart.style, cx, cy, spacing)
             }
         }
+    }
+
+    /** Alpha knots point sideways; normal knots point down to the side, and the two that keep the strings have a double shaft. */
+    private fun drawArrow(canvas: Canvas, paint: Paint, kind: KnotKind, style: KnotStyle, cx: Float, cy: Float, spacing: Float) {
+        val dir = if (kind.showsLeft) 1f else -1f
+        val half = spacing * 0.2f
+        val head = spacing * 0.12f
+        val tilt = if (style == KnotStyle.NORMAL) spacing * 0.14f else 0f
+        val x0 = cx - dir * half
+        val x1 = cx + dir * half
+        val y0 = cy - tilt
+        val y1 = cy + tilt
+        val double = !kind.swaps
+        val offsets = if (double) floatArrayOf(-spacing * 0.07f, spacing * 0.07f) else floatArrayOf(0f)
+        for (o in offsets) canvas.drawLine(x0, y0 + o, x1, y1 + o, paint)
+        canvas.drawLine(x1, y1, x1 - dir * head, y1 - spacing * 0.1f - tilt * 0.3f, paint)
+        canvas.drawLine(x1, y1, x1 - dir * head, y1 + spacing * 0.1f, paint)
     }
 
     private fun isDark(argb: Int): Boolean {

@@ -1,21 +1,37 @@
 package com.example.stitchgrid.domain.export
 
+/** The two kinds of knot chart: Alpha uses only forward and backward knots, Normal also the two that keep the strings in place. */
+enum class KnotStyle { ALPHA, NORMAL }
+
 /**
- * A friendship-bracelet chart for a two-color drawing: the color of every string at the start and, for
- * every knot, the color it shows and whether it is a forward (→) or a backward (←) knot.
+ * The four knots. A forward knot (→) shows the left string's color and swaps the two strings; a backward knot
+ * (←) shows the right string's color and swaps them. Forward-backward and backward-forward knots show the left and
+ * the right string's color and leave the strings where they are.
+ */
+enum class KnotKind(val swaps: Boolean, val showsLeft: Boolean) {
+    F(true, true),
+    B(true, false),
+    FB(false, true),
+    BF(false, false),
+}
+
+/**
+ * A friendship-bracelet chart: the color of every string at the start and, for every knot, the color it shows
+ * and its kind.
  *
  * Rows are knotted from the top. An even row (counting from 0) pairs strings (0,1), (2,3) ...; an odd row
- * pairs (1,2), (3,4) ... and leaves the two edge strings alone. Every knot swaps its two strings.
+ * pairs (1,2), (3,4) ... and leaves the two edge strings alone.
  */
 class KnotChart(
     val strings: Int,
     val rows: Int,
+    val style: KnotStyle,
     /** The color of each string, left to right, before the first row. */
     val stringColors: IntArray,
     val knots: List<Knot>,
 ) {
     /** The knot in [row] that joins the strings in slots [slot] and [slot] + 1. */
-    class Knot(val row: Int, val slot: Int, val argb: Int, val forward: Boolean)
+    class Knot(val row: Int, val slot: Int, val argb: Int, val kind: KnotKind)
 }
 
 /** Why a drawing cannot be turned into a knot chart. */
@@ -34,66 +50,85 @@ sealed interface KnotResult {
 object KnotChartBuilder {
     const val MAX_WIDTH = 20
     const val MAX_ROWS = 150
+    const val MAX_COLORS = 12
+
+    /** How many steps the searches may take before they give up. */
+    private const val BUDGET = 400_000
 
     /**
      * Builds the chart for a drawing [width] x [height] whose cells hold 0 (empty) or a palette number from 1;
-     * [argbOf] gives the color shown for a cell value. In every second row the last column is not used,
-     * because those rows have one knot fewer.
+     * [argbOf] gives the color shown for a cell value. Every knot shows one cell: the strings are twice the width,
+     * and in every second row the last column is not used, because those rows have one knot fewer.
      */
-    fun build(cells: ShortArray, width: Int, height: Int, argbOf: (Short) -> Int): KnotResult {
+    fun build(cells: ShortArray, width: Int, height: Int, style: KnotStyle, argbOf: (Short) -> Int): KnotResult {
         if (width < 1 || height < 1 || cells.all { it == 0.toShort() }) return KnotResult.Failed(KnotProblem.Empty)
         if (width > MAX_WIDTH || height > MAX_ROWS) return KnotResult.Failed(KnotProblem.TooBig)
         val strings = 2 * width
 
-        val knotSlots = ArrayList<IntArray>() // row, slot, wanted color
+        val rowOf = ArrayList<Int>()
+        val slotOf = ArrayList<Int>()
+        val wanted = ArrayList<Int>()
         val colors = ArrayList<Int>()
         for (y in 0 until height) {
             val count = if (y % 2 == 0) width else width - 1
             for (k in 0 until count) {
                 val argb = argbOf(cells[y * width + k])
                 if (argb !in colors) colors.add(argb)
-                knotSlots.add(intArrayOf(y, 2 * k + y % 2, colors.indexOf(argb)))
+                rowOf.add(y)
+                slotOf.add(2 * k + y % 2)
+                wanted.add(colors.indexOf(argb))
             }
         }
-        if (colors.size > 2) return KnotResult.Failed(KnotProblem.TooManyColors(colors.size))
+        if (colors.size > MAX_COLORS) return KnotResult.Failed(KnotProblem.TooManyColors(colors.size))
 
-        // Both knot kinds swap their two strings, so the strings follow fixed paths and each knot joins a known pair.
+        val kinds: Array<KnotKind>
+        val start: IntArray
+        if (style == KnotStyle.ALPHA) {
+            val found = alpha(strings, slotOf, wanted, colors.size) ?: return KnotResult.Failed(KnotProblem.CannotBeKnotted)
+            kinds = found.first
+            start = found.second
+        } else {
+            val found = normal(strings, slotOf, wanted) ?: return KnotResult.Failed(KnotProblem.CannotBeKnotted)
+            kinds = found.first
+            start = found.second
+        }
+        val knots = wanted.indices.map { KnotChart.Knot(rowOf[it], slotOf[it], colors[wanted[it]], kinds[it]) }
+        return KnotResult.Ok(KnotChart(strings, height, style, IntArray(strings) { colors[start[it]] }, knots))
+    }
+
+    // ---- Alpha: every knot swaps, so the strings follow fixed paths and only their colors are free. ----
+
+    private fun alpha(strings: Int, slotOf: List<Int>, wanted: List<Int>, colorCount: Int): Pair<Array<KnotKind>, IntArray>? {
+        val n = slotOf.size
         val slots = IntArray(strings) { it }
-        val left = IntArray(knotSlots.size)
-        val right = IntArray(knotSlots.size)
-        for ((i, knot) in knotSlots.withIndex()) {
-            val p = knot[1]
+        val left = IntArray(n)
+        val right = IntArray(n)
+        for (i in 0 until n) {
+            val p = slotOf[i]
             left[i] = slots[p]
             right[i] = slots[p + 1]
             slots[p] = right[i].also { slots[p + 1] = left[i] }
         }
-
-        val second = colors.size == 2
-        val onSecond = if (second) solve(strings, knotSlots, left, right) ?: return KnotResult.Failed(KnotProblem.CannotBeKnotted)
-        else BooleanArray(strings)
-        fun colorIndexOf(string: Int) = if (onSecond[string]) 1 else 0
-
-        val knots = knotSlots.mapIndexed { i, knot ->
-            val forward = colorIndexOf(left[i]) == knot[2]
-            Knot(knot[0], knot[1], colors[knot[2]], forward)
+        val color = when {
+            colorCount <= 1 -> IntArray(strings)
+            colorCount == 2 -> twoColors(strings, wanted, left, right) ?: return null
+            else -> searchColors(strings, wanted, left, right) ?: return null
         }
-        return KnotResult.Ok(KnotChart(strings, height, IntArray(strings) { colors[colorIndexOf(it)] }, knots))
+        val kinds = Array(n) { if (color[left[it]] == wanted[it]) KnotKind.F else KnotKind.B }
+        return kinds to color
     }
 
-    private fun Knot(row: Int, slot: Int, argb: Int, forward: Boolean) = KnotChart.Knot(row, slot, argb, forward)
-
     /**
-     * Chooses a color for every string so each knot can show its wanted color: the knot shows one of its two
-     * strings, so for a wanted second color at least one of them must have it, otherwise at least one must not.
-     * That is a 2-satisfiability problem. Returns null when no choice works.
+     * Two colors: the knot shows one of its two strings, so for the second color at least one of them must have it,
+     * otherwise at least one must not. That is a 2-satisfiability problem, solved exactly.
      */
-    private fun solve(strings: Int, knots: List<IntArray>, left: IntArray, right: IntArray): BooleanArray? {
+    private fun twoColors(strings: Int, wanted: List<Int>, left: IntArray, right: IntArray): IntArray? {
         // Node 2s means "string s has the second color", node 2s + 1 means "it has the first".
         val edges = Array(2 * strings) { ArrayList<Int>() }
-        for ((i, knot) in knots.withIndex()) {
+        for (i in wanted.indices) {
             val a = left[i]
             val b = right[i]
-            if (knot[2] == 1) {
+            if (wanted[i] == 1) {
                 edges[2 * a + 1].add(2 * b)
                 edges[2 * b + 1].add(2 * a)
             } else {
@@ -102,12 +137,142 @@ object KnotChartBuilder {
             }
         }
         val component = components(edges)
-        val result = BooleanArray(strings)
+        val result = IntArray(strings)
         for (s in 0 until strings) {
             if (component[2 * s] == component[2 * s + 1]) return null
-            result[s] = component[2 * s] < component[2 * s + 1]
+            result[s] = if (component[2 * s] < component[2 * s + 1]) 1 else 0
         }
         return result
+    }
+
+    /** More colors: a search that gives every string a color so each knot has its wanted color on one of its strings. */
+    private fun searchColors(strings: Int, wanted: List<Int>, left: IntArray, right: IntArray): IntArray? {
+        val color = IntArray(strings) { -1 }
+        var nodes = 0
+
+        fun dfs(): Boolean {
+            if (++nodes > BUDGET) return false
+            val trail = ArrayList<Int>()
+            fun undo() {
+                for (t in trail) color[t] = -1
+            }
+            var changed = true
+            while (changed) {
+                changed = false
+                for (i in wanted.indices) {
+                    val a = left[i]
+                    val b = right[i]
+                    val d = wanted[i]
+                    if (color[a] == d || color[b] == d) continue
+                    if (color[a] >= 0 && color[b] >= 0) {
+                        undo()
+                        return false
+                    }
+                    if (color[a] >= 0) {
+                        color[b] = d
+                        trail.add(b)
+                        changed = true
+                    } else if (color[b] >= 0) {
+                        color[a] = d
+                        trail.add(a)
+                        changed = true
+                    }
+                }
+            }
+            val open = wanted.indices.firstOrNull { color[left[it]] != wanted[it] && color[right[it]] != wanted[it] }
+            if (open == null) return true
+            for (choice in intArrayOf(left[open], right[open])) {
+                color[choice] = wanted[open]
+                if (dfs()) return true
+                color[choice] = -1
+            }
+            undo()
+            return false
+        }
+
+        if (!dfs()) return null
+        return IntArray(strings) { maxOf(color[it], 0) }
+    }
+
+    // ---- Normal: knots may also leave the strings in place, so a search decides each knot in turn. ----
+
+    private fun normal(strings: Int, slotOf: List<Int>, wanted: List<Int>): Pair<Array<KnotKind>, IntArray>? {
+        val n = slotOf.size
+        val slots = IntArray(strings) { it }
+        val color = IntArray(strings) { -1 }
+        val chosen = Array(n) { KnotKind.F }
+        val options = arrayOfNulls<IntArray>(n)
+        val next = IntArray(n)
+        val applied = IntArray(n) { -1 }
+        var nodes = 0
+
+        fun undo(i: Int) {
+            val code = applied[i]
+            if (code < 0) return
+            val kind = KnotKind.entries[code / 64]
+            val assigned = code % 64 - 1
+            if (kind.swaps) {
+                val p = slotOf[i]
+                slots[p] = slots[p + 1].also { slots[p + 1] = slots[p] }
+            }
+            if (assigned >= 0) color[assigned] = -1
+            applied[i] = -1
+        }
+
+        fun optionsFor(i: Int): IntArray {
+            val p = slotOf[i]
+            val a = slots[p]
+            val b = slots[p + 1]
+            val d = wanted[i]
+            val out = ArrayList<Int>()
+            fun add(kind: KnotKind, assign: Int) {
+                out.add(kind.ordinal * 64 + assign + 1)
+            }
+            val leftOk = color[a] == d
+            val rightOk = color[b] == d
+            if (leftOk) add(KnotKind.F, -1)
+            if (rightOk) add(KnotKind.B, -1)
+            if (leftOk) add(KnotKind.FB, -1)
+            if (rightOk) add(KnotKind.BF, -1)
+            if (color[a] < 0) {
+                add(KnotKind.F, a)
+                add(KnotKind.FB, a)
+            }
+            if (color[b] < 0) {
+                add(KnotKind.B, b)
+                add(KnotKind.BF, b)
+            }
+            return out.toIntArray()
+        }
+
+        var i = 0
+        while (i < n) {
+            if (options[i] == null) {
+                options[i] = optionsFor(i)
+                next[i] = 0
+            }
+            undo(i)
+            val list = options[i]!!
+            if (next[i] >= list.size) {
+                options[i] = null
+                i--
+                if (i < 0) return null
+                continue
+            }
+            if (++nodes > BUDGET) return null
+            val code = list[next[i]++]
+            val kind = KnotKind.entries[code / 64]
+            val assigned = code % 64 - 1
+            if (assigned >= 0) color[assigned] = wanted[i]
+            if (kind.swaps) {
+                val p = slotOf[i]
+                slots[p] = slots[p + 1].also { slots[p + 1] = slots[p] }
+            }
+            applied[i] = code
+            chosen[i] = kind
+            i++
+        }
+        return chosen to IntArray(strings) { maxOf(color[it], 0) }
     }
 
     /** Strongly connected components (Tarjan); components are numbered in the order they are completed. */

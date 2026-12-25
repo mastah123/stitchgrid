@@ -643,3 +643,11 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] A pattern with three colors, an empty pattern and a pattern wider than 20 show their message and disable Share, Save and Print chart.
 - [ ] Save PNG and PDF in Knots: the PDF is cut into pages and nothing is missing. Presets remember the Knots choice.
 - [ ] Back on Pixels everything is unchanged.
+
+## 1.44.0 Knot types and colors
+
+- [ ] Export, Knots: a Type row with Alpha and Normal. Alpha shows only sideways arrows; Normal shows diagonal arrows and some double-shaft knots.
+- [ ] A three or four color pattern (stripes, a simple flag) builds a chart in both types; the preview follows by hand (Normal: double-shaft knots do not swap the strings).
+- [ ] A very detailed multi-color drawing either builds or shows the "couldn't be knotted" message without freezing the screen; switching Type may fix it.
+- [ ] More than 12 colors shows the color limit message.
+- [ ] Presets remember the Type; older presets open as Alpha.

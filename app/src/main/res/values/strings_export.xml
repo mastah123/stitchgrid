@@ -17,8 +17,11 @@
     <string name="export_arrows">Arrows</string>
     <string name="knot_problem_empty">Draw something first. A knot chart needs at least one stitch.</string>
     <string name="knot_problem_big">Too big for a knot chart. Up to %1$d wide and %2$d rows.</string>
-    <string name="knot_problem_colors">A knot chart needs two colors. This pattern uses %1$d (empty cells count as one).</string>
-    <string name="knot_problem_impossible">This drawing can\'t be knotted with two colors. Try a simpler shape.</string>
+    <string name="knot_problem_colors">Up to %1$d colors fit in a knot chart. This pattern uses %2$d (empty cells count as one).</string>
+    <string name="knot_problem_impossible">This drawing couldn\'t be knotted. Try fewer colors, a simpler shape, or the other type.</string>
+    <string name="export_knot_type">Type</string>
+    <string name="export_knot_alpha">Alpha</string>
+    <string name="export_knot_normal">Normal</string>
     <string name="export_shape">Shape</string>
     <string name="export_shape_box">Box</string>
     <string name="export_shape_cross">Cross</string>

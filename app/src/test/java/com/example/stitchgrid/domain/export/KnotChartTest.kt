@@ -27,43 +27,67 @@ class KnotChartTest {
         for (k in chart.knots) {
             val left = slots[k.slot]
             val right = slots[k.slot + 1]
-            val shown = if (k.forward) chart.stringColors[left] else chart.stringColors[right]
+            val shown = if (k.kind.showsLeft) chart.stringColors[left] else chart.stringColors[right]
             assertEquals(k.argb, shown)
-            slots[k.slot] = right
-            slots[k.slot + 1] = left
+            if (k.kind.swaps) {
+                slots[k.slot] = right
+                slots[k.slot + 1] = left
+            }
         }
     }
 
     @Test
     fun `one color gives only forward knots and the right counts`() {
-        val chart = ok(KnotChartBuilder.build(ShortArray(6) { 1 }, 2, 3, ::argbOf))
+        val chart = ok(KnotChartBuilder.build(ShortArray(6) { 1 }, 2, 3, KnotStyle.ALPHA, ::argbOf))
         assertEquals(4, chart.strings)
         assertEquals(3, chart.rows)
         // Rows 0 and 2 have two knots, row 1 has one.
         assertEquals(5, chart.knots.size)
-        assertTrue(chart.knots.all { it.forward && it.argb == a })
+        assertTrue(chart.knots.all { it.kind == KnotKind.F && it.argb == a })
         assertConsistent(chart)
     }
 
     @Test
     fun `odd rows start one string in`() {
-        val chart = ok(KnotChartBuilder.build(ShortArray(9) { 1 }, 3, 3, ::argbOf))
+        val chart = ok(KnotChartBuilder.build(ShortArray(9) { 1 }, 3, 3, KnotStyle.ALPHA, ::argbOf))
         assertEquals(listOf(0, 2, 4), chart.knots.filter { it.row == 0 }.map { it.slot })
         assertEquals(listOf(1, 3), chart.knots.filter { it.row == 1 }.map { it.slot })
     }
 
     @Test
     fun `an empty pattern has no chart`() {
-        val result = KnotChartBuilder.build(ShortArray(9), 3, 3, ::argbOf)
+        val result = KnotChartBuilder.build(ShortArray(9), 3, 3, KnotStyle.ALPHA, ::argbOf)
         assertEquals(KnotProblem.Empty, (result as KnotResult.Failed).problem)
     }
 
     @Test
-    fun `three colors and big patterns are refused`() {
-        val three = KnotChartBuilder.build(shortArrayOf(1, 2, 3, 1), 2, 2, ::argbOf)
-        assertEquals(KnotProblem.TooManyColors(3), (three as KnotResult.Failed).problem)
-        val wide = KnotChartBuilder.build(ShortArray(21) { 1 }, 21, 1, ::argbOf)
+    fun `too many colors and big patterns are refused`() {
+        val many = KnotChartBuilder.build(ShortArray(14) { (it + 1).toShort() }, 7, 2, KnotStyle.ALPHA) { 0xFF000000.toInt() + it }
+        assertEquals(KnotProblem.TooManyColors(13), (many as KnotResult.Failed).problem)
+        val wide = KnotChartBuilder.build(ShortArray(21) { 1 }, 21, 1, KnotStyle.ALPHA, ::argbOf)
         assertEquals(KnotProblem.TooBig, (wide as KnotResult.Failed).problem)
+    }
+
+    @Test
+    fun `three color stripes can be knotted in the normal style`() {
+        val cells = ShortArray(12) { (it % 3 + 1).toShort() }
+        assertConsistent(ok(KnotChartBuilder.build(cells, 3, 4, KnotStyle.NORMAL, ::argbOf)))
+    }
+
+    @Test
+    fun `any three color drawing gives a consistent chart or is refused in both styles`() {
+        val random = Random(5)
+        repeat(30) {
+            val width = 2 + random.nextInt(4)
+            val height = 2 + random.nextInt(6)
+            val cells = ShortArray(width * height) { (1 + random.nextInt(3)).toShort() }
+            for (style in KnotStyle.entries) {
+                when (val result = KnotChartBuilder.build(cells, width, height, style, ::argbOf)) {
+                    is KnotResult.Ok -> assertConsistent(result.chart)
+                    is KnotResult.Failed -> assertEquals(KnotProblem.CannotBeKnotted, result.problem)
+                }
+            }
+        }
     }
 
     @Test
@@ -86,7 +110,7 @@ class KnotChartTest {
                     slots[p] = slots[p + 1].also { slots[p + 1] = slots[p] }
                 }
             }
-            assertConsistent(ok(KnotChartBuilder.build(cells, width, height, ::argbOf)))
+            assertConsistent(ok(KnotChartBuilder.build(cells, width, height, KnotStyle.ALPHA, ::argbOf)))
         }
     }
 
@@ -97,7 +121,7 @@ class KnotChartTest {
             val width = 2 + random.nextInt(5)
             val height = 2 + random.nextInt(8)
             val cells = ShortArray(width * height) { (1 + random.nextInt(2)).toShort() }
-            when (val result = KnotChartBuilder.build(cells, width, height, ::argbOf)) {
+            when (val result = KnotChartBuilder.build(cells, width, height, KnotStyle.ALPHA, ::argbOf)) {
                 is KnotResult.Ok -> assertConsistent(result.chart)
                 is KnotResult.Failed -> assertEquals(KnotProblem.CannotBeKnotted, result.problem)
             }

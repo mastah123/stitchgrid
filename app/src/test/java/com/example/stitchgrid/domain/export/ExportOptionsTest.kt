@@ -65,4 +65,12 @@ class ExportOptionsTest {
         assertEquals(ExportLayout.PIXELS, ExportOptions.decode("PNG|L|true|10|true|true|false|false|BOX")!!.layout)
         assertNull(ExportOptions.decode("PNG|L|true|10|true|true|false|false|BOX|WEAVE"))
     }
+
+    @Test
+    fun `knot type is kept and older presets use alpha`() {
+        val normal = ExportOptions(layout = ExportLayout.KNOTS, knotStyle = KnotStyle.NORMAL)
+        assertEquals(normal, ExportOptions.decode(normal.encode()))
+        assertEquals(KnotStyle.ALPHA, ExportOptions.decode("PNG|L|true|10|true|true|false|false|BOX|KNOTS")!!.knotStyle)
+        assertNull(ExportOptions.decode("PNG|L|true|10|true|true|false|false|BOX|KNOTS|SPIRAL"))
+    }
 }

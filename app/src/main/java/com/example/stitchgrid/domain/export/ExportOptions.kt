@@ -25,10 +25,11 @@ data class ExportOptions(
     val shadow: Boolean = false,
     val shape: ExportShape = ExportShape.BOX,
     val layout: ExportLayout = ExportLayout.PIXELS,
+    val knotStyle: KnotStyle = KnotStyle.ALPHA,
 ) {
     /** One line of text that [decode] reads back. */
     fun encode(): String = listOf(
-        format.name, size.name, showGrid, guideEvery, showSymbols, showTitle, watermark, shadow, shape.name, layout.name,
+        format.name, size.name, showGrid, guideEvery, showSymbols, showTitle, watermark, shadow, shape.name, layout.name, knotStyle.name,
     ).joinToString("|")
 
     companion object {
@@ -37,15 +38,16 @@ data class ExportOptions(
         /** The options in [text] made by [encode], or null when it is not valid. */
         fun decode(text: String): ExportOptions? {
             val p = text.split('|')
-            if (p.size !in 8..10) return null
+            if (p.size !in 8..11) return null
             val format = ExportFormat.entries.firstOrNull { it.name == p[0] } ?: return null
             val size = ExportSize.entries.firstOrNull { it.name == p[1] } ?: return null
             val guide = p[3].toIntOrNull()?.takeIf { it in GUIDE_CHOICES } ?: return null
             val flags = listOf(p[2], p[4], p[5], p[6], p[7]).map { it.toBooleanStrictOrNull() ?: return null }
             // Presets saved before shapes existed have 8 parts and keep the box.
             val shape = if (p.size >= 9) ExportShape.entries.firstOrNull { it.name == p[8] } ?: return null else ExportShape.BOX
-            val layout = if (p.size == 10) ExportLayout.entries.firstOrNull { it.name == p[9] } ?: return null else ExportLayout.PIXELS
-            return ExportOptions(format, size, flags[0], guide, flags[1], flags[2], flags[3], flags[4], shape, layout)
+            val knotStyle = if (p.size == 11) KnotStyle.entries.firstOrNull { it.name == p[10] } ?: return null else KnotStyle.ALPHA
+            val layout = if (p.size >= 10) ExportLayout.entries.firstOrNull { it.name == p[9] } ?: return null else ExportLayout.PIXELS
+            return ExportOptions(format, size, flags[0], guide, flags[1], flags[2], flags[3], flags[4], shape, layout, knotStyle)
         }
     }
 }

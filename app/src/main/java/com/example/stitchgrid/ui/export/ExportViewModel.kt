@@ -13,6 +13,7 @@ import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.export.ExportFormat
 import com.example.stitchgrid.domain.export.ExportLayout
 import com.example.stitchgrid.domain.export.KnotProblem
+import com.example.stitchgrid.domain.export.KnotStyle
 import com.example.stitchgrid.domain.export.KnotResult
 import com.example.stitchgrid.domain.export.ExportOptions
 import com.example.stitchgrid.domain.export.ExportPreset
@@ -79,6 +80,7 @@ class ExportViewModel(
     private var preview: Bitmap? = null
     private var previewJob: Job? = null
     private var knotProblem: KnotProblem? = null
+    private val knotResults = java.util.concurrent.ConcurrentHashMap<KnotStyle, KnotResult>()
     private var busy = false
 
     private val _state = MutableStateFlow<ExportLoadState>(ExportLoadState.Loading)
@@ -98,6 +100,7 @@ class ExportViewModel(
                     _state.value = ExportLoadState.NotFound
                 } else {
                     pattern = loaded
+                    knotResults.clear()
                     items = ShoppingList.build(loaded)
                     text = ShoppingList.toText(loaded.name, loaded.width, loaded.height, items)
                     presets = presetStore.load()
@@ -199,15 +202,27 @@ class ExportViewModel(
         val p = pattern ?: return
         val wanted = options
         previewJob?.cancel()
-        knotProblem = if (wanted.layout == ExportLayout.KNOTS) (KnotPicture.build(p) as? KnotResult.Failed)?.problem else null
-        if (knotProblem != null) {
-            preview = null
-            publish()
-            return
-        }
         previewJob = viewModelScope.launch {
             try {
-                val bitmap = withContext(Dispatchers.Default) { ChartPicture.render(p, wanted, PREVIEW_SIDE) }
+                val knots = wanted.layout == ExportLayout.KNOTS
+                val bitmap = withContext(Dispatchers.Default) {
+                    if (knots) {
+                        val result = knotResults.getOrPut(wanted.knotStyle) { KnotPicture.build(p, wanted.knotStyle) }
+                        when (result) {
+                            is KnotResult.Failed -> {
+                                knotProblem = result.problem
+                                null
+                            }
+                            is KnotResult.Ok -> {
+                                knotProblem = null
+                                KnotPicture.renderChart(p.name, result.chart, wanted, PREVIEW_SIDE)
+                            }
+                        }
+                    } else {
+                        knotProblem = null
+                        ChartPicture.render(p, wanted, PREVIEW_SIDE)
+                    }
+                }
                 preview = bitmap
                 publish()
             } catch (e: CancellationException) {

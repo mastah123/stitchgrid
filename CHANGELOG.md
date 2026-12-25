@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.44.0] - 2026-12-25
+
+### Added
+- Knot chart: two types, Alpha (forward and backward knots only) and Normal (also forward-backward and backward-forward knots, drawn with a double shaft).
+- Knot chart now supports up to 12 colors. Complicated drawings may still fail; the message suggests fewer colors, a simpler shape or the other type.
+
 ## [1.43.0] - 2026-12-25
 
 ### Added

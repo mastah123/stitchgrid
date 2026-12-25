@@ -61,6 +61,7 @@ import com.example.stitchgrid.domain.export.ExportLayout
 import com.example.stitchgrid.domain.export.ExportOptions
 import com.example.stitchgrid.domain.export.KnotChartBuilder
 import com.example.stitchgrid.domain.export.KnotProblem
+import com.example.stitchgrid.domain.export.KnotStyle
 import com.example.stitchgrid.domain.export.ExportPreset
 import com.example.stitchgrid.domain.export.ExportShape
 import com.example.stitchgrid.domain.export.ExportSize
@@ -171,6 +172,8 @@ private fun ExportContent(
     val shapeBead = stringResource(R.string.export_shape_bead)
     val layoutPixels = stringResource(R.string.export_layout_pixels)
     val layoutKnots = stringResource(R.string.export_layout_knots)
+    val knotAlpha = stringResource(R.string.export_knot_alpha)
+    val knotNormal = stringResource(R.string.export_knot_normal)
     var addingPreset by rememberSaveable { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<ExportPreset?>(null) }
 
@@ -197,6 +200,16 @@ private fun ExportContent(
                     label = { if (it == ExportLayout.PIXELS) layoutPixels else layoutKnots },
                     onSelect = { l -> viewModel.update { it.copy(layout = l) } },
                 )
+            }
+            if (o.layout == ExportLayout.KNOTS) {
+                LabeledRow(stringResource(R.string.export_knot_type)) {
+                    SegmentedChoice(
+                        options = KnotStyle.entries,
+                        selected = o.knotStyle,
+                        label = { if (it == KnotStyle.ALPHA) knotAlpha else knotNormal },
+                        onSelect = { k -> viewModel.update { it.copy(knotStyle = k) } },
+                    )
+                }
             }
             LabeledRow(stringResource(R.string.export_format)) {
                 SegmentedChoice(
@@ -344,7 +357,7 @@ private fun PreviewCard(ui: ExportUi) {
 private fun knotProblemText(problem: KnotProblem): String = when (problem) {
     KnotProblem.Empty -> stringResource(R.string.knot_problem_empty)
     KnotProblem.TooBig -> stringResource(R.string.knot_problem_big, KnotChartBuilder.MAX_WIDTH, KnotChartBuilder.MAX_ROWS)
-    is KnotProblem.TooManyColors -> stringResource(R.string.knot_problem_colors, problem.count)
+    is KnotProblem.TooManyColors -> stringResource(R.string.knot_problem_colors, KnotChartBuilder.MAX_COLORS, problem.count)
     KnotProblem.CannotBeKnotted -> stringResource(R.string.knot_problem_impossible)
 }
 
