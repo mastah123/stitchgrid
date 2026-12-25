@@ -684,3 +684,10 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Create: a Bracelet pattern opens with the greyed last cell in every second row, and its Export (Knots) looks like the picture.
 - [ ] A picture without knots shows "No knots found" and Create stays disabled.
 - [ ] Charts with very dark knots (black) are not found; pick colors that are lighter than the outlines.
+
+## 1.50.0 Knot strings
+
+- [ ] Export, Knots: a Strings row with a colored square per string (A, B, C ...) shows the start colors.
+- [ ] Tap a string: its square gets a thick outline and takes the next color; the preview redraws with that string starting in that color and the knot colors unchanged. Tap through all colors: it becomes free again.
+- [ ] Fix a string to a color that makes the drawing impossible: the "couldn't be knotted" message shows; free the string and the chart returns.
+- [ ] Free all strings resets. Share, Save and Print use the fixed strings. Switching Alpha/Normal keeps them.

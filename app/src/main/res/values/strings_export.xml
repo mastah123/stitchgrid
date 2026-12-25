@@ -19,6 +19,9 @@
     <string name="knot_problem_big">Too big for a knot chart. Up to %1$d wide and %2$d rows.</string>
     <string name="knot_problem_colors">Up to %1$d colors fit in a knot chart. This pattern uses %2$d (empty cells count as one).</string>
     <string name="knot_problem_impossible">This drawing couldn\'t be knotted. Try fewer colors, a simpler shape, or the other type.</string>
+    <string name="export_knot_strings">Strings</string>
+    <string name="export_knot_strings_hint">Tap a string to fix its start color. The knots keep their colors.</string>
+    <string name="export_knot_strings_clear">Free all strings</string>
     <string name="export_knot_type">Type</string>
     <string name="export_knot_alpha">Alpha</string>
     <string name="export_knot_normal">Normal</string>

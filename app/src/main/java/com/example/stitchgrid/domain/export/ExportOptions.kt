@@ -26,6 +26,8 @@ data class ExportOptions(
     val shape: ExportShape = ExportShape.BOX,
     val layout: ExportLayout = ExportLayout.PIXELS,
     val knotStyle: KnotStyle = KnotStyle.ALPHA,
+    /** Strings whose starting color is fixed in a knot chart: string number from 0 to color. Not saved in presets. */
+    val knotPins: Map<Int, Int> = emptyMap(),
 ) {
     /** One line of text that [decode] reads back. */
     fun encode(): String = listOf(

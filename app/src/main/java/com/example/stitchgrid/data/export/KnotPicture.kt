@@ -23,8 +23,8 @@ object KnotPicture {
     private const val FOOTER = 22f
 
     /** The chart for [pattern], or the reason there is none. */
-    fun build(pattern: Pattern, style: KnotStyle): KnotResult =
-        KnotChartBuilder.build(pattern.cells, pattern.width, pattern.height, style) { value ->
+    fun build(pattern: Pattern, style: KnotStyle, pins: Map<Int, Int> = emptyMap()): KnotResult =
+        KnotChartBuilder.build(pattern.cells, pattern.width, pattern.height, style, pins) { value ->
             if (value.toInt() == 0) Color.WHITE else pattern.palette[value - 1].argb
         }
 
@@ -33,7 +33,7 @@ object KnotPicture {
 
     /** Draws the picture; throws when the pattern has no knot chart (see [build]). */
     fun render(pattern: Pattern, options: ExportOptions, maxSide: Int? = null): Bitmap {
-        val chart = (build(pattern, options.knotStyle) as? KnotResult.Ok)?.chart ?: throw IllegalStateException("No knot chart")
+        val chart = (build(pattern, options.knotStyle, options.knotPins) as? KnotResult.Ok)?.chart ?: throw IllegalStateException("No knot chart")
         return renderChart(pattern.name, chart, options, maxSide)
     }
 

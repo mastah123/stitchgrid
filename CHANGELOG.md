@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.50.0] - 2026-12-25
+
+### Added
+- Knot chart: a Strings row shows every string with its start color. Tap a string to fix its color (cycling through the chart's colors, then free again); the chart is rebuilt around it, with the knots keeping their colors. "Free all strings" resets them. Fixed strings apply to the preview, PNG, PDF and print, and are not saved in presets.
+
 ## [1.49.0] - 2026-12-25
 
 ### Added

@@ -233,6 +233,14 @@ private fun ExportContent(
         if (o.layout == ExportLayout.KNOTS) {
             ExportCard {
                 SwitchRow(stringResource(R.string.export_arrows), o.showSymbols) { on -> viewModel.update { it.copy(showSymbols = on) } }
+                if (ui.knotStrings.isNotEmpty()) {
+                    KnotStringsRow(
+                        strings = ui.knotStrings,
+                        anyFixed = o.knotPins.isNotEmpty(),
+                        onTap = viewModel::cycleKnotString,
+                        onClear = viewModel::clearKnotPins,
+                    )
+                }
             }
         } else {
             ExportCard {

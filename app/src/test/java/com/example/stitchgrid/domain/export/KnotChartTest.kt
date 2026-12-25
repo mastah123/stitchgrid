@@ -144,4 +144,21 @@ class KnotChartTest {
         assertEquals("Z", KnotInstructions.stringLetter(25))
         assertEquals("AA", KnotInstructions.stringLetter(26))
     }
+
+    @Test
+    fun `a pinned string starts in its color or the chart is refused`() {
+        val cells = ShortArray(12) { (it % 3 + 1).toShort() }
+        for (style in KnotStyle.entries) {
+            val free = ok(KnotChartBuilder.build(cells, 3, 4, style, ::argbOf))
+            val wanted = free.stringColors[0]
+            val other = free.knots.map { it.argb }.first { it != wanted }
+            when (val pinned = KnotChartBuilder.build(cells, 3, 4, style, mapOf(0 to other), ::argbOf)) {
+                is KnotResult.Ok -> {
+                    assertEquals(other, pinned.chart.stringColors[0])
+                    assertConsistent(pinned.chart)
+                }
+                is KnotResult.Failed -> assertEquals(KnotProblem.CannotBeKnotted, pinned.problem)
+            }
+        }
+    }
 }

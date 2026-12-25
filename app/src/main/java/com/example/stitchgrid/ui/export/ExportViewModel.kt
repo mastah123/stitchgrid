@@ -13,6 +13,8 @@ import com.example.stitchgrid.domain.CraftType
 import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.export.ExportFormat
 import com.example.stitchgrid.domain.export.ExportLayout
+import com.example.stitchgrid.domain.export.KnotChart
+import com.example.stitchgrid.domain.export.KnotInstructions
 import com.example.stitchgrid.domain.export.KnotProblem
 import com.example.stitchgrid.domain.export.KnotStyle
 import com.example.stitchgrid.domain.export.KnotResult
@@ -48,7 +50,12 @@ data class ExportUi(
     val busy: Boolean,
     /** Why there is no knot chart while the Knots layout is chosen; null otherwise. */
     val knotProblem: KnotProblem? = null,
+    /** The strings of the knot chart, left to right; empty unless a knot chart is shown. */
+    val knotStrings: List<KnotStringUi> = emptyList(),
 )
+
+/** One string of a knot chart: its letter, its starting color, and whether the person fixed that color. */
+data class KnotStringUi(val letter: String, val argb: Int, val pinned: Boolean)
 
 sealed interface ExportLoadState {
     data object Loading : ExportLoadState
@@ -81,7 +88,8 @@ class ExportViewModel(
     private var preview: Bitmap? = null
     private var previewJob: Job? = null
     private var knotProblem: KnotProblem? = null
-    private val knotResults = java.util.concurrent.ConcurrentHashMap<KnotStyle, KnotResult>()
+    private val knotResults = java.util.concurrent.ConcurrentHashMap<Pair<KnotStyle, Map<Int, Int>>, KnotResult>()
+    private var knotChart: KnotChart? = null
     private var busy = false
 
     private val _state = MutableStateFlow<ExportLoadState>(ExportLoadState.Loading)
@@ -210,19 +218,22 @@ class ExportViewModel(
                 val knots = wanted.layout == ExportLayout.KNOTS
                 val bitmap = withContext(Dispatchers.Default) {
                     if (knots) {
-                        val result = knotResults.getOrPut(wanted.knotStyle) { KnotPicture.build(p, wanted.knotStyle) }
+                        val result = knotResults.getOrPut(wanted.knotStyle to wanted.knotPins) { KnotPicture.build(p, wanted.knotStyle, wanted.knotPins) }
                         when (result) {
                             is KnotResult.Failed -> {
                                 knotProblem = result.problem
+                                knotChart = null
                                 null
                             }
                             is KnotResult.Ok -> {
                                 knotProblem = null
+                                knotChart = result.chart
                                 KnotPicture.renderChart(p.name, result.chart, wanted, PREVIEW_SIDE)
                             }
                         }
                     } else {
                         knotProblem = null
+                        knotChart = null
                         ChartPicture.render(p, wanted, PREVIEW_SIDE)
                     }
                 }
@@ -236,10 +247,35 @@ class ExportViewModel(
         }
     }
 
+    /** The strings of the current knot chart with their starting colors, or empty when there is none. */
+    private fun knotStrings(): List<KnotStringUi> {
+        val chart = knotChart ?: return emptyList()
+        if (options.layout != ExportLayout.KNOTS) return emptyList()
+        return chart.stringColors.mapIndexed { i, argb ->
+            KnotStringUi(KnotInstructions.stringLetter(i), argb, options.knotPins.containsKey(i))
+        }
+    }
+
+    /**
+     * Fixes the starting color of string [index] to the next color of the chart, or frees it again after the last.
+     * The knots keep their colors; the strings and knot types adjust.
+     */
+    fun cycleKnotString(index: Int) {
+        val chart = knotChart ?: return
+        val colors = chart.knots.map { it.argb }.distinct()
+        val current = options.knotPins[index]
+        val next = if (current == null) colors.firstOrNull() else colors.getOrNull(colors.indexOf(current) + 1)
+        update { o ->
+            o.copy(knotPins = if (next == null) o.knotPins - index else o.knotPins + (index to next))
+        }
+    }
+
+    fun clearKnotPins() = update { it.copy(knotPins = emptyMap()) }
+
     private fun publish() {
         val p = pattern ?: return
         _state.value = ExportLoadState.Ready(
-            ExportUi(p.name, p.width, p.height, items, text, options, presets, preview, busy, knotProblem),
+            ExportUi(p.name, p.width, p.height, items, text, options, presets, preview, busy, knotProblem, knotStrings()),
         )
     }
 
