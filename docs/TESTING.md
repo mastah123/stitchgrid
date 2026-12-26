@@ -767,3 +767,12 @@ Test on a real device or emulator, in both light and dark mode.
 ## 1.56.1
 
 - [ ] Unit tests pass on CI (only a test expectation changed; nothing new to check by hand).
+
+## 1.57.0 Bracelet tracker
+
+- [ ] Track a bracelet with two or three colors: the chart with bands and arrows is on the left, the diamonds on the right; Fit shows both.
+- [ ] The current row is highlighted on the diamonds only; the board has no highlight. The ticked knot has a thicker outline on the diamonds.
+- [ ] Tap a knot on the board and a diamond: the highlight moves to that knot. Row/column arrows move it too and the view scrolls to the row.
+- [ ] Check a knot, a row: they are marked done on both the chart and the diamonds. Toggle "dim done" in the menu: dimmed or check marks on both.
+- [ ] Undo and reset still work; progress percent counts the knots.
+- [ ] A bracelet that cannot be knotted shows the plain board with the row highlighted around the knots.

@@ -5,6 +5,9 @@ import com.example.stitchgrid.domain.PaletteColor
 import com.example.stitchgrid.domain.PartialStitch
 import com.example.stitchgrid.domain.PatternShape
 import com.example.stitchgrid.domain.editor.GridPoint
+import com.example.stitchgrid.domain.export.KnotChart
+import com.example.stitchgrid.ui.grid.braceletLayoutHeight
+import com.example.stitchgrid.ui.grid.braceletLayoutWidth
 import com.example.stitchgrid.domain.tracking.TrackingSettings
 
 /**
@@ -44,7 +47,16 @@ data class TrackUiState(
     val rowNotes: Map<Int, String> = emptyMap(),
     /** Written knots for each row of a bracelet; empty when there is no knot chart. */
     val knotRows: List<String> = emptyList(),
-)
+    /** The knot chart of a bracelet, or null when there is none (then the knots are drawn as a plain board). */
+    val knotChart: KnotChart? = null,
+) {
+    /** A bracelet is drawn as its knot chart with the finished-look strip beside it. */
+    val isBracelet: Boolean get() = shape == PatternShape.BRACELET
+
+    /** The size of what the canvas shows, in cells: the bracelet picture is wider and taller than the board. */
+    val layoutWidth: Int get() = if (isBracelet) braceletLayoutWidth(width) else width
+    val layoutHeight: Int get() = if (isBracelet) braceletLayoutHeight(width, height) else height
+}
 
 sealed interface TrackLoadState {
     data object Loading : TrackLoadState

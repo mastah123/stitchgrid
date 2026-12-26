@@ -1,0 +1,90 @@
+package com.example.stitchgrid.ui.track
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import com.example.stitchgrid.domain.ProgressBits
+import com.example.stitchgrid.ui.grid.BRACELET_STRIP_GAP
+import com.example.stitchgrid.ui.grid.GridColors
+import com.example.stitchgrid.ui.grid.Viewport
+import com.example.stitchgrid.ui.grid.braceletKnots
+import com.example.stitchgrid.ui.grid.braceletPadTop
+import com.example.stitchgrid.ui.grid.braceletShift
+import kotlin.math.max
+
+private const val DONE_RADIUS = 0.43f
+private const val HIGHLIGHT_ALPHA = 0.35f
+
+/**
+ * What tracking adds to a bracelet: done knots are marked on the chart and on the diamonds beside it (dimmed, or
+ * with a check mark), while the current row and the ticked knot are only highlighted on the diamonds.
+ * With [hasStrip] false (no knot chart) there are no diamonds, so the highlight goes on the board instead.
+ */
+fun DrawScope.drawBraceletTracking(viewport: Viewport, state: TrackUiState, hasStrip: Boolean, colors: GridColors) {
+    val cell = viewport.cellPx
+    val ox = viewport.offset.x
+    val oy = viewport.offset.y + braceletPadTop(state.width, state.height) * cell
+    val stripLeft = ox + (state.width + 0.5f + BRACELET_STRIP_GAP) * cell
+    val half = cell / 2f
+    val line = max(1.5f, cell * 0.08f)
+    val dim = state.settings.dimDone
+    val checks = Path()
+
+    fun check(cx: Float, cy: Float) {
+        checks.moveTo(cx - cell * 0.22f, cy + cell * 0.02f)
+        checks.lineTo(cx - cell * 0.06f, cy + cell * 0.18f)
+        checks.lineTo(cx + cell * 0.24f, cy - cell * 0.2f)
+    }
+
+    fun diamond(cx: Float, cy: Float) = Path().apply {
+        moveTo(cx, cy - half)
+        lineTo(cx + half, cy)
+        lineTo(cx, cy + half)
+        lineTo(cx - half, cy)
+        close()
+    }
+
+    for (row in 0 until state.height) {
+        val boardY = oy + (row + 0.5f) * cell
+        val stripY = oy + (row * 0.5f + 0.5f) * cell
+        if (boardY < -cell && stripY < -cell) continue
+        if (boardY > size.height + cell && stripY > size.height + cell) continue
+        for (x in 0 until braceletKnots(state.width, row)) {
+            if (!ProgressBits.isSet(state.progress, row * state.width + x)) continue
+            val shift = braceletShift(row)
+            val boardX = ox + (x + 0.5f + shift) * cell
+            val stripX = stripLeft + (x + 0.5f + shift) * cell
+            if (dim) {
+                drawCircle(colors.dim, radius = cell * DONE_RADIUS, center = Offset(boardX, boardY))
+                if (hasStrip) drawPath(diamond(stripX, stripY), colors.dim)
+            } else {
+                check(boardX, boardY)
+                if (hasStrip) check(stripX, stripY)
+            }
+        }
+    }
+    if (!dim) drawPath(checks, colors.outline, style = Stroke(width = line))
+
+    if (state.currentRow !in 0 until state.height) return
+    val row = state.currentRow
+    val shift = braceletShift(row)
+    if (hasStrip) {
+        val stripY = oy + (row * 0.5f + 0.5f) * cell
+        for (x in 0 until braceletKnots(state.width, row)) {
+            val path = diamond(stripLeft + (x + 0.5f + shift) * cell, stripY)
+            drawPath(path, colors.accent.copy(alpha = HIGHLIGHT_ALPHA))
+            drawPath(path, colors.accent, style = Stroke(width = line, join = StrokeJoin.Round))
+        }
+        if (state.lastX in 0 until braceletKnots(state.width, row)) {
+            val path = diamond(stripLeft + (state.lastX + 0.5f + shift) * cell, stripY)
+            drawPath(path, colors.accent, style = Stroke(width = line * 2f, join = StrokeJoin.Round))
+        }
+    } else {
+        val y = oy + (row + 0.5f) * cell
+        for (x in 0 until braceletKnots(state.width, row)) {
+            drawCircle(colors.accent, radius = cell * DONE_RADIUS, center = Offset(ox + (x + 0.5f + shift) * cell, y), style = Stroke(width = line))
+        }
+    }
+}

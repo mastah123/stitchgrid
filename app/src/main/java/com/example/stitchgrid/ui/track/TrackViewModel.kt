@@ -6,6 +6,7 @@ import com.example.stitchgrid.data.PatternRepository
 import com.example.stitchgrid.data.export.KnotPicture
 import com.example.stitchgrid.domain.CraftType
 import com.example.stitchgrid.domain.Pattern
+import com.example.stitchgrid.domain.export.KnotChart
 import com.example.stitchgrid.domain.export.KnotInstructions
 import com.example.stitchgrid.domain.export.KnotResult
 import com.example.stitchgrid.domain.export.KnotStyle
@@ -47,6 +48,7 @@ class TrackViewModel(
     private var savedMillis = 0L
     private var rowNotes: Map<Int, String> = emptyMap()
     private var knotRows: List<String> = emptyList()
+    private var knotChart: KnotChart? = null
 
     private val _state = MutableStateFlow<TrackLoadState>(TrackLoadState.Loading)
     val state: StateFlow<TrackLoadState> = _state.asStateFlow()
@@ -67,7 +69,10 @@ class TrackViewModel(
                     pattern = loaded
                     savedMillis = loaded.trackedMillis
                     rowNotes = loaded.rowNotes
-                    if (loaded.craftType == CraftType.BRACELET) knotRows = withContext(Dispatchers.Default) { knotSteps(loaded) }
+                    if (loaded.craftType == CraftType.BRACELET) {
+                        knotChart = withContext(Dispatchers.Default) { knotChartOf(loaded) }
+                        knotRows = knotChart?.let { KnotInstructions.rows(it) }.orEmpty()
+                    }
                     session = TrackingSession(loaded, position)
                     initialFocus = position?.let { saved ->
                         val x = if (saved.lastX in 0 until loaded.width) saved.lastX else loaded.width / 2
@@ -83,13 +88,13 @@ class TrackViewModel(
         }
     }
 
-    /** The written knots of each row, from the first knot chart (Alpha, else Normal) that can be made; empty if none. */
-    private fun knotSteps(p: Pattern): List<String> {
+    /** The first knot chart (Alpha, else Normal) that can be made, or null. */
+    private fun knotChartOf(p: Pattern): KnotChart? {
         for (style in KnotStyle.entries) {
             val result = KnotPicture.build(p, style)
-            if (result is KnotResult.Ok) return KnotInstructions.rows(result.chart)
+            if (result is KnotResult.Ok) return result.chart
         }
-        return emptyList()
+        return null
     }
 
     // Ticking
@@ -282,6 +287,7 @@ class TrackViewModel(
                 shape = p.shape,
                 rowNotes = rowNotes,
                 knotRows = knotRows,
+                knotChart = knotChart,
             ),
         )
     }

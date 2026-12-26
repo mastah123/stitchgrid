@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.57.0] - 2026-12-26
+
+### Changed
+- The tracker shows a bracelet like the editor: the knot chart with strings and arrows, and the finished-look diamonds beside it. Done knots are marked on both (dimmed, or with a check mark, as set in the menu). The current row and the ticked knot are highlighted on the diamonds only. Tapping a knot or a diamond moves the highlight there. Without a knot chart the plain board is shown.
+
 ## [1.56.1] - 2026-12-26
 
 ### Fixed

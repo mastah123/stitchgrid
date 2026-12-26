@@ -75,7 +75,7 @@ fun TrackScreen(
         onDimDone = viewModel::toggleDimDone,
         onSymbols = viewModel::toggleSymbols,
         onKeepAwake = viewModel::toggleKeepScreenOn,
-        onFit = { ready?.let { viewport.fit(it.width, it.height) } },
+        onFit = { ready?.let { viewport.fit(it.layoutWidth, it.layoutHeight) } },
         onColorProgress = { showColors = true },
         onLock = viewModel::toggleLock,
         onNote = { showNote = true },
