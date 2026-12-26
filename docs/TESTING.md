@@ -718,3 +718,10 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Export, Knots: strings are thick outlined bands; the two outer strings swing out in the rows with one knot fewer; letter tags sit at both ends of every string and the bottom letters follow the strings through the knots.
 - [ ] A strip of colored squares above the chart shows the pattern lying along the bracelet. It matches the knot colors.
 - [ ] Fixing a string (Strings row) recolors its band and its top tag position as before; PNG, PDF and print match the preview.
+
+## 1.53.0 Bracelet editor as knots
+
+- [ ] Open a Bracelet pattern: round knots, odd rows moved half a knot over, short rows have one knot fewer; faint lines join the knots.
+- [ ] Pencil, line, fill and eraser change the knot you touch (also on the shifted rows); pinch zoom and Fit show the whole bracelet.
+- [ ] Other crafts still draw squares. Selection boxes and mirror lines on a bracelet are drawn on the square grid and may sit up to half a knot off.
+- [ ] Older bracelet patterns (1.46.0 square boards) also open as knots.

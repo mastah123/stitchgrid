@@ -33,7 +33,10 @@ import com.example.stitchgrid.domain.editor.Tool
 import com.example.stitchgrid.ui.grid.GridTouch
 import com.example.stitchgrid.ui.grid.Viewport
 import com.example.stitchgrid.ui.grid.drawAssistantGrid
+import com.example.stitchgrid.domain.PatternShape
+import com.example.stitchgrid.ui.grid.braceletLayoutWidth
 import com.example.stitchgrid.ui.grid.drawBackstitches
+import com.example.stitchgrid.ui.grid.drawBraceletGrid
 import com.example.stitchgrid.ui.grid.drawPartials
 import com.example.stitchgrid.ui.grid.drawGridNumbers
 import com.example.stitchgrid.ui.grid.drawOutsideShape
@@ -60,11 +63,16 @@ fun GridCanvas(
     val visuals = rememberPaletteVisuals(state.palette, state.showSymbols)
     val measurer = rememberTextMeasurer()
 
-    LaunchedEffect(viewport.canvasSize, state.width, state.height) {
-        viewport.settle(state.width, state.height) { viewport.fit(state.width, state.height) }
+    // A bracelet is drawn as knots, its odd rows moved half a knot, so it needs half a knot more room.
+    val bracelet = state.shape == PatternShape.BRACELET
+    val layoutWidth = if (bracelet) braceletLayoutWidth(state.width) else state.width
+    viewport.brick = bracelet
+
+    LaunchedEffect(viewport.canvasSize, layoutWidth, state.height) {
+        viewport.settle(layoutWidth, state.height) { viewport.fit(layoutWidth, state.height) }
     }
 
-    val gridWidth by rememberUpdatedState(state.width)
+    val gridWidth by rememberUpdatedState(layoutWidth)
     val gridHeight by rememberUpdatedState(state.height)
     val toolActive by rememberUpdatedState(state.toolActive)
     val currentStart by rememberUpdatedState(onStrokeStart)
@@ -145,11 +153,15 @@ fun GridCanvas(
         } else {
             null
         }
-        drawPatternGrid(viewport, state.width, state.height, state.cells, visuals, state.showGrid, colors, underlay)
-        drawAssistantGrid(viewport, state.width, state.height, state.assistantGrid, colors.accent.copy(alpha = 0.55f))
-        drawOutsideShape(viewport, state.width, state.height, state.shape, colors)
-        drawPartials(viewport, state.partials, visuals.colors, colors)
-        drawBackstitches(viewport, state.backstitches, visuals.colors, colors)
+        if (bracelet) {
+            drawBraceletGrid(viewport, state.width, state.height, state.cells, visuals, state.showGrid, colors)
+        } else {
+            drawPatternGrid(viewport, state.width, state.height, state.cells, visuals, state.showGrid, colors, underlay)
+            drawAssistantGrid(viewport, state.width, state.height, state.assistantGrid, colors.accent.copy(alpha = 0.55f))
+            drawOutsideShape(viewport, state.width, state.height, state.shape, colors)
+            drawPartials(viewport, state.partials, visuals.colors, colors)
+            drawBackstitches(viewport, state.backstitches, visuals.colors, colors)
+        }
 
         val cell = viewport.cellPx
         val ox = viewport.offset.x
@@ -178,7 +190,7 @@ fun GridCanvas(
                 drawRegionSelection(selection, ox, oy, cell, colors.accent)
             }
         }
-        if (state.showNumbers) drawGridNumbers(viewport, state.width, state.height, measurer, colors)
+        if (state.showNumbers && !bracelet) drawGridNumbers(viewport, state.width, state.height, measurer, colors)
     }
 }
 

@@ -32,7 +32,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.stitchgrid.R
 import com.example.stitchgrid.domain.ViewStateStore
+import com.example.stitchgrid.domain.PatternShape
 import com.example.stitchgrid.ui.grid.Viewport
+import com.example.stitchgrid.ui.grid.braceletLayoutWidth
 import com.example.stitchgrid.ui.grid.rememberSavedViewport
 
 @Composable
@@ -91,7 +93,7 @@ fun EditorScreen(
             onSymbols = viewModel::toggleSymbols,
             onNumbers = viewModel::toggleNumbers,
             onGrid = viewModel::toggleGrid,
-            onFit = { ready?.let { viewport.fit(it.width, it.height) } },
+            onFit = { ready?.let { viewport.fit(if (it.shape == PatternShape.BRACELET) braceletLayoutWidth(it.width) else it.width, it.height) } },
             onCenter = viewModel::centerContent,
             onClear = { showClear = true },
             onRemoveUnused = viewModel::removeUnusedColors,

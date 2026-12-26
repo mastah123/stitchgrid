@@ -136,15 +136,20 @@ class Viewport {
         clampOffset(gridWidth, gridHeight)
     }
 
+    /** True for a bracelet board, whose odd rows are moved half a cell to the right. */
+    var brick: Boolean = false
+
     fun cellX(px: Float): Int = floor((px - offset.x) / cellPx).toInt()
 
     /** Describes a touch at canvas position ([px], [py]): its cell, nearest corner and exact position. */
     fun touchAt(px: Float, py: Float): GridTouch {
         val fx = (px - offset.x) / cellPx
         val fy = (py - offset.y) / cellPx
+        val row = floor(fy).toInt()
+        val shift = if (brick) braceletShift(row) else 0f
         return GridTouch(
-            x = floor(fx).toInt(),
-            y = floor(fy).toInt(),
+            x = floor(fx - shift).toInt(),
+            y = row,
             cornerX = fx.roundToInt(),
             cornerY = fy.roundToInt(),
             fx = fx.toDouble(),

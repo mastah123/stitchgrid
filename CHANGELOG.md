@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.53.0] - 2026-12-26
+
+### Changed
+- Bracelet patterns are edited as knots: round knots in rows that sit half a knot over each other, joined by the lines the strings take. Touch, drawing and fill work on the knots. The knot arrows, string colors and the pixel strip are still shown only in Export.
+
 ## [1.52.0] - 2026-12-26
 
 ### Changed
