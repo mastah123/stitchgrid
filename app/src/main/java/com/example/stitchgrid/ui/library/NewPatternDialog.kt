@@ -98,6 +98,7 @@ fun NewPatternDialog(
                     onSelect = { type ->
                         craftName = type.name
                         if (type != CraftType.PERLER) shapeName = PatternShape.SQUARE.name
+                        if (type == CraftType.BRACELET) sizeKey = SIZE_STANDARD
                     },
                 )
                 if (craft == CraftType.PERLER) {
@@ -111,7 +112,11 @@ fun NewPatternDialog(
                 }
                 DropdownField(
                     label = stringResource(if (shape == PatternShape.CIRCLE) R.string.field_diameter else R.string.field_size),
-                    options = listOf(SIZE_STANDARD) + CanvasPresets.SIZES.map { it.toString() } + SIZE_CUSTOM,
+                    options = if (shape == PatternShape.BRACELET) {
+                        listOf(SIZE_STANDARD, SIZE_CUSTOM)
+                    } else {
+                        listOf(SIZE_STANDARD) + CanvasPresets.SIZES.map { it.toString() } + SIZE_CUSTOM
+                    },
                     selected = sizeKey,
                     optionLabel = { key -> sizeLabel(key, craft, shape) },
                     onSelect = { key ->
@@ -125,8 +130,9 @@ fun NewPatternDialog(
                 if (custom) {
                     if (freeHeight) {
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            SizeField(widthText, R.string.field_width, { widthText = it }, Modifier.weight(1f))
-                            SizeField(heightText, R.string.field_height, { heightText = it }, Modifier.weight(1f))
+                            val bracelet = shape == PatternShape.BRACELET
+                            SizeField(widthText, if (bracelet) R.string.field_sets else R.string.field_width, { widthText = it }, Modifier.weight(1f))
+                            SizeField(heightText, if (bracelet) R.string.field_rows else R.string.field_height, { heightText = it }, Modifier.weight(1f))
                         }
                     } else {
                         SizeField(
@@ -136,6 +142,13 @@ fun NewPatternDialog(
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
+                }
+                if (shape == PatternShape.BRACELET && width != null) {
+                    Text(
+                        text = stringResource(R.string.bracelet_strings, width, width * 2),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
                 if (shape == PatternShape.HEXAGON && width != null && height != null) {
                     Text(
@@ -164,7 +177,11 @@ fun NewPatternDialog(
 
 @Composable
 private fun sizeLabel(key: String, craft: CraftType, shape: PatternShape): String = when (key) {
-    SIZE_STANDARD -> stringResource(R.string.size_standard, craft.defaultWidth, craft.defaultHeight)
+    SIZE_STANDARD -> if (shape == PatternShape.BRACELET) {
+        stringResource(R.string.size_standard_bracelet, craft.defaultWidth, craft.defaultHeight)
+    } else {
+        stringResource(R.string.size_standard, craft.defaultWidth, craft.defaultHeight)
+    }
     SIZE_CUSTOM -> stringResource(R.string.size_custom)
     else -> {
         val n = key.toInt()

@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.51.1] - 2026-12-26
+
+### Changed
+- New Bracelet pattern: size is counted in sets, where each arrow of the first row is a set (two strings). The default is 2 sets and 30 rows; custom size has Sets and Rows fields and shows the number of strings.
+
 ## [1.51.0] - 2026-12-26
 
 ### Changed

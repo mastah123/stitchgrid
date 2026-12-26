@@ -706,3 +706,9 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Import bracelet chart from a screenshot of a chart in a photo or collage (chart small, other things around): crop loosely; the chart is found. Rows, columns and colors match the picture.
 - [ ] A blue/white/orange 6-column, 24-row chart reads with 3 colors; check a few knots by eye.
 - [ ] A hand drawing or a picture with no chart shows "No knots found".
+
+## 1.51.1 Bracelet size in sets
+
+- [ ] New pattern, Bracelet: the size list offers Standard (2 sets, 30 rows) and Custom only; Custom has Sets and Rows fields and a line "N sets = 2N strings".
+- [ ] Create with the default: the canvas is 2 wide, and the Knots export shows 4 strings (A B B A style) with 2 arrows in the first row.
+- [ ] Switching craft back to another one still offers the usual size list.

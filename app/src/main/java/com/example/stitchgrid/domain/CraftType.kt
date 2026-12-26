@@ -7,7 +7,7 @@ enum class CraftType(val defaultWidth: Int, val defaultHeight: Int) {
     PERLER(29, 29),
     CROCHET(60, 60),
     BEADING(30, 60),
-    BRACELET(8, 30),
+    BRACELET(2, 30),
     EMBROIDERY(50, 50),
     OTHER(32, 32),
     ;

@@ -2,6 +2,10 @@
 <resources>
     <string name="add_image">Image</string>
     <string name="add_pattern">Pattern</string>
+    <string name="size_standard_bracelet">Standard (%1$d sets, %2$d rows)</string>
+    <string name="field_sets">Sets</string>
+    <string name="field_rows">Rows</string>
+    <string name="bracelet_strings">%1$d sets = %2$d strings. Each arrow in the first row is a set.</string>
     <string name="size_standard">Standard (%1$d × %2$d)</string>
     <string name="size_custom">Custom size</string>
     <string name="field_size">Size</string>
