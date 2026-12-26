@@ -733,3 +733,9 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Touch a tag at the top: that string gets a thick outline and the next color of the chart; the chart adjusts; touching through all colors frees it. Drawing on the knots below still works.
 - [ ] A drawing that can not be knotted shows thin lines instead of bands and no arrows; drawing it simpler brings the bands back.
 - [ ] Zoom and Fit show the strip and both tag rows; a large bracelet (20 sets, 150 rows) stays usable.
+
+## 1.54.1 Zoom with a tool active
+
+- [ ] Pencil on, Long-press color pick on: put two fingers down at once or one after the other: pinch zoom and two-finger pan work right away and nothing is drawn.
+- [ ] One finger: a short drag still draws; holding still for half a second still picks the color under the finger; a tap draws one cell.
+- [ ] With Long-press color pick off, zoom still works as before.

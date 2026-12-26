@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.54.1] - 2026-12-26
+
+### Fixed
+- Zoom and pan did not work with the pen (or any drawing tool) active while "Long-press color pick" was on: the app waited half a second for a hold and ignored a second finger meanwhile. A second finger now starts pan and zoom at once.
+
 ## [1.54.0] - 2026-12-26
 
 ### Added

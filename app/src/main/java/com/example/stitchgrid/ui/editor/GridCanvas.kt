@@ -3,7 +3,6 @@ package com.example.stitchgrid.ui.editor
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.awaitLongPressOrCancellation
 import androidx.compose.foundation.gestures.calculateCentroid
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
@@ -12,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
@@ -114,21 +114,41 @@ fun GridCanvas(
                     // With the tools off a touch never draws: one finger pans, two pan and zoom.
                     var drawing = toolActive
                     if (drawing && pickOnHold) {
-                        // Hold still to pick the color under the finger; otherwise the stroke starts where it began.
-                        val held = awaitLongPressOrCancellation(down.id)
-                        if (held != null) {
+                        // Wait to see what the touch is: a hold picks the color under the finger, a second finger
+                        // starts a pan or zoom, anything else is a stroke that began where the finger went down.
+                        val timeout = viewConfiguration.longPressTimeoutMillis
+                        val slop = viewConfiguration.touchSlop
+                        var multi = false
+                        val ended = withTimeoutOrNull(timeout) {
+                            var done = false
+                            while (!done) {
+                                val event = awaitPointerEvent()
+                                val change = event.changes.firstOrNull { it.id == down.id }
+                                if (event.changes.count { it.pressed } >= 2) {
+                                    multi = true
+                                    done = true
+                                } else if (change == null || !change.pressed || (change.position - down.position).getDistance() > slop) {
+                                    done = true
+                                }
+                            }
+                            true
+                        }
+                        if (ended == null) {
                             currentLongPress(viewport.touchAt(down.position.x, down.position.y))
-                            held.consume()
                             do {
                                 val event = awaitPointerEvent()
                                 event.changes.forEach { it.consume() }
                             } while (event.changes.any { it.pressed })
                             return@awaitEachGesture
                         }
-                        currentStart(viewport.touchAt(down.position.x, down.position.y))
-                        if (currentEvent.changes.none { it.id == down.id && it.pressed }) {
-                            currentEnd()
-                            return@awaitEachGesture
+                        if (multi) {
+                            drawing = false
+                        } else {
+                            currentStart(viewport.touchAt(down.position.x, down.position.y))
+                            if (currentEvent.changes.none { it.id == down.id && it.pressed }) {
+                                currentEnd()
+                                return@awaitEachGesture
+                            }
                         }
                     } else if (drawing) {
                         currentStart(viewport.touchAt(down.position.x, down.position.y))
