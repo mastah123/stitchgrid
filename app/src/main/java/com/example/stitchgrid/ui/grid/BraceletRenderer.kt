@@ -13,11 +13,11 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import com.example.stitchgrid.domain.ColorMath
 import com.example.stitchgrid.domain.export.KnotChart
+import com.example.stitchgrid.domain.export.KnotEdges
 import com.example.stitchgrid.domain.export.KnotInstructions
 import com.example.stitchgrid.domain.export.KnotStyle
 import kotlin.math.ceil
 import kotlin.math.max
-import kotlin.math.min
 
 /** Odd rows of a bracelet sit half a knot to the right, like the knots of a real chart. */
 fun braceletShift(row: Int): Float = if (row % 2 == 1) 0.5f else 0f
@@ -25,11 +25,12 @@ fun braceletShift(row: Int): Float = if (row % 2 == 1) 0.5f else 0f
 /** How many knots a bracelet row has: every second row has one fewer. */
 fun braceletKnots(gridWidth: Int, row: Int): Int = if (row % 2 == 0) gridWidth else gridWidth - 1
 
-/** The width of a bracelet board in knots: the half knot that the odd rows are moved is added. */
-fun braceletLayoutWidth(gridWidth: Int): Int = gridWidth + 1
+/** The width of a bracelet picture in knots: the board with its half knot, the gap and the finished-look strip. */
+fun braceletLayoutWidth(gridWidth: Int): Int = ceil(gridWidth + 0.5f + STRIP_GAP + gridWidth + STRIP_MARGIN).toInt()
 
-/** Room above the knots, in knots: the finished-look strip, the string tags and the start of the strings. */
-fun braceletPadTop(gridWidth: Int, rows: Int): Float = gridWidth * min(STRIP_CELL, (gridWidth + 0.5f) / rows) + 1.4f
+/** Room above the knots, in knots: the string tags and the start of the strings. */
+@Suppress("UNUSED_PARAMETER")
+fun braceletPadTop(gridWidth: Int, rows: Int): Float = 1.4f
 
 /** Room below the knots, in knots: the end of the strings and their tags. */
 const val BRACELET_PAD_BOTTOM = 1.2f
@@ -37,13 +38,14 @@ const val BRACELET_PAD_BOTTOM = 1.2f
 /** The height of the whole bracelet picture in whole knots, with the room above and below. */
 fun braceletLayoutHeight(gridWidth: Int, rows: Int): Int = ceil(rows + braceletPadTop(gridWidth, rows) + BRACELET_PAD_BOTTOM).toInt()
 
-private const val STRIP_CELL = 0.35f
+private const val STRIP_GAP = 0.8f
+private const val STRIP_MARGIN = 0.2f
 private const val ARROW_MIN_CELL_PX = 16f
 
 /**
  * Draws a bracelet as knots: round knots in rows that are moved half a knot against each other. With a [chart]
  * the strings are drawn as bands between them, every knot shows its arrow, the strings have lettered tags and the
- * finished look is shown as a strip above. Without a chart (not made yet, or the drawing can not be knotted)
+ * finished look is shown as a strip beside the board. Without a chart (not made yet, or the drawing can not be knotted)
  * thin lines join the knots instead.
  */
 fun DrawScope.drawBraceletGrid(
@@ -73,7 +75,7 @@ fun DrawScope.drawBraceletGrid(
     val usable = chart != null && chart.rows == gridHeight && chart.strings == 2 * gridWidth
 
     if (usable && chart != null) {
-        drawStrip(ox, top, cell, gridWidth, gridHeight, cells, visuals, colors)
+        drawStrip(chart, ox + (gridWidth + 0.5f + STRIP_GAP) * cell, oy, cell, gridWidth, colors)
         drawBands(chart, ox, oy, cell, padTop, colors)
         drawTags(chart, ox, top, oy, cell, padTop, pinned, colors)
     } else if (showGrid && cell >= 6f) {
@@ -116,33 +118,45 @@ fun DrawScope.drawBraceletGrid(
     drawRect(colors.outline, topLeft = Offset(ox, oy), size = board, style = Stroke(width = 2f))
 }
 
-/** The finished look: one small square per knot, the bracelet lying along the top with its first row at the left. */
-private fun DrawScope.drawStrip(
-    ox: Float,
-    top: Float,
-    cell: Float,
-    gridWidth: Int,
-    gridHeight: Int,
-    cells: ShortArray,
-    visuals: PaletteVisuals,
-    colors: GridColors,
-) {
-    val square = cell * min(STRIP_CELL, (gridWidth + 0.5f) / gridHeight)
-    if (square < 2f) return
-    for (row in 0 until gridHeight) {
-        for (x in 0 until braceletKnots(gridWidth, row)) {
-            val v = cells[row * gridWidth + x].toInt()
-            val fill = if (v in 1..visuals.colors.size) visuals.colors[v - 1] else colors.empty
-            val at = Offset(ox + row * square, top + 0.15f * cell + x * square)
-            drawRect(fill, at, Size(square, square))
+/**
+ * The finished look, lying beside the board with its first row at the top: every knot is a diamond, so the
+ * rows meet in zigzags, and in every second row the outer strings show as half diamonds at the two edges.
+ */
+private fun DrawScope.drawStrip(chart: KnotChart, left: Float, top: Float, cell: Float, gridWidth: Int, colors: GridColors) {
+    val half = cell / 2f
+    val edges = KnotEdges.of(chart)
+    val line = max(1f, cell * 0.04f)
+    fun diamond(cx: Float, cy: Float, fill: Int) {
+        val path = Path().apply {
+            moveTo(cx, cy - half)
+            lineTo(cx + half, cy)
+            lineTo(cx, cy + half)
+            lineTo(cx - half, cy)
+            close()
         }
+        drawPath(path, Color(fill))
+        drawPath(path, colors.outline, style = Stroke(width = line, join = StrokeJoin.Round))
     }
-    drawRect(
-        colors.outline.copy(alpha = 0.6f),
-        Offset(ox, top + 0.15f * cell),
-        Size(gridHeight * square, gridWidth * square),
-        style = Stroke(width = 1f),
-    )
+    fun triangle(x: Float, cy: Float, toRight: Boolean, fill: Int) {
+        val tip = if (toRight) x + half else x - half
+        val path = Path().apply {
+            moveTo(x, cy - half)
+            lineTo(tip, cy)
+            lineTo(x, cy + half)
+            close()
+        }
+        drawPath(path, Color(fill))
+        drawPath(path, colors.outline, style = Stroke(width = line, join = StrokeJoin.Round))
+    }
+    for (k in chart.knots) {
+        val x = if (k.row % 2 == 0) k.slot / 2 else (k.slot - 1) / 2
+        diamond(left + (x + 0.5f + braceletShift(k.row)) * cell, top + (k.row * 0.5f + 0.5f) * cell, k.argb)
+    }
+    for (row in 1 until chart.rows step 2) {
+        val cy = top + (row * 0.5f + 0.5f) * cell
+        triangle(left, cy, true, edges.left[row])
+        triangle(left + gridWidth * cell, cy, false, edges.right[row])
+    }
 }
 
 /** Every string as one thick outlined band through the knots it is tied in. */

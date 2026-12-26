@@ -13,7 +13,7 @@ class BraceletLayoutTest {
         assertEquals(2, braceletKnots(3, 1))
         assertEquals(0f, braceletShift(0), 0f)
         assertEquals(0.5f, braceletShift(1), 0f)
-        assertEquals(4, braceletLayoutWidth(3))
+        assertEquals(8, braceletLayoutWidth(3))
     }
 
     @Test

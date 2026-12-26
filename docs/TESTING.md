@@ -739,3 +739,9 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Pencil on, Long-press color pick on: put two fingers down at once or one after the other: pinch zoom and two-finger pan work right away and nothing is drawn.
 - [ ] One finger: a short drag still draws; holding still for half a second still picks the color under the finger; a tap draws one cell.
 - [ ] With Long-press color pick off, zoom still works as before.
+
+## 1.55.0 Finished look beside the chart
+
+- [ ] Open a bracelet with two or three colors: right of the knot chart a strip of diamonds shows the bracelet with the first row at the top, zigzags like a real bracelet.
+- [ ] Every second row has a triangle at the left and right edge; its color is the outer string of that row. Change a knot: the strip follows after a moment.
+- [ ] Nothing sits above the chart any more except the string tags; Fit shows the chart and the strip together; touching the strip draws nothing.

@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.55.0] - 2026-12-26
+
+### Changed
+- The finished-look strip of a bracelet now lies beside the knot chart, running down like the chart. Every knot is a diamond, so the rows meet in zigzags like a real bracelet, and in every second row the outer strings show as half diamonds (triangles) at the two edges.
+
 ## [1.54.1] - 2026-12-26
 
 ### Fixed
