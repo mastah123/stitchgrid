@@ -7,6 +7,14 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.51.0] - 2026-12-26
+
+### Changed
+- Bracelet chart import reads the color inside each knot, and uses the arrow to tell knots from the gaps and strings around them. The chart no longer has to fill the picture: it is found inside photos and collages (the biggest group of same-size knots). Every place of the grid is read, so knots that touch their strings or are hidden by a watermark are still read. Checked on six sample pictures with a prototype of the same method: the purple, orange, blue and pink charts read with the right rows, columns and colors.
+
+### Known
+- The arrow shapes (forward, backward, bent) are not stored: a pattern holds colors only, and the knot types are worked out again in Export.
+
 ## [1.50.2] - 2026-12-25
 
 ### Fixed

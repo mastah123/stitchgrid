@@ -9,7 +9,7 @@
     <string name="import_crop_reset">Whole picture</string>
     <string name="import_preview_description">Pattern preview, %1$d by %2$d cells, %3$d colors</string>
     <string name="import_preview_info">%1$d × %2$d cells · %3$d colors</string>
-    <string name="import_no_knots">No knots found. Crop to the chart so that mostly the knots and strings are inside.</string>
+    <string name="import_no_knots">No knots found. Crop closer to the chart; each knot needs to show its arrow.</string>
     <string name="import_empty_result">Nothing left to stitch. Turn off Remove background or lower its tolerance.</string>
     <string name="import_size_auto">Automatic size</string>
     <string name="import_size_label">Longest side: %1$d cells</string>

@@ -12,7 +12,7 @@ class KnotChartReaderTest {
     private val gray = 0xFFDDDDDD.toInt()
     private val outline = 0xFF222222.toInt()
 
-    /** Draws oval knots with dark outlines at the given (slot, row) places. */
+    /** Draws oval knots with dark outlines and a diagonal arrow at the given (slot, row) places. */
     private fun picture(knots: List<Triple<Int, Int, Int>>, width: Int = 300, height: Int = 260): RgbaImage {
         val pixels = IntArray(width * height) { gray }
         for ((slot, row, color) in knots) {
@@ -25,6 +25,7 @@ class KnotChartReaderTest {
                     if (inner <= 1.0) pixels[y * width + x] = color else if (outer <= 1.0) pixels[y * width + x] = outline
                 }
             }
+            for (d in -8..8) for (t in 0..2) pixels[(cy + d) * width + cx + d + t] = outline
         }
         return RgbaImage(width, height, pixels)
     }
@@ -61,5 +62,13 @@ class KnotChartReaderTest {
     @Test
     fun `a picture without knots gives nothing`() {
         assertNull(KnotChartReader.read(RgbaImage(40, 40, IntArray(1600) { gray })))
+    }
+
+    @Test
+    fun `round areas without an arrow are not knots`() {
+        val plain = picture(listOf(Triple(0, 0, purple)))
+        // Paint over the arrow with the knot's own color.
+        for (d in -8..8) for (t in 0..2) plain.pixels[(40 + d) * plain.width + 50 + d + t] = purple
+        assertNull(KnotChartReader.read(plain))
     }
 }

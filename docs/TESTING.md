@@ -700,3 +700,9 @@ Test on a real device or emulator, in both light and dark mode.
 ## 1.50.2 Chart import, dark knots
 
 - [ ] Import the blue and white 3-column chart (dark navy, light blue, white knots): 12 rows, 3 columns, 3 colors; a knot or two under the watermark may be empty.
+
+## 1.51.0 Chart import from photos
+
+- [ ] Import bracelet chart from a screenshot of a chart in a photo or collage (chart small, other things around): crop loosely; the chart is found. Rows, columns and colors match the picture.
+- [ ] A blue/white/orange 6-column, 24-row chart reads with 3 colors; check a few knots by eye.
+- [ ] A hand drawing or a picture with no chart shows "No knots found".
