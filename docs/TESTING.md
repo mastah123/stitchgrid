@@ -712,3 +712,9 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] New pattern, Bracelet: the size list offers Standard (2 sets, 30 rows) and Custom only; Custom has Sets and Rows fields and a line "N sets = 2N strings".
 - [ ] Create with the default: the canvas is 2 wide, and the Knots export shows 4 strings (A B B A style) with 2 arrows in the first row.
 - [ ] Switching craft back to another one still offers the usual size list.
+
+## 1.52.0 Knot chart look
+
+- [ ] Export, Knots: strings are thick outlined bands; the two outer strings swing out in the rows with one knot fewer; letter tags sit at both ends of every string and the bottom letters follow the strings through the knots.
+- [ ] A strip of colored squares above the chart shows the pattern lying along the bracelet. It matches the knot colors.
+- [ ] Fixing a string (Strings row) recolors its band and its top tag position as before; PNG, PDF and print match the preview.

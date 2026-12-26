@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.52.0] - 2026-12-26
+
+### Changed
+- Knot chart looks like the online charts: strings are thick outlined bands in their colors, the outer strings swing out in the short rows, and every string has a lettered tag at the top and the bottom.
+- The finished look is shown as a strip above the chart: one small square per knot, lying along the bracelet.
+
 ## [1.51.1] - 2026-12-26
 
 ### Changed

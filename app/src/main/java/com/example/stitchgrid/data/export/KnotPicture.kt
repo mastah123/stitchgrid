@@ -48,9 +48,12 @@ object KnotPicture {
         val chartH = chart.rows * rowHeight
         val title = if (options.showTitle) TITLE_HEIGHT else 0f
         val footer = if (options.watermark) FOOTER else 0f
+        // The finished look: the pattern as a strip, one small square per knot, lying along the bracelet.
+        val cell = min(spacing * 0.6f, chartW / chart.rows)
+        val strip = (chart.strings / 2) * cell + 14f
 
         val width = pad * 2 + MARGIN_SIDE * 2 + chartW
-        val height = pad * 2 + title + header + chartH + spacing + footer
+        val height = pad * 2 + title + strip + header + chartH + spacing + footer
         val bitmap = Bitmap.createBitmap(width.toInt() + 1, height.toInt() + 1, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         canvas.drawColor(if (options.shadow) 0xFFEDEDED.toInt() else Color.WHITE)
@@ -74,9 +77,10 @@ object KnotPicture {
                 color = Color.WHITE
                 setShadowLayer(18f, 0f, 6f, 0x66000000)
             }
-            canvas.drawRect(left, top, left + chartW, top + header + chartH + spacing, shadow)
+            canvas.drawRect(left, top, left + chartW, top + strip + header + chartH + spacing, shadow)
         }
-        drawChart(canvas, chart, left, top, spacing, rowHeight, header, options.showSymbols)
+        drawStrip(canvas, chart, left, top, cell)
+        drawChart(canvas, chart, left, top + strip, spacing, rowHeight, header, options.showSymbols)
         if (options.watermark) {
             text.textSize = 11f
             text.color = 0x99000000.toInt()
@@ -92,11 +96,6 @@ object KnotPicture {
             textAlign = Paint.Align.CENTER
             textSize = max(7f, spacing * 0.38f)
         }
-        val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeCap = Paint.Cap.ROUND
-            strokeWidth = max(2f, spacing * 0.2f)
-        }
         val fill = Paint(Paint.ANTI_ALIAS_FLAG)
         val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
@@ -105,14 +104,14 @@ object KnotPicture {
         }
         val chartTop = top + header
 
-        // String letters and their starting colors.
-        for (s in 0 until chart.strings) {
-            val x = left + (s + 0.5f) * spacing
-            canvas.drawText(stringLetter(s), x, top + spacing * 0.5f, text)
-            fill.color = chart.stringColors[s]
-            canvas.drawCircle(x, top + spacing * 1.1f, spacing * 0.3f, fill)
-            canvas.drawCircle(x, top + spacing * 1.1f, spacing * 0.3f, edge)
+        val band = spacing * 0.34f
+        val outline = max(1f, spacing * 0.045f)
+        val bandLine = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
         }
+        val tag = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
 
         // Row numbers on both sides.
         for (r in 0 until chart.rows) {
@@ -121,26 +120,47 @@ object KnotPicture {
             canvas.drawText((r + 1).toString(), left + chart.strings * spacing + MARGIN_SIDE / 2f, y, text)
         }
 
-        // Strings: each one is drawn from knot to knot in its own color.
-        val slots = IntArray(chart.strings) { it }
-        val lastX = FloatArray(chart.strings) { left + (it + 0.5f) * spacing }
-        val lastY = FloatArray(chart.strings) { chartTop }
-        for (k in chart.knots) {
-            val cx = left + (k.slot + 1) * spacing
-            val cy = chartTop + (k.row + 0.5f) * rowHeight
-            for (string in intArrayOf(slots[k.slot], slots[k.slot + 1])) {
-                line.color = chart.stringColors[string]
-                canvas.drawLine(lastX[string], lastY[string], cx, cy, line)
-                lastX[string] = cx
-                lastY[string] = cy
-            }
-            if (k.kind.swaps) slots[k.slot] = slots[k.slot + 1].also { slots[k.slot + 1] = slots[k.slot] }
-        }
+        // Strings: every string is one thick band through the knots it is tied in; the two outer strings
+        // swing out in the rows that have one knot fewer.
+        fun slotX(slot: Int) = left + (slot + 0.5f) * spacing
+        val bandTop = top + spacing * 0.9f
         val bottom = chartTop + chart.rows * rowHeight + spacing * 0.5f
+        val points = Array(chart.strings) { ArrayList<Float>() }
+        for (s in 0 until chart.strings) points[s].apply { add(slotX(s)); add(bandTop) }
+        val slots = IntArray(chart.strings) { it }
+        val byRow = chart.knots.groupBy { it.row }
+        for (row in 0 until chart.rows) {
+            val cy = chartTop + (row + 0.5f) * rowHeight
+            if (row % 2 == 1) {
+                for (slot in intArrayOf(0, chart.strings - 1)) points[slots[slot]].apply { add(slotX(slot)); add(cy) }
+            }
+            for (k in byRow[row].orEmpty()) {
+                val cx = left + (k.slot + 1) * spacing
+                for (string in intArrayOf(slots[k.slot], slots[k.slot + 1])) points[string].apply { add(cx); add(cy) }
+                if (k.kind.swaps) slots[k.slot] = slots[k.slot + 1].also { slots[k.slot + 1] = slots[k.slot] }
+            }
+        }
+        for (slot in 0 until chart.strings) points[slots[slot]].apply { add(slotX(slot)); add(bottom) }
+        for (s in 0 until chart.strings) {
+            val path = android.graphics.Path()
+            val p = points[s]
+            path.moveTo(p[0], p[1])
+            for (i in 2 until p.size step 2) path.lineTo(p[i], p[i + 1])
+            bandLine.strokeWidth = band + 2 * outline
+            bandLine.color = 0xFF333333.toInt()
+            canvas.drawPath(path, bandLine)
+            bandLine.strokeWidth = band
+            bandLine.color = chart.stringColors[s]
+            canvas.drawPath(path, bandLine)
+        }
+
+        // String letters on tags at both ends.
+        val tagW = spacing * 0.42f
+        val tagH = spacing * 0.56f
         for (slot in 0 until chart.strings) {
-            val string = slots[slot]
-            line.color = chart.stringColors[string]
-            canvas.drawLine(lastX[string], lastY[string], left + (slot + 0.5f) * spacing, bottom, line)
+            val x = slotX(slot)
+            drawTag(canvas, x, top + spacing * 0.1f, tagW, tagH, stringLetter(slot), tag, edge, text)
+            drawTag(canvas, x, bottom + spacing * 0.1f, tagW, tagH, stringLetter(slots[slot]), tag, edge, text)
         }
 
         // Knots on top of the strings.
@@ -159,6 +179,31 @@ object KnotPicture {
                 arrow.color = if (isDark(k.argb)) Color.WHITE else Color.BLACK
                 drawArrow(canvas, arrow, k.kind, chart.style, cx, cy, spacing)
             }
+        }
+    }
+
+    private fun drawTag(canvas: Canvas, x: Float, y: Float, halfW: Float, h: Float, letter: String, fill: Paint, edge: Paint, text: Paint) {
+        val rect = android.graphics.RectF(x - halfW, y, x + halfW, y + h)
+        canvas.drawRoundRect(rect, halfW, halfW, fill)
+        canvas.drawRoundRect(rect, halfW, halfW, edge)
+        canvas.drawText(letter, x, y + h * 0.72f, text)
+    }
+
+    /** The finished look, small: one square per knot, the bracelet lying left to right with its first row at the left. */
+    private fun drawStrip(canvas: Canvas, chart: KnotChart, left: Float, top: Float, cell: Float) {
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            color = 0x33000000
+            strokeWidth = 1f
+        }
+        for (k in chart.knots) {
+            val column = if (k.row % 2 == 0) k.slot / 2 else (k.slot - 1) / 2
+            val x = left + k.row * cell
+            val y = top + column * cell
+            paint.color = k.argb
+            canvas.drawRect(x, y, x + cell, y + cell, paint)
+            canvas.drawRect(x, y, x + cell, y + cell, edge)
         }
     }
 
