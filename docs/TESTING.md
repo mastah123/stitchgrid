@@ -745,3 +745,9 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Open a bracelet with two or three colors: right of the knot chart a strip of diamonds shows the bracelet with the first row at the top, zigzags like a real bracelet.
 - [ ] Every second row has a triangle at the left and right edge; its color is the outer string of that row. Change a knot: the strip follows after a moment.
 - [ ] Nothing sits above the chart any more except the string tags; Fit shows the chart and the strip together; touching the strip draws nothing.
+
+## 1.55.1 String colors: undo and failed pins
+
+- [ ] Bracelet with three colors: tap a string tag several times to set colors; Undo steps back through each change, Redo forward again.
+- [ ] Draw after setting a string color: Undo first undoes the drawing, then the string color.
+- [ ] Set string colors until one cannot be knotted: the chart does not disappear; a message appears and the last working string colors come back.

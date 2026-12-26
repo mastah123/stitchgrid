@@ -32,6 +32,10 @@ class EditHistory(
     private val redoStack = ArrayDeque<Edit>()
     private var undoCells = 0
 
+    /** Counts edits made minus edits undone, also after old edits were dropped: where in the history we are. */
+    var position: Int = 0
+        private set
+
     val canUndo: Boolean get() = undoStack.isNotEmpty()
     val canRedo: Boolean get() = redoStack.isNotEmpty()
 
@@ -39,6 +43,7 @@ class EditHistory(
     fun push(edit: Edit) {
         redoStack.clear()
         undoStack.addLast(edit)
+        position++
         undoCells += edit.size
         while (undoStack.size > maxSteps || (undoCells > maxCells && undoStack.size > 1)) {
             undoCells -= undoStack.removeFirst().size
@@ -49,6 +54,7 @@ class EditHistory(
     fun popUndo(): Edit? {
         val edit = undoStack.removeLastOrNull() ?: return null
         undoCells -= edit.size
+        position--
         redoStack.addLast(edit)
         return edit
     }
@@ -57,6 +63,7 @@ class EditHistory(
     fun popRedo(): Edit? {
         val edit = redoStack.removeLastOrNull() ?: return null
         undoStack.addLast(edit)
+        position++
         undoCells += edit.size
         return edit
     }
@@ -65,6 +72,7 @@ class EditHistory(
         undoStack.clear()
         redoStack.clear()
         undoCells = 0
+        position = 0
     }
 
     companion object {

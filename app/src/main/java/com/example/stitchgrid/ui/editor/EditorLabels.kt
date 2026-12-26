@@ -62,5 +62,6 @@ fun EditorMessage.text(context: Context): String = when (this) {
     EditorMessage.CANVAS_LOCKED -> context.getString(R.string.message_canvas_locked)
     EditorMessage.CENTER_NO_FIT -> context.getString(R.string.message_center_no_fit)
     EditorMessage.NO_COLOR -> context.getString(R.string.message_no_color)
+    EditorMessage.KNOT_PINS_FAILED -> context.getString(R.string.message_knot_pins_failed)
     EditorMessage.NOTHING_TO_CHANGE -> context.getString(R.string.message_nothing_to_change)
 }

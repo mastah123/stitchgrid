@@ -7,6 +7,14 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.55.1] - 2026-12-26
+
+### Fixed
+- Setting a third color on a string could make the knot chart disappear (the colors could not be knotted), leaving no tags to fix it. The editor now goes back to the last working string colors and says so.
+
+### Added
+- Undo and redo also work for the string start colors: the undo button steps back through changes of the strings and the edits in the order they were made.
+
 ## [1.55.0] - 2026-12-26
 
 ### Changed

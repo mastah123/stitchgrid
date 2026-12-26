@@ -62,6 +62,7 @@
     <string name="menu_long_press_pick">Long-press color pick</string>
     <string name="assistant_grid_label">Assistant grid: %1$s</string>
     <string name="assistant_grid_value">every %1$d</string>
+    <string name="message_knot_pins_failed">That string color cannot be knotted with this pattern. Went back to the last one.</string>
     <string name="message_no_color">Pick a color first</string>
     <string name="menu_group_pattern">Pattern</string>
     <string name="menu_group_draw">Drawing</string>

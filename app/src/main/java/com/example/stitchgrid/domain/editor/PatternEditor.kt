@@ -53,6 +53,9 @@ class PatternEditor(pattern: Pattern, initialCells: ShortArray = pattern.cells) 
     val canUndo: Boolean get() = history.canUndo
     val canRedo: Boolean get() = history.canRedo
 
+    /** Where in the edit history we are; changes with every edit, undo and redo. */
+    val historyPosition: Int get() = history.position
+
     private class Stroke(
         val tool: Tool,
         val value: Short,

@@ -18,6 +18,19 @@ class EditHistoryTest {
     }
 
     @Test
+    fun `position follows edits, undo and redo even when old edits are dropped`() {
+        val history = EditHistory(maxSteps = 2)
+        history.push(edit())
+        history.push(edit())
+        history.push(edit())
+        assertEquals(3, history.position)
+        history.popUndo()
+        assertEquals(2, history.position)
+        history.popRedo()
+        assertEquals(3, history.position)
+    }
+
+    @Test
     fun `undo then redo returns the same edit`() {
         val history = EditHistory()
         val e = edit()
