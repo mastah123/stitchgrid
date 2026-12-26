@@ -7,6 +7,14 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.56.0] - 2026-12-26
+
+### Added
+- The diamonds beside a bracelet chart in the editor can be edited: every tool works on them like on the knots of the chart. The edge triangles are not knots and cannot be drawn on.
+
+### Changed
+- Library thumbnails of bracelets show the finished look (diamonds running down, with the outer-string triangles) instead of squares.
+
 ## [1.55.2] - 2026-12-26
 
 ### Fixed

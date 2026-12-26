@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
+import com.example.stitchgrid.domain.BraceletStrip
 import com.example.stitchgrid.domain.ViewState
 import kotlin.math.floor
 import kotlin.math.max
@@ -142,6 +143,10 @@ class Viewport {
     /** On a bracelet board: the room above the knots, in cells. Touches there are not on a knot. */
     var padTop: Float = 0f
 
+    /** On a bracelet board: the knots across and the rows, so that a touch on the finished-look strip finds its knot. */
+    var stripWidth: Int = 0
+    var stripRows: Int = 0
+
     /** The string tags of a bracelet start this many cells from the top of the picture. */
     var tagsFrom: Float = 0f
 
@@ -158,6 +163,21 @@ class Viewport {
 
     /** Describes a touch at canvas position ([px], [py]): its cell, nearest corner and exact position. */
     fun touchAt(px: Float, py: Float): GridTouch {
+        if (brick && stripRows > 0) {
+            val sx = (px - offset.x) / cellPx - (stripWidth + 0.5f + BRACELET_STRIP_GAP)
+            if (sx > -BRACELET_STRIP_GAP / 2f) {
+                // On the strip: a diamond counts as touches on its knot on the board, anything else as off the board.
+                val hit = BraceletStrip.knotAt(sx, (py - offset.y) / cellPx - padTop, stripWidth, stripRows)
+                    ?: return GridTouch(x = -1, y = -1, cornerX = -1, cornerY = -1, fx = -1.0, fy = -1.0)
+                val knotX = offset.x + (hit.first + 0.5f + braceletShift(hit.second)) * cellPx
+                val knotY = offset.y + (padTop + hit.second + 0.5f) * cellPx
+                return boardTouchAt(knotX, knotY)
+            }
+        }
+        return boardTouchAt(px, py)
+    }
+
+    private fun boardTouchAt(px: Float, py: Float): GridTouch {
         val fx = (px - offset.x) / cellPx
         val fy = (py - offset.y) / cellPx
         val row = floor(fy - (if (brick) padTop else 0f)).toInt()

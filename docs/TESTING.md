@@ -757,3 +757,9 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Bracelet with two colors: tap tag D; only D changes color, A, B and C stay as they were. Tap B, then D again: the others stay.
 - [ ] Undo and Redo step through these changes.
 - [ ] Draw a knot after fixing strings: if the chart cannot be made with the fixed strings, a message appears and the strings are chosen again; otherwise they stay.
+
+## 1.56.0 Edit the diamonds, bracelet thumbnails
+
+- [ ] Bracelet in the editor: with the pencil, tap and drag on the diamonds beside the chart: the same knots change in the chart, and the diamonds follow. Fill, line and eyedropper also work there.
+- [ ] Taps on the edge triangles or between diamonds draw nothing.
+- [ ] The library list and grid show a bracelet as diamonds running down, with triangles at the edges in every second row.

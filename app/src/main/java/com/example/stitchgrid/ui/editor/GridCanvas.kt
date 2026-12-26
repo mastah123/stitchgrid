@@ -71,6 +71,8 @@ fun GridCanvas(
     val layoutWidth = if (bracelet) braceletLayoutWidth(state.width) else state.width
     val layoutHeight = if (bracelet) braceletLayoutHeight(state.width, state.height) else state.height
     viewport.brick = bracelet
+    viewport.stripWidth = if (bracelet) state.width else 0
+    viewport.stripRows = if (bracelet) state.height else 0
     viewport.padTop = if (bracelet) braceletPadTop(state.width, state.height) else 0f
     viewport.tagsFrom = viewport.padTop - 1.1f
 

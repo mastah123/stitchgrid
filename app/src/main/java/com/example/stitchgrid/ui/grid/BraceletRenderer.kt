@@ -26,7 +26,7 @@ fun braceletShift(row: Int): Float = if (row % 2 == 1) 0.5f else 0f
 fun braceletKnots(gridWidth: Int, row: Int): Int = if (row % 2 == 0) gridWidth else gridWidth - 1
 
 /** The width of a bracelet picture in knots: the board with its half knot, the gap and the finished-look strip. */
-fun braceletLayoutWidth(gridWidth: Int): Int = ceil(gridWidth + 0.5f + STRIP_GAP + gridWidth + STRIP_MARGIN).toInt()
+fun braceletLayoutWidth(gridWidth: Int): Int = ceil(gridWidth + 0.5f + BRACELET_STRIP_GAP + gridWidth + STRIP_MARGIN).toInt()
 
 /** Room above the knots, in knots: the string tags and the start of the strings. */
 @Suppress("UNUSED_PARAMETER")
@@ -38,7 +38,8 @@ const val BRACELET_PAD_BOTTOM = 1.2f
 /** The height of the whole bracelet picture in whole knots, with the room above and below. */
 fun braceletLayoutHeight(gridWidth: Int, rows: Int): Int = ceil(rows + braceletPadTop(gridWidth, rows) + BRACELET_PAD_BOTTOM).toInt()
 
-private const val STRIP_GAP = 0.8f
+/** The gap between the board and the finished-look strip, in knots. */
+const val BRACELET_STRIP_GAP = 0.8f
 private const val STRIP_MARGIN = 0.2f
 private const val ARROW_MIN_CELL_PX = 16f
 
@@ -75,7 +76,7 @@ fun DrawScope.drawBraceletGrid(
     val usable = chart != null && chart.rows == gridHeight && chart.strings == 2 * gridWidth
 
     if (usable && chart != null) {
-        drawStrip(chart, ox + (gridWidth + 0.5f + STRIP_GAP) * cell, oy, cell, gridWidth, colors)
+        drawStrip(chart, ox + (gridWidth + 0.5f + BRACELET_STRIP_GAP) * cell, oy, cell, gridWidth, colors)
         drawBands(chart, ox, oy, cell, padTop, colors)
         drawTags(chart, ox, top, oy, cell, padTop, pinned, colors)
     } else if (showGrid && cell >= 6f) {

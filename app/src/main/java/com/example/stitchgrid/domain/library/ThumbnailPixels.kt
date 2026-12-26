@@ -1,6 +1,7 @@
 package com.example.stitchgrid.domain.library
 
 import com.example.stitchgrid.domain.Pattern
+import com.example.stitchgrid.domain.PatternShape
 
 /** A small picture of a pattern: [argb] has [width] x [height] pixels, row by row. */
 class Thumbnail(val width: Int, val height: Int, val argb: IntArray)
@@ -17,6 +18,7 @@ object ThumbnailPixels {
      * [target] cells use one pixel per cell. Cells with only a half or quarter stitch show that color.
      */
     fun render(pattern: Pattern, target: Int = DEFAULT_SIZE): Thumbnail {
+        if (pattern.shape == PatternShape.BRACELET) return BraceletThumbnail.render(pattern, target)
         val scale = (target / maxOf(pattern.width, pattern.height)).coerceAtLeast(1)
         val partialColor = HashMap<Int, Int>()
         for (p in pattern.visiblePartials) {

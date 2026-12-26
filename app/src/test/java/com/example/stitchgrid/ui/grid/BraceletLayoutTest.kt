@@ -35,6 +35,30 @@ class BraceletLayoutTest {
     }
 
     @Test
+    fun `a touch on a diamond of the finished-look strip finds its knot on the board`() {
+        val v = Viewport()
+        v.canvasSize = IntSize(800, 800)
+        v.brick = true
+        v.stripWidth = 3
+        v.stripRows = 4
+        v.padTop = braceletPadTop(3, 4)
+        v.fit(braceletLayoutWidth(3), braceletLayoutHeight(3, 4))
+        val cell = v.cellPx
+        val left = v.offset.x + (3 + 0.5f + BRACELET_STRIP_GAP) * cell
+        val top = v.offset.y + v.padTop * cell
+        // The knot of column 1 in row 0 has its center half a unit down and one and a half across.
+        val knot = v.touchAt(left + 1.5f * cell, top + 0.5f * cell)
+        assertEquals(1, knot.x)
+        assertEquals(0, knot.y)
+        // Odd row 1, column 0: center at (1.0, 1.0).
+        val second = v.touchAt(left + 1.0f * cell, top + 1.0f * cell)
+        assertEquals(0, second.x)
+        assertEquals(1, second.y)
+        // An edge triangle is not a knot.
+        assertEquals(-1, v.touchAt(left + 0.05f * cell, top + 1.0f * cell).y)
+    }
+
+    @Test
     fun `room above the knots moves the rows and the tags can be touched`() {
         val v = Viewport()
         v.canvasSize = IntSize(400, 800)
