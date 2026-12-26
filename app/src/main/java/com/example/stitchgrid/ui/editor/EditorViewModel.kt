@@ -662,9 +662,16 @@ class EditorViewModel(
             }
             if (chart == null && pins.isNotEmpty() && pins == knotPins) {
                 // The pinned colors can not be knotted: go back to the last pins that worked.
-                val before = knotPins
-                knotPins = pinUndo.lastOrNull()?.takeIf { it.after == before }?.before ?: emptyMap()
-                if (pinUndo.lastOrNull()?.after == before) pinUndo.removeLast()
+                val last = pinUndo.lastOrNull()
+                if (last != null && last.after == pins) {
+                    knotPins = last.before
+                    pinUndo.removeLast()
+                } else {
+                    // The drawing changed so that the fixed strings no longer fit: let the strings be chosen again.
+                    knotPins = emptyMap()
+                    pinUndo.clear()
+                    pinRedo.clear()
+                }
                 messageChannel.trySend(EditorMessage.KNOT_PINS_FAILED)
                 knotKey = null
                 publish()
@@ -677,16 +684,19 @@ class EditorViewModel(
     }
 
     /**
-     * Fixes the start color of string [index] to the next color of the chart, or frees it again after the last
-     * one. The knots keep their colors; the strings and knot types adjust. Not saved with the pattern.
+     * Sets the start color of string [index] to the next color of the chart. All other strings are fixed at the
+     * colors they have now, so nothing else moves; only the knot types adjust. Not saved with the pattern.
      */
     fun cycleKnotString(index: Int) {
         val chart = knotChart ?: return
         val colors = chart.knots.map { it.argb }.distinct()
-        val current = knotPins[index]
-        val next = if (current == null) colors.firstOrNull() else colors.getOrNull(colors.indexOf(current) + 1)
+        if (colors.isEmpty() || index !in chart.stringColors.indices) return
+        val frozen = HashMap(knotPins)
+        for (i in chart.stringColors.indices) if (i !in frozen) frozen[i] = chart.stringColors[i]
+        val current = frozen.getValue(index)
+        frozen[index] = colors[(colors.indexOf(current) + 1) % colors.size]
         val before = knotPins
-        knotPins = if (next == null) knotPins - index else knotPins + (index to next)
+        knotPins = frozen
         recordPins(before)
         publish()
     }
@@ -735,7 +745,7 @@ class EditorViewModel(
                 craft = craft.capabilities(),
                 shape = shape,
                 knotChart = knotChart,
-                knotPinned = knotPins.keys,
+                knotPinned = emptySet(),
                 layers = layers.mapIndexed { i, l ->
                     LayerInfo(
                         l.name,

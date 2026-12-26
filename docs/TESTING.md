@@ -751,3 +751,9 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Bracelet with three colors: tap a string tag several times to set colors; Undo steps back through each change, Redo forward again.
 - [ ] Draw after setting a string color: Undo first undoes the drawing, then the string color.
 - [ ] Set string colors until one cannot be knotted: the chart does not disappear; a message appears and the last working string colors come back.
+
+## 1.55.2 String colors stay put
+
+- [ ] Bracelet with two colors: tap tag D; only D changes color, A, B and C stay as they were. Tap B, then D again: the others stay.
+- [ ] Undo and Redo step through these changes.
+- [ ] Draw a knot after fixing strings: if the chart cannot be made with the fixed strings, a message appears and the strings are chosen again; otherwise they stay.

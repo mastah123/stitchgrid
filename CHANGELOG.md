@@ -7,6 +7,15 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.55.2] - 2026-12-26
+
+### Fixed
+- Setting a string color in the editor moved other strings, because they were worked out again. Tapping a string tag now fixes all other strings at the colors they have, so only the tapped string changes; tapping again goes to the next color.
+
+### Changed
+- If later drawing makes the fixed strings impossible to knot, the strings are chosen again and a message says so.
+- The tags no longer show a ring for fixed strings, since all of them are fixed after the first tap.
+
 ## [1.55.1] - 2026-12-26
 
 ### Fixed
