@@ -19,6 +19,11 @@ import com.example.stitchgrid.domain.capabilities
 import com.example.stitchgrid.domain.PartialKind
 import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.PatternShape
+import com.example.stitchgrid.domain.export.KnotChart
+import com.example.stitchgrid.domain.export.KnotChartBuilder
+import com.example.stitchgrid.domain.export.KnotProblem
+import com.example.stitchgrid.domain.export.KnotResult
+import com.example.stitchgrid.domain.export.KnotStyle
 import com.example.stitchgrid.domain.ThreadColor
 import com.example.stitchgrid.domain.editor.Mirror
 import com.example.stitchgrid.domain.editor.MirrorMode
@@ -32,6 +37,9 @@ import com.example.stitchgrid.domain.settings.StartTool
 import com.example.stitchgrid.ui.grid.GridTouch
 import com.example.stitchgrid.domain.editor.Brush
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -60,6 +68,10 @@ class EditorViewModel(
 
     /** All layers, bottom first. The cells of the active one are stale: the editor holds them. */
     private var layers: List<Layer> = emptyList()
+    private var knotChart: KnotChart? = null
+    private var knotPins: Map<Int, Int> = emptyMap()
+    private var knotJob: Job? = null
+    private var knotKey: Triple<Int, Int, Map<Int, Int>>? = null
     private var activeLayer = 0
     private var name = ""
     private var selectedColor = -1
@@ -609,8 +621,50 @@ class EditorViewModel(
         if (selectedColor !in pattern.palette.indices) selectedColor = if (pattern.palette.isEmpty()) -1 else 0
     }
 
+    /** Makes the knot chart of a bracelet in the background, a moment after the last change. */
+    private fun scheduleKnotChart(e: PatternEditor) {
+        val cells = displayCells(e).copyOf()
+        val palette = e.palette
+        val key = Triple(cells.contentHashCode(), palette.hashCode() * 31 + e.width * 1000 + e.height, knotPins)
+        if (key == knotKey) return
+        knotJob?.cancel()
+        val width = e.width
+        val height = e.height
+        val pins = knotPins
+        knotJob = viewModelScope.launch {
+            delay(KNOT_DELAY_MS)
+            val chart = withContext(Dispatchers.Default) {
+                var result: KnotResult = KnotResult.Failed(KnotProblem.Empty)
+                for (style in KnotStyle.entries) {
+                    result = KnotChartBuilder.build(cells, width, height, style, pins) { v ->
+                        if (v.toInt() == 0) WHITE else palette[v - 1].argb
+                    }
+                    if (result is KnotResult.Ok) break
+                }
+                (result as? KnotResult.Ok)?.chart
+            }
+            knotChart = chart
+            knotKey = key
+            publish()
+        }
+    }
+
+    /**
+     * Fixes the start color of string [index] to the next color of the chart, or frees it again after the last
+     * one. The knots keep their colors; the strings and knot types adjust. Not saved with the pattern.
+     */
+    fun cycleKnotString(index: Int) {
+        val chart = knotChart ?: return
+        val colors = chart.knots.map { it.argb }.distinct()
+        val current = knotPins[index]
+        val next = if (current == null) colors.firstOrNull() else colors.getOrNull(colors.indexOf(current) + 1)
+        knotPins = if (next == null) knotPins - index else knotPins + (index to next)
+        publish()
+    }
+
     private fun publish() {
         val e = editor ?: return
+        if (shape == PatternShape.BRACELET) scheduleKnotChart(e)
         _state.value = EditorLoadState.Ready(
             EditorUiState(
                 name = name,
@@ -644,6 +698,8 @@ class EditorViewModel(
                 brushSize = brushSize,
                 craft = craft.capabilities(),
                 shape = shape,
+                knotChart = knotChart,
+                knotPinned = knotPins.keys,
                 layers = layers.mapIndexed { i, l ->
                     LayerInfo(
                         l.name,
@@ -784,3 +840,7 @@ class EditorViewModel(
         }
     }
 }
+
+/** How long the editor waits after the last change before it works out the strings of a bracelet. */
+private const val KNOT_DELAY_MS = 200L
+private const val WHITE = 0xFFFFFFFF.toInt()

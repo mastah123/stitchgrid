@@ -8,6 +8,7 @@ import com.example.stitchgrid.domain.PaletteColor
 import com.example.stitchgrid.domain.PartialKind
 import androidx.compose.ui.graphics.ImageBitmap
 import com.example.stitchgrid.domain.PatternShape
+import com.example.stitchgrid.domain.export.KnotChart
 import com.example.stitchgrid.domain.reference.ReferenceSettings
 import com.example.stitchgrid.domain.PartialStitch
 import com.example.stitchgrid.domain.editor.MirrorMode
@@ -57,6 +58,10 @@ data class EditorUiState(
     val craft: CraftCapabilities = CraftType.CROSS_STITCH.capabilities(),
     /** The outline of the board; cells outside it are drawn as background and can not be edited. */
     val shape: PatternShape = PatternShape.SQUARE,
+    /** The knot chart of a bracelet (strings and knot types), or null while it is made or when the drawing can not be knotted. */
+    val knotChart: KnotChart? = null,
+    /** Strings whose start color is fixed. */
+    val knotPinned: Set<Int> = emptySet(),
     /** The layers, bottom first, and which one is edited. */
     val layers: List<LayerInfo> = emptyList(),
     val activeLayer: Int = 0,

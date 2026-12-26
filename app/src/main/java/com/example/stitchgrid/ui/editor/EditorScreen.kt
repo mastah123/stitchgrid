@@ -34,6 +34,7 @@ import com.example.stitchgrid.R
 import com.example.stitchgrid.domain.ViewStateStore
 import com.example.stitchgrid.domain.PatternShape
 import com.example.stitchgrid.ui.grid.Viewport
+import com.example.stitchgrid.ui.grid.braceletLayoutHeight
 import com.example.stitchgrid.ui.grid.braceletLayoutWidth
 import com.example.stitchgrid.ui.grid.rememberSavedViewport
 
@@ -93,7 +94,15 @@ fun EditorScreen(
             onSymbols = viewModel::toggleSymbols,
             onNumbers = viewModel::toggleNumbers,
             onGrid = viewModel::toggleGrid,
-            onFit = { ready?.let { viewport.fit(if (it.shape == PatternShape.BRACELET) braceletLayoutWidth(it.width) else it.width, it.height) } },
+            onFit = {
+                ready?.let {
+                    if (it.shape == PatternShape.BRACELET) {
+                        viewport.fit(braceletLayoutWidth(it.width), braceletLayoutHeight(it.width, it.height))
+                    } else {
+                        viewport.fit(it.width, it.height)
+                    }
+                }
+            },
             onCenter = viewModel::centerContent,
             onClear = { showClear = true },
             onRemoveUnused = viewModel::removeUnusedColors,
@@ -288,6 +297,7 @@ private fun EditorBody(
                 onStrokeEnd = viewModel::endStroke,
                 onStrokeCancel = viewModel::cancelStroke,
                 onLongPress = viewModel::pickColorAt,
+                onKnotString = viewModel::cycleKnotString,
                 modifier = Modifier.fillMaxSize(),
             )
             ColorStrip(

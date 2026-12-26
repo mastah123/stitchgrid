@@ -139,21 +139,36 @@ class Viewport {
     /** True for a bracelet board, whose odd rows are moved half a cell to the right. */
     var brick: Boolean = false
 
+    /** On a bracelet board: the room above the knots, in cells. Touches there are not on a knot. */
+    var padTop: Float = 0f
+
+    /** The string tags of a bracelet start this many cells from the top of the picture. */
+    var tagsFrom: Float = 0f
+
+    /** The string (0 from the left) whose tag is at the touch, or null when the touch is not on the tags. */
+    fun tagAt(px: Float, py: Float, strings: Int): Int? {
+        if (!brick) return null
+        val fx = (px - offset.x) / cellPx
+        val fy = (py - offset.y) / cellPx
+        if (fy < tagsFrom || fy >= padTop) return null
+        return floor(fx * 2f).toInt().takeIf { it in 0 until strings }
+    }
+
     fun cellX(px: Float): Int = floor((px - offset.x) / cellPx).toInt()
 
     /** Describes a touch at canvas position ([px], [py]): its cell, nearest corner and exact position. */
     fun touchAt(px: Float, py: Float): GridTouch {
         val fx = (px - offset.x) / cellPx
         val fy = (py - offset.y) / cellPx
-        val row = floor(fy).toInt()
+        val row = floor(fy - (if (brick) padTop else 0f)).toInt()
         val shift = if (brick) braceletShift(row) else 0f
         return GridTouch(
             x = floor(fx - shift).toInt(),
             y = row,
             cornerX = fx.roundToInt(),
-            cornerY = fy.roundToInt(),
+            cornerY = (fy - (if (brick) padTop else 0f)).roundToInt(),
             fx = fx.toDouble(),
-            fy = fy.toDouble(),
+            fy = fy.toDouble() - (if (brick) padTop else 0f),
         )
     }
 

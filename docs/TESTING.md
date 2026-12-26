@@ -725,3 +725,11 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Pencil, line, fill and eraser change the knot you touch (also on the shifted rows); pinch zoom and Fit show the whole bracelet.
 - [ ] Other crafts still draw squares. Selection boxes and mirror lines on a bracelet are drawn on the square grid and may sit up to half a knot off.
 - [ ] Older bracelet patterns (1.46.0 square boards) also open as knots.
+
+## 1.54.0 Bracelet chart in the editor
+
+- [ ] Open a bracelet with two or three colors: after a moment the knots get arrows, strings appear as bands, tags with letters sit above and below, and a strip of squares above shows the pattern lying along the bracelet.
+- [ ] Draw a knot: the bands and arrows update about 0.2 seconds later; the strip follows at once.
+- [ ] Touch a tag at the top: that string gets a thick outline and the next color of the chart; the chart adjusts; touching through all colors frees it. Drawing on the knots below still works.
+- [ ] A drawing that can not be knotted shows thin lines instead of bands and no arrows; drawing it simpler brings the bands back.
+- [ ] Zoom and Fit show the strip and both tag rows; a large bracelet (20 sets, 150 rows) stays usable.

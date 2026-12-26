@@ -34,7 +34,9 @@ import com.example.stitchgrid.ui.grid.GridTouch
 import com.example.stitchgrid.ui.grid.Viewport
 import com.example.stitchgrid.ui.grid.drawAssistantGrid
 import com.example.stitchgrid.domain.PatternShape
+import com.example.stitchgrid.ui.grid.braceletLayoutHeight
 import com.example.stitchgrid.ui.grid.braceletLayoutWidth
+import com.example.stitchgrid.ui.grid.braceletPadTop
 import com.example.stitchgrid.ui.grid.drawBackstitches
 import com.example.stitchgrid.ui.grid.drawBraceletGrid
 import com.example.stitchgrid.ui.grid.drawPartials
@@ -57,6 +59,7 @@ fun GridCanvas(
     onStrokeEnd: () -> Unit,
     onStrokeCancel: () -> Unit,
     onLongPress: (GridTouch) -> Unit,
+    onKnotString: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = rememberGridColors()
@@ -66,14 +69,19 @@ fun GridCanvas(
     // A bracelet is drawn as knots, its odd rows moved half a knot, so it needs half a knot more room.
     val bracelet = state.shape == PatternShape.BRACELET
     val layoutWidth = if (bracelet) braceletLayoutWidth(state.width) else state.width
+    val layoutHeight = if (bracelet) braceletLayoutHeight(state.width, state.height) else state.height
     viewport.brick = bracelet
+    viewport.padTop = if (bracelet) braceletPadTop(state.width, state.height) else 0f
+    viewport.tagsFrom = viewport.padTop - 1.1f
 
-    LaunchedEffect(viewport.canvasSize, layoutWidth, state.height) {
-        viewport.settle(layoutWidth, state.height) { viewport.fit(layoutWidth, state.height) }
+    LaunchedEffect(viewport.canvasSize, layoutWidth, layoutHeight) {
+        viewport.settle(layoutWidth, layoutHeight) { viewport.fit(layoutWidth, layoutHeight) }
     }
 
     val gridWidth by rememberUpdatedState(layoutWidth)
-    val gridHeight by rememberUpdatedState(state.height)
+    val gridHeight by rememberUpdatedState(layoutHeight)
+    val stringCount by rememberUpdatedState(if (bracelet) state.width * 2 else 0)
+    val currentKnotString by rememberUpdatedState(onKnotString)
     val toolActive by rememberUpdatedState(state.toolActive)
     val currentStart by rememberUpdatedState(onStrokeStart)
     val currentMove by rememberUpdatedState(onStrokeMove)
@@ -92,6 +100,17 @@ fun GridCanvas(
             .pointerInput(Unit) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
+                    // A touch on a string tag above a bracelet fixes that string's start color.
+                    val tag = viewport.tagAt(down.position.x, down.position.y, stringCount)
+                    if (tag != null) {
+                        currentKnotString(tag)
+                        down.consume()
+                        do {
+                            val event = awaitPointerEvent()
+                            event.changes.forEach { it.consume() }
+                        } while (event.changes.any { it.pressed })
+                        return@awaitEachGesture
+                    }
                     // With the tools off a touch never draws: one finger pans, two pan and zoom.
                     var drawing = toolActive
                     if (drawing && pickOnHold) {
@@ -154,7 +173,7 @@ fun GridCanvas(
             null
         }
         if (bracelet) {
-            drawBraceletGrid(viewport, state.width, state.height, state.cells, visuals, state.showGrid, colors)
+            drawBraceletGrid(viewport, state.width, state.height, state.cells, visuals, state.showGrid, colors, state.knotChart, state.knotPinned)
         } else {
             drawPatternGrid(viewport, state.width, state.height, state.cells, visuals, state.showGrid, colors, underlay)
             drawAssistantGrid(viewport, state.width, state.height, state.assistantGrid, colors.accent.copy(alpha = 0.55f))

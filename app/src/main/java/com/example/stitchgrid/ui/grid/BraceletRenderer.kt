@@ -1,10 +1,23 @@
 package com.example.stitchgrid.ui.grid
 
+import android.graphics.Paint
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
+import com.example.stitchgrid.domain.ColorMath
+import com.example.stitchgrid.domain.export.KnotChart
+import com.example.stitchgrid.domain.export.KnotInstructions
+import com.example.stitchgrid.domain.export.KnotStyle
+import kotlin.math.ceil
 import kotlin.math.max
+import kotlin.math.min
 
 /** Odd rows of a bracelet sit half a knot to the right, like the knots of a real chart. */
 fun braceletShift(row: Int): Float = if (row % 2 == 1) 0.5f else 0f
@@ -15,9 +28,23 @@ fun braceletKnots(gridWidth: Int, row: Int): Int = if (row % 2 == 0) gridWidth e
 /** The width of a bracelet board in knots: the half knot that the odd rows are moved is added. */
 fun braceletLayoutWidth(gridWidth: Int): Int = gridWidth + 1
 
+/** Room above the knots, in knots: the finished-look strip, the string tags and the start of the strings. */
+fun braceletPadTop(gridWidth: Int, rows: Int): Float = gridWidth * min(STRIP_CELL, (gridWidth + 0.5f) / rows) + 1.4f
+
+/** Room below the knots, in knots: the end of the strings and their tags. */
+const val BRACELET_PAD_BOTTOM = 1.2f
+
+/** The height of the whole bracelet picture in whole knots, with the room above and below. */
+fun braceletLayoutHeight(gridWidth: Int, rows: Int): Int = ceil(rows + braceletPadTop(gridWidth, rows) + BRACELET_PAD_BOTTOM).toInt()
+
+private const val STRIP_CELL = 0.35f
+private const val ARROW_MIN_CELL_PX = 16f
+
 /**
- * Draws a bracelet as knots: round knots in rows that are moved half a knot against each other, joined by the
- * lines the strings take between them. Only the visible rows are drawn.
+ * Draws a bracelet as knots: round knots in rows that are moved half a knot against each other. With a [chart]
+ * the strings are drawn as bands between them, every knot shows its arrow, the strings have lettered tags and the
+ * finished look is shown as a strip above. Without a chart (not made yet, or the drawing can not be knotted)
+ * thin lines join the knots instead.
  */
 fun DrawScope.drawBraceletGrid(
     viewport: Viewport,
@@ -27,26 +54,34 @@ fun DrawScope.drawBraceletGrid(
     visuals: PaletteVisuals,
     showGrid: Boolean,
     colors: GridColors,
+    chart: KnotChart?,
+    pinned: Set<Int>,
 ) {
     val cell = viewport.cellPx
     val ox = viewport.offset.x
-    val oy = viewport.offset.y
+    val top = viewport.offset.y
+    val padTop = braceletPadTop(gridWidth, gridHeight)
+    val oy = top + padTop * cell
     val board = Size((gridWidth + 0.5f) * cell, gridHeight * cell)
     drawRect(colors.outside, topLeft = Offset(ox, oy), size = board)
-
-    val firstRow = max(0, ((-oy) / cell).toInt() - 1)
-    val lastRow = minOf(gridHeight - 1, ((size.height - oy) / cell).toInt() + 1)
-    if (firstRow > lastRow) return
 
     fun centerX(x: Int, row: Int) = ox + (x + 0.5f + braceletShift(row)) * cell
     fun centerY(row: Int) = oy + (row + 0.5f) * cell
 
-    if (showGrid && cell >= 6f) {
+    val firstRow = max(0, (-oy / cell).toInt() - 1)
+    val lastRow = minOf(gridHeight - 1, ((size.height - oy) / cell).toInt() + 1)
+    val usable = chart != null && chart.rows == gridHeight && chart.strings == 2 * gridWidth
+
+    if (usable && chart != null) {
+        drawStrip(ox, top, cell, gridWidth, gridHeight, cells, visuals, colors)
+        drawBands(chart, ox, oy, cell, padTop, colors)
+        drawTags(chart, ox, top, oy, cell, padTop, pinned, colors)
+    } else if (showGrid && cell >= 6f) {
         for (row in firstRow..minOf(lastRow, gridHeight - 2)) {
             for (x in 0 until braceletKnots(gridWidth, row)) {
                 for (side in intArrayOf(-1, 1)) {
                     val targetX = (centerX(x, row) - ox) / cell + side * 0.5f
-                    val t = (targetX - 0.5f - braceletShift(row + 1)).let { Math.round(it) }
+                    val t = Math.round(targetX - 0.5f - braceletShift(row + 1))
                     if (t < 0 || t >= braceletKnots(gridWidth, row + 1)) continue
                     drawLine(
                         color = colors.line,
@@ -60,18 +95,153 @@ fun DrawScope.drawBraceletGrid(
     }
 
     val radius = cell * 0.43f
+    val arrow = if (usable && cell >= ARROW_MIN_CELL_PX) chart else null
+    val arrowOf = arrow?.knots?.associateBy { it.row * 1000 + it.slot }
     for (row in firstRow..lastRow) {
         for (x in 0 until braceletKnots(gridWidth, row)) {
             val v = cells[row * gridWidth + x].toInt()
             val center = Offset(centerX(x, row), centerY(row))
             if (center.x < -cell || center.x > size.width + cell) continue
-            drawCircle(
-                color = if (v in 1..visuals.colors.size) visuals.colors[v - 1] else colors.empty,
-                radius = radius,
-                center = center,
-            )
+            val fill = if (v in 1..visuals.colors.size) visuals.colors[v - 1] else colors.empty
+            drawCircle(color = fill, radius = radius, center = center)
             drawCircle(color = colors.outline, radius = radius, center = center, style = Stroke(width = max(1.5f, cell * 0.05f)))
+            if (arrowOf != null && arrow != null) {
+                val slot = if (row % 2 == 0) 2 * x else 2 * x + 1
+                val knot = arrowOf[row * 1000 + slot] ?: continue
+                val ink = if (ColorMath.isLight(fill.toArgb())) Color.Black else Color.White
+                drawKnotArrow(center, cell, knot.kind.showsLeft, knot.kind.swaps, arrow.style == KnotStyle.NORMAL, ink)
+            }
         }
     }
     drawRect(colors.outline, topLeft = Offset(ox, oy), size = board, style = Stroke(width = 2f))
+}
+
+/** The finished look: one small square per knot, the bracelet lying along the top with its first row at the left. */
+private fun DrawScope.drawStrip(
+    ox: Float,
+    top: Float,
+    cell: Float,
+    gridWidth: Int,
+    gridHeight: Int,
+    cells: ShortArray,
+    visuals: PaletteVisuals,
+    colors: GridColors,
+) {
+    val square = cell * min(STRIP_CELL, (gridWidth + 0.5f) / gridHeight)
+    if (square < 2f) return
+    for (row in 0 until gridHeight) {
+        for (x in 0 until braceletKnots(gridWidth, row)) {
+            val v = cells[row * gridWidth + x].toInt()
+            val fill = if (v in 1..visuals.colors.size) visuals.colors[v - 1] else colors.empty
+            val at = Offset(ox + row * square, top + 0.15f * cell + x * square)
+            drawRect(fill, at, Size(square, square))
+        }
+    }
+    drawRect(
+        colors.outline.copy(alpha = 0.6f),
+        Offset(ox, top + 0.15f * cell),
+        Size(gridHeight * square, gridWidth * square),
+        style = Stroke(width = 1f),
+    )
+}
+
+/** Every string as one thick outlined band through the knots it is tied in. */
+private fun DrawScope.drawBands(chart: KnotChart, ox: Float, oy: Float, cell: Float, padTop: Float, colors: GridColors) {
+    val half = cell / 2f
+    fun slotX(slot: Int) = ox + (slot + 0.5f) * half
+    val startY = oy - 0.55f * cell
+    val endY = oy + chart.rows * cell + 0.45f * cell
+    val points = Array(chart.strings) { ArrayList<Offset>() }
+    for (s in 0 until chart.strings) points[s].add(Offset(slotX(s), startY))
+    val slots = IntArray(chart.strings) { it }
+    val byRow = chart.knots.groupBy { it.row }
+    for (row in 0 until chart.rows) {
+        val cy = oy + (row + 0.5f) * cell
+        if (row % 2 == 1) {
+            for (slot in intArrayOf(0, chart.strings - 1)) points[slots[slot]].add(Offset(slotX(slot), cy))
+        }
+        for (k in byRow[row].orEmpty()) {
+            val cx = ox + (k.slot + 1) * half
+            for (string in intArrayOf(slots[k.slot], slots[k.slot + 1])) points[string].add(Offset(cx, cy))
+            if (k.kind.swaps) slots[k.slot] = slots[k.slot + 1].also { slots[k.slot + 1] = slots[k.slot] }
+        }
+    }
+    for (slot in 0 until chart.strings) points[slots[slot]].add(Offset(slotX(slot), endY))
+
+    val band = cell * 0.2f
+    val outline = max(1f, cell * 0.03f)
+    for (s in 0 until chart.strings) {
+        val path = Path()
+        val p = points[s]
+        path.moveTo(p[0].x, p[0].y)
+        for (i in 1 until p.size) path.lineTo(p[i].x, p[i].y)
+        drawPath(path, colors.outline, style = Stroke(width = band + 2 * outline, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(path, Color(chart.stringColors[s]), style = Stroke(width = band, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
+}
+
+/** The lettered tags at the ends of the strings; the start colors of the top ones can be fixed by touch. */
+private fun DrawScope.drawTags(
+    chart: KnotChart,
+    ox: Float,
+    top: Float,
+    oy: Float,
+    cell: Float,
+    padTop: Float,
+    pinned: Set<Int>,
+    colors: GridColors,
+) {
+    val half = cell / 2f
+    val tagHalf = cell * 0.2f
+    val tagHeight = cell * 0.5f
+    val slots = IntArray(chart.strings) { it }
+    val byRow = chart.knots.groupBy { it.row }
+    for (row in 0 until chart.rows) {
+        for (k in byRow[row].orEmpty()) {
+            if (k.kind.swaps) slots[k.slot] = slots[k.slot + 1].also { slots[k.slot + 1] = slots[k.slot] }
+        }
+    }
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.CENTER
+        textSize = cell * 0.3f
+        color = colors.text.toArgb()
+    }
+    val canvas = drawContext.canvas.nativeCanvas
+    val topTagY = oy - 1.05f * cell
+    val bottomTagY = oy + chart.rows * cell + 0.55f * cell
+    for (slot in 0 until chart.strings) {
+        val x = ox + (slot + 0.5f) * half
+        for ((y, string) in listOf(topTagY to slot, bottomTagY to slots[slot])) {
+            val at = Offset(x - tagHalf, y)
+            val size = Size(tagHalf * 2, tagHeight)
+            val corner = androidx.compose.ui.geometry.CornerRadius(tagHalf, tagHalf)
+            drawRoundRect(colors.label, at, size, corner)
+            val fixed = y == topTagY && string in pinned
+            drawRoundRect(
+                if (fixed) colors.accent else colors.outline,
+                at,
+                size,
+                corner,
+                style = Stroke(width = if (fixed) max(2.5f, cell * 0.07f) else 1.5f),
+            )
+            canvas.drawText(KnotInstructions.stringLetter(string), x, y + tagHeight * 0.72f, paint)
+        }
+    }
+}
+
+/** An arrow like those on the online charts: sideways for Alpha, down to the side for Normal; keeping knots have two shafts. */
+private fun DrawScope.drawKnotArrow(center: Offset, cell: Float, showsLeft: Boolean, swaps: Boolean, tilted: Boolean, ink: Color) {
+    val dir = if (showsLeft) 1f else -1f
+    val halfLength = cell * 0.2f
+    val head = cell * 0.12f
+    val tilt = if (tilted) cell * 0.14f else 0f
+    val width = max(1.5f, cell * 0.07f)
+    val x0 = center.x - dir * halfLength
+    val x1 = center.x + dir * halfLength
+    val y0 = center.y - tilt
+    val y1 = center.y + tilt
+    val offsets = if (swaps) floatArrayOf(0f) else floatArrayOf(-cell * 0.07f, cell * 0.07f)
+    for (o in offsets) drawLine(ink, Offset(x0, y0 + o), Offset(x1, y1 + o), strokeWidth = width, cap = StrokeCap.Round)
+    drawLine(ink, Offset(x1, y1), Offset(x1 - dir * head, y1 - cell * 0.1f - tilt * 0.3f), strokeWidth = width, cap = StrokeCap.Round)
+    drawLine(ink, Offset(x1, y1), Offset(x1 - dir * head, y1 + cell * 0.1f), strokeWidth = width, cap = StrokeCap.Round)
 }

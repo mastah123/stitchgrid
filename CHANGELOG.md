@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.54.0] - 2026-12-26
+
+### Added
+- Bracelet editor shows the whole chart: strings as thick bands, an arrow in every knot, lettered tags at both ends of the strings, and the finished look as a strip of squares above. The strings are worked out in the background a moment after each change (Alpha first, then Normal); if the drawing can not be knotted, thin lines join the knots instead.
+- Touch a tag at the top to fix that string's start color (each touch moves to the next color, then frees it). Fixed strings are kept only while the editor is open.
+
 ## [1.53.0] - 2026-12-26
 
 ### Changed
