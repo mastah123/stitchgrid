@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.56.1] - 2026-12-26
+
+### Fixed
+- Unit test of the bracelet thumbnail expected the wrong width (the picture is sized by its height); only the test changed.
+
 ## [1.56.0] - 2026-12-26
 
 ### Added

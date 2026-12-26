@@ -763,3 +763,7 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Bracelet in the editor: with the pencil, tap and drag on the diamonds beside the chart: the same knots change in the chart, and the diamonds follow. Fill, line and eyedropper also work there.
 - [ ] Taps on the edge triangles or between diamonds draw nothing.
 - [ ] The library list and grid show a bracelet as diamonds running down, with triangles at the edges in every second row.
+
+## 1.56.1
+
+- [ ] Unit tests pass on CI (only a test expectation changed; nothing new to check by hand).

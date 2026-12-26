@@ -16,7 +16,8 @@ class BraceletThumbnailTest {
         val pattern = Pattern.empty("B", CraftType.BRACELET, 2, 4, 0, PatternShape.BRACELET)
             .withDesign(listOf(red), shortArrayOf(1, 1, 1, 1, 1, 1, 1, 1), emptyList(), emptyList(), 0)
         val thumb = BraceletThumbnail.render(pattern, 96)
-        assertEquals(2 * (96 / 2), thumb.width)
+        // Two knots across; the unit is limited by the height: 2 * 96 / 5 rows, made even.
+        assertEquals(2 * 38, thumb.width)
         assertTrue(thumb.height > thumb.width)
         // The middle of the first knot is its color.
         val unit = thumb.width / 2
