@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.57.2] - 2026-12-27
+
+### Fixed
+- String colors could only be set to colors that were drawn on the knots. A string can now be set to any color of the palette, also one the drawing does not use yet, in the editor and in the export screen.
+
 ## [1.57.1] - 2026-12-27
 
 ### Fixed

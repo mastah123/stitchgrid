@@ -261,8 +261,8 @@ class ExportViewModel(
      * The knots keep their colors; the strings and knot types adjust.
      */
     fun cycleKnotString(index: Int) {
-        val chart = knotChart ?: return
-        val colors = chart.knots.map { it.argb }.distinct()
+        if (knotChart == null) return
+        val colors = (pattern?.palette ?: return).map { it.argb }.distinct()
         val current = options.knotPins[index]
         val next = if (current == null) colors.firstOrNull() else colors.getOrNull(colors.indexOf(current) + 1)
         update { o ->

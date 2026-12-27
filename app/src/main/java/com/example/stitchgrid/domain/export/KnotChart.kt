@@ -59,8 +59,8 @@ object KnotChartBuilder {
      * Builds the chart for a drawing [width] x [height] whose cells hold 0 (empty) or a palette number from 1;
      * [argbOf] gives the color shown for a cell value. Every knot shows one cell: the strings are twice the width,
      * and in every second row the last column is not used, because those rows have one knot fewer.
-     * [pins] fixes the starting color (as shown by [argbOf]) of some strings, by string number from 0; a pin for a
-     * color the drawing does not use is ignored.
+     * [pins] fixes the starting color (as shown by [argbOf]) of some strings, by string number from 0; a pin may
+     * be a color the drawing does not use.
      */
     fun build(cells: ShortArray, width: Int, height: Int, style: KnotStyle, argbOf: (Short) -> Int): KnotResult =
         build(cells, width, height, style, emptyMap(), argbOf)
@@ -93,14 +93,20 @@ object KnotChartBuilder {
             }
         }
         if (colors.size > MAX_COLORS) return KnotResult.Failed(KnotProblem.TooManyColors(colors.size))
+        val drawColors = colors.size
 
         val pinned = IntArray(strings) { -1 }
-        for ((string, argb) in pins) if (string in 0 until strings && argb in colors) pinned[string] = colors.indexOf(argb)
+        // A string may start with a color the drawing does not use: it is added after the drawing's colors.
+        for ((string, argb) in pins) {
+            if (string !in 0 until strings) continue
+            if (argb !in colors) colors.add(argb)
+            pinned[string] = colors.indexOf(argb)
+        }
 
         val kinds: Array<KnotKind>
         val start: IntArray
         if (style == KnotStyle.ALPHA) {
-            val found = alpha(strings, slotOf, wanted, colors.size, pinned) ?: return KnotResult.Failed(KnotProblem.CannotBeKnotted)
+            val found = alpha(strings, slotOf, wanted, drawColors, pinned) ?: return KnotResult.Failed(KnotProblem.CannotBeKnotted)
             kinds = found.first
             start = found.second
         } else {
@@ -126,8 +132,8 @@ object KnotChartBuilder {
             slots[p] = right[i].also { slots[p + 1] = left[i] }
         }
         val color = when {
-            colorCount <= 1 -> IntArray(strings)
-            colorCount == 2 -> twoColors(strings, wanted, left, right, pinned) ?: return null
+            colorCount <= 1 && pinned.all { it <= 0 } -> IntArray(strings)
+            colorCount == 2 && pinned.all { it <= 1 } -> twoColors(strings, wanted, left, right, pinned) ?: return null
             else -> searchColors(strings, wanted, left, right, pinned) ?: return null
         }
         val kinds = Array(n) { if (color[left[it]] == wanted[it]) KnotKind.F else KnotKind.B }

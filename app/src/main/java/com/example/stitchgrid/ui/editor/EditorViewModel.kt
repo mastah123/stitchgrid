@@ -693,7 +693,7 @@ class EditorViewModel(
      */
     fun cycleKnotString(index: Int) {
         val chart = knotChart ?: return
-        val colors = chart.knots.map { it.argb }.distinct()
+        val colors = (editor?.palette ?: return).map { it.argb }.distinct()
         if (colors.isEmpty() || index !in chart.stringColors.indices) return
         val frozen = HashMap(knotPins)
         for (i in chart.stringColors.indices) if (i !in frozen) frozen[i] = chart.stringColors[i]

@@ -61,6 +61,16 @@ class KnotChartTest {
     }
 
     @Test
+    fun `a string can start with a color the drawing does not use`() {
+        val cells = ShortArray(2 * 4) { 1 }
+        for (style in KnotStyle.entries) {
+            val chart = ok(KnotChartBuilder.build(cells, 2, 4, style, mapOf(0 to c), ::argbOf))
+            assertEquals(c, chart.stringColors[0])
+            assertConsistent(chart)
+        }
+    }
+
+    @Test
     fun `too many colors and big patterns are refused`() {
         val many = KnotChartBuilder.build(ShortArray(14) { (it + 1).toShort() }, 7, 2, KnotStyle.ALPHA) { 0xFF000000.toInt() + it }
         assertEquals(KnotProblem.TooManyColors(13), (many as KnotResult.Failed).problem)

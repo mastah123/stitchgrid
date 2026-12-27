@@ -783,3 +783,8 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Blank knots show no fill in the diamonds (only the outline); the edge triangles of blank strings are empty too. Same in the tracker.
 - [ ] The library thumbnail of a bracelet has transparent blanks.
 - [ ] Setting a string to a color that cannot be knotted still shows the message and goes back.
+
+## 1.57.2 Any palette color on a string
+
+- [ ] Bracelet drawn in two colors, a third color in the palette: tap a string tag repeatedly: it cycles through every palette color, including the unused one; the chart stays and that string shows the color at the top.
+- [ ] Export screen, Knots: tapping a string letter also cycles through all palette colors.
