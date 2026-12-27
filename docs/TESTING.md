@@ -829,3 +829,8 @@ Test on a real device or emulator, in both light and dark mode.
 
 - [ ] The arrow row of a bracelet shows four arrows without words: single down-right, single down-left, and two bent arrows that mirror each other.
 - [ ] The knots in the editor chart, the tracker and the exported knot chart use the same arrows; Alpha charts still point sideways.
+
+## 1.60.2 Unused colors on a bracelet
+
+- [ ] Bracelet with several palette colors of which only some are on the knots, edge triangles or strings: menu, Remove unused colors: only the unused ones go; this also works after setting arrows.
+- [ ] Back up and restore a bracelet with arrows set: it restores and keeps its arrows.

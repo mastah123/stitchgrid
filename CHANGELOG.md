@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.60.2] - 2026-12-27
+
+### Fixed
+- On a bracelet, setting a knot type with the arrows kept the first palette color from being removed by "Remove unused colors", because the stored type counted as using color 1. A knot type now belongs to no color; it also no longer counts as a partial stitch in the shopping list. Backups with knot types restore correctly. (Knot types set in 1.60.0 and 1.60.1 still count as using the first color until you set them again.)
+
 ## [1.60.1] - 2026-12-27
 
 ### Changed

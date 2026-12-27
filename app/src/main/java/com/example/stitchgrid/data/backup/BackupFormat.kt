@@ -3,6 +3,7 @@ package com.example.stitchgrid.data.backup
 import com.example.stitchgrid.data.codec.CellCodec
 import com.example.stitchgrid.data.codec.LayerCodec
 import com.example.stitchgrid.data.codec.LayerRecord
+import com.example.stitchgrid.domain.BraceletKinds
 import com.example.stitchgrid.domain.Backstitch
 import com.example.stitchgrid.domain.CraftType
 import com.example.stitchgrid.domain.PaletteColor
@@ -143,7 +144,8 @@ object BackupFormat {
         val cells = CellCodec.decode(decoder.decode(p.cells), p.width * p.height)
         require(cells.all { it >= 0 && it <= p.palette.size }) { "Cell refers to a missing color" }
         require(p.partials.all {
-            it.x in 0 until p.width && it.y in 0 until p.height && it.colorIndex in p.palette.indices
+            it.x in 0 until p.width && it.y in 0 until p.height &&
+                (it.colorIndex in p.palette.indices || it.colorIndex == BraceletKinds.NO_COLOR)
         }) { "Bad half/quarter stitch" }
         require(p.backstitches.all {
             it.x1 in 0..p.width && it.x2 in 0..p.width && it.y1 in 0..p.height && it.y2 in 0..p.height &&

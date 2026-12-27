@@ -17,6 +17,12 @@ class BraceletKindsTest {
     }
 
     @Test
+    fun `a knot type belongs to no palette color`() {
+        val set = BraceletKinds.with(emptyList(), 0, 0, KnotKind.F, 0)
+        assertEquals(BraceletKinds.NO_COLOR, set.single().colorIndex)
+    }
+
+    @Test
     fun `triangles and knots that do not exist are not knot types`() {
         val partials = listOf(
             PartialStitch(0, 1, PartialKind.QUARTER_TOP_LEFT, 0), // an edge triangle

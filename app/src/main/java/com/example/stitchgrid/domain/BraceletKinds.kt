@@ -8,6 +8,9 @@ import com.example.stitchgrid.domain.export.KnotKind
  */
 object BraceletKinds {
 
+    /** The color number of a knot type: it belongs to no palette color, so it never keeps a color from being removed. */
+    const val NO_COLOR = -1
+
     private fun marker(kind: KnotKind): PartialKind = when (kind) {
         KnotKind.F -> PartialKind.HALF_SLASH
         KnotKind.B -> PartialKind.HALF_BACKSLASH
@@ -33,6 +36,6 @@ object BraceletKinds {
     /** [partials] with the knot at ([x], [y]) set to [kind], or to the solver's choice again when null. */
     fun with(partials: List<PartialStitch>, x: Int, y: Int, kind: KnotKind?, layer: Int): List<PartialStitch> {
         val rest = partials.filterNot { it.x == x && it.y == y && kindOf(it.kind) != null }
-        return if (kind == null) rest else rest + PartialStitch(x, y, marker(kind), 0, layer)
+        return if (kind == null) rest else rest + PartialStitch(x, y, marker(kind), NO_COLOR, layer)
     }
 }
