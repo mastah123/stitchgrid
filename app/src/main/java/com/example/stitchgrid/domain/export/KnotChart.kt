@@ -30,6 +30,24 @@ class KnotChart(
     val stringColors: IntArray,
     val knots: List<Knot>,
 ) {
+    /**
+     * The color every knot (in the order of [knots]) shows when the strings start with [colors] and the knots
+     * are tied as they are in this chart.
+     */
+    fun shownWith(colors: IntArray): IntArray {
+        val slots = IntArray(strings) { it }
+        return IntArray(knots.size) { i ->
+            val k = knots[i]
+            val left = slots[k.slot]
+            val right = slots[k.slot + 1]
+            if (k.kind.swaps) {
+                slots[k.slot] = right
+                slots[k.slot + 1] = left
+            }
+            if (k.kind.showsLeft) colors[left] else colors[right]
+        }
+    }
+
     /** The knot in [row] that joins the strings in slots [slot] and [slot] + 1. */
     class Knot(val row: Int, val slot: Int, val argb: Int, val kind: KnotKind)
 }

@@ -788,3 +788,10 @@ Test on a real device or emulator, in both light and dark mode.
 
 - [ ] Bracelet drawn in two colors, a third color in the palette: tap a string tag repeatedly: it cycles through every palette color, including the unused one; the chart stays and that string shows the color at the top.
 - [ ] Export screen, Knots: tapping a string letter also cycles through all palette colors.
+
+## 1.58.0 Strings change the picture
+
+- [ ] Bracelet with two or three colors: tap tag D repeatedly: D cycles through every palette color, every time; the knots that take their color from D change to it in the chart and the diamonds. No message appears.
+- [ ] A, B and C keep their colors when D changes.
+- [ ] Undo reverts the change of the knots; Redo applies it again.
+- [ ] Drawing a knot afterwards still works.

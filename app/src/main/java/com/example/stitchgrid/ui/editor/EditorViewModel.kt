@@ -71,11 +71,6 @@ class EditorViewModel(
     private var knotChart: KnotChart? = null
     private var knotPins: Map<Int, Int> = emptyMap()
     private var knotJob: Job? = null
-
-    /** A change of the pinned strings: what they were and became, and where in the edit history it was made. */
-    private class PinStep(val before: Map<Int, Int>, val after: Map<Int, Int>, val position: Int)
-    private val pinUndo = ArrayDeque<PinStep>()
-    private val pinRedo = ArrayDeque<PinStep>()
     private var knotKey: Triple<Int, Int, Map<Int, Int>>? = null
     private var activeLayer = 0
     private var name = ""
@@ -346,13 +341,7 @@ class EditorViewModel(
 
     fun undo() {
         val e = active() ?: return
-        val pin = pinUndo.lastOrNull()
-        if (pin != null && pin.position == e.historyPosition) {
-            pinUndo.removeLast()
-            pinRedo.addLast(pin)
-            knotPins = pin.before
-            publish()
-        } else if (e.undo()) {
+        if (e.undo()) {
             requestSave()
             publish()
         }
@@ -360,13 +349,7 @@ class EditorViewModel(
 
     fun redo() {
         val e = active() ?: return
-        val pin = pinRedo.lastOrNull()
-        if (pin != null && pin.position == e.historyPosition) {
-            pinRedo.removeLast()
-            pinUndo.addLast(pin)
-            knotPins = pin.after
-            publish()
-        } else if (e.redo()) {
+        if (e.redo()) {
             requestSave()
             publish()
         }
@@ -661,22 +644,9 @@ class EditorViewModel(
                 (result as? KnotResult.Ok)?.chart
             }
             if (chart == null && pins.isNotEmpty() && pins == knotPins) {
-                // The pinned colors can not be knotted: go back to the last pins that worked.
-                val last = pinUndo.lastOrNull()
-                if (last != null && last.after == pins) {
-                    knotPins = last.before
-                    pinUndo.removeLast()
-                } else {
-                    // The drawing changed so that the fixed strings no longer fit (a new color, say): let the
-                    // strings be chosen again, without a message, so that every color of the drawing is used.
-                    knotPins = emptyMap()
-                    pinUndo.clear()
-                    pinRedo.clear()
-                    knotKey = null
-                    publish()
-                    return@launch
-                }
-                messageChannel.trySend(EditorMessage.KNOT_PINS_FAILED)
+                // The fixed strings no longer fit the drawing (after a drawing change, undo or redo): let the
+                // strings be chosen again, so that every color of the drawing is used.
+                knotPins = emptyMap()
                 knotKey = null
                 publish()
                 return@launch
@@ -688,28 +658,28 @@ class EditorViewModel(
     }
 
     /**
-     * Sets the start color of string [index] to the next color of the chart. All other strings are fixed at the
-     * colors they have now, so nothing else moves; only the knot types adjust. Not saved with the pattern.
+     * Sets the start color of string [index] to the next palette color. The strings are the source of the
+     * picture: every knot that gets its color from this string, through the knots as they are tied, changes to
+     * the new color, as one undoable edit. All strings are then kept at their colors, so none of them moves.
      */
     fun cycleKnotString(index: Int) {
+        val e = active() ?: return
+        if (!canEdit()) return
         val chart = knotChart ?: return
-        val colors = (editor?.palette ?: return).map { it.argb }.distinct()
-        if (colors.isEmpty() || index !in chart.stringColors.indices) return
-        val frozen = HashMap(knotPins)
-        for (i in chart.stringColors.indices) if (i !in frozen) frozen[i] = chart.stringColors[i]
-        val current = frozen.getValue(index)
-        frozen[index] = colors[(colors.indexOf(current) + 1) % colors.size]
-        val before = knotPins
-        knotPins = frozen
-        recordPins(before)
+        val argbs = e.palette.map { it.argb }
+        if (argbs.isEmpty() || index !in chart.stringColors.indices) return
+        val colors = chart.stringColors.copyOf()
+        colors[index] = argbs[(argbs.indexOf(colors[index]) + 1) % argbs.size]
+        val shown = chart.shownWith(colors)
+        val changes = HashMap<Int, Short>()
+        for ((i, k) in chart.knots.withIndex()) {
+            val x = if (k.row % 2 == 0) k.slot / 2 else (k.slot - 1) / 2
+            // A color that is not in the palette is the blank knot.
+            changes[k.row * e.width + x] = (argbs.indexOf(shown[i]) + 1).toShort()
+        }
+        knotPins = colors.indices.associateWith { colors[it] }
+        if (e.commit(changes)) requestSave()
         publish()
-    }
-
-    private fun recordPins(before: Map<Int, Int>) {
-        val e = editor ?: return
-        pinRedo.clear()
-        pinUndo.addLast(PinStep(before, knotPins, e.historyPosition))
-        while (pinUndo.size > PIN_STEPS) pinUndo.removeFirst()
     }
 
     private fun publish() {
@@ -742,8 +712,8 @@ class EditorViewModel(
                 selection = selection?.selection,
                 wandWhole = wandWhole,
                 hasClipboard = selection?.hasClipboard == true,
-                canUndo = e.canUndo || pinUndo.lastOrNull()?.position == e.historyPosition,
-                canRedo = e.canRedo || pinRedo.lastOrNull()?.position == e.historyPosition,
+                canUndo = e.canUndo,
+                canRedo = e.canRedo,
                 revision = e.revision,
                 brushSize = brushSize,
                 craft = craft.capabilities(),
@@ -893,5 +863,4 @@ class EditorViewModel(
 
 /** How long the editor waits after the last change before it works out the strings of a bracelet. */
 private const val KNOT_DELAY_MS = 200L
-private const val PIN_STEPS = 100
 private const val WHITE = 0xFFFFFFFF.toInt()

@@ -71,6 +71,16 @@ class KnotChartTest {
     }
 
     @Test
+    fun `knots show the colors of their strings as the chart says`() {
+        val cells = ShortArray(2 * 4) { if (it % 3 == 0) 2 else 1 }
+        val chart = ok(KnotChartBuilder.build(cells, 2, 4, KnotStyle.ALPHA, ::argbOf))
+        val shown = chart.shownWith(chart.stringColors)
+        for (i in chart.knots.indices) assertEquals(chart.knots[i].argb, shown[i])
+        // With every string in one color, every knot shows it.
+        assertTrue(chart.shownWith(IntArray(chart.strings) { c }).all { it == c })
+    }
+
+    @Test
     fun `too many colors and big patterns are refused`() {
         val many = KnotChartBuilder.build(ShortArray(14) { (it + 1).toShort() }, 7, 2, KnotStyle.ALPHA) { 0xFF000000.toInt() + it }
         assertEquals(KnotProblem.TooManyColors(13), (many as KnotResult.Failed).problem)

@@ -7,6 +7,14 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.58.0] - 2026-12-27
+
+### Changed
+- Tapping a string tag (A, B, C ...) in the editor now always works: the string gets the next palette color and every knot that takes its color from that string changes with it, as one undoable edit (the undo button reverts it). The other strings do not move and no message about knotting appears any more. The strings are the source of the picture, as on a real bracelet.
+
+### Removed
+- The "cannot be knotted, went back" message and the separate undo of string colors, which the edit above replaces.
+
 ## [1.57.2] - 2026-12-27
 
 ### Fixed
