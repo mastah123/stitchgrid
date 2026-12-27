@@ -812,3 +812,8 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] With the eraser, tap a changed triangle: it shows its string's color again.
 - [ ] Leave and reopen the bracelet: the triangle colors are still there; the tracker and the library thumbnail show them.
 - [ ] Tapping a string tag still changes the whole string and its knots.
+
+## 1.59.2 Bracelet pencil and eraser
+
+- [ ] Bracelet: choosing the pencil or the eraser shows no options row above the toolbar; drawing changes one knot at a time, even if a larger brush was chosen in another pattern.
+- [ ] Other crafts still show brush sizes, fill and partial options.

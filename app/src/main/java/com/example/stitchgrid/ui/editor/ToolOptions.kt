@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.stitchgrid.R
 import com.example.stitchgrid.domain.PartialKind
+import com.example.stitchgrid.domain.PatternShape
 import com.example.stitchgrid.domain.editor.Brush
 import com.example.stitchgrid.domain.editor.Tool
 
@@ -46,7 +47,8 @@ fun ToolOptions(
     modifier: Modifier = Modifier,
 ) {
     val group = state.tool.group()
-    if (!state.toolActive || !group.hasOptions) return
+    // A bracelet is drawn one knot at a time with the pencil and the eraser, so there is nothing to choose.
+    if (!state.toolActive || !group.hasOptions || state.shape == PatternShape.BRACELET) return
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (state.tool == Tool.PARTIAL || state.tool == Tool.BACKSTITCH) StitchToolOptions(state, onPartialKind)
         when (group) {

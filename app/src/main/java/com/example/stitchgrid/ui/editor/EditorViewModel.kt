@@ -281,7 +281,13 @@ class EditorViewModel(
             backstitchMoved = false
             e.beginBackstitch(touch.cornerX, touch.cornerY, selectedColor, mirror)
         } else {
-            e.beginStroke(tool, x, y, selectedColor, mirror, filledShapes, partialKind, brushSize, tiles)
+            // A bracelet is drawn one knot at a time with the pencil or the eraser: no brush sizes, fills or mirrors.
+            val bracelet = shape == PatternShape.BRACELET
+            val strokeTool = if (bracelet && tool != Tool.ERASER && tool != Tool.EYEDROPPER) Tool.PENCIL else tool
+            e.beginStroke(
+                strokeTool, x, y, selectedColor, if (bracelet) MirrorMode.NONE else mirror, filledShapes, partialKind,
+                if (bracelet) 1 else brushSize, if (bracelet) 1 else tiles,
+            )
         }
         if (e.revision != before) publish()
     }

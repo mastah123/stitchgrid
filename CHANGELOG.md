@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.59.2] - 2026-12-27
+
+### Changed
+- On a bracelet the pencil and the eraser draw one knot at a time: the brush sizes, fill and partial options are gone, and a brush size or mirror set in another pattern no longer applies.
+
 ## [1.59.1] - 2026-12-27
 
 ### Changed
