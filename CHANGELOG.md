@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.60.1] - 2026-12-27
+
+### Changed
+- The arrow buttons of the bracelet editor show only the arrows, no words (the names stay for screen readers).
+- The arrows on the knots, in the editor, the tracker and the exported chart, are drawn like the online charts: forward and backward are single arrows down to the right and to the left; forward-backward and backward-forward are bent arrows that are mirror images of each other (replacing the double-shaft arrows).
+
 ## [1.60.0] - 2026-12-27
 
 ### Added

@@ -824,3 +824,8 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Choose the same arrow again: back to the pencil. Choosing a color, the pencil or the eraser also leaves the arrow mode.
 - [ ] Reopen the bracelet: the arrows you set are still there; the tracker and the export use them.
 - [ ] A change that leaves no knot chart shows the plain board; undo brings it back.
+
+## 1.60.1 Arrow drawing
+
+- [ ] The arrow row of a bracelet shows four arrows without words: single down-right, single down-left, and two bent arrows that mirror each other.
+- [ ] The knots in the editor chart, the tracker and the exported knot chart use the same arrows; Alpha charts still point sideways.

@@ -13,7 +13,9 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import com.example.stitchgrid.domain.BraceletTriangles
 import com.example.stitchgrid.domain.ColorMath
+import com.example.stitchgrid.domain.export.KnotArrowShape
 import com.example.stitchgrid.domain.export.KnotChart
+import com.example.stitchgrid.domain.export.KnotKind
 import com.example.stitchgrid.domain.export.KnotEdges
 import com.example.stitchgrid.domain.export.KnotInstructions
 import com.example.stitchgrid.domain.export.KnotStyle
@@ -116,7 +118,7 @@ fun DrawScope.drawBraceletGrid(
                 val slot = if (row % 2 == 0) 2 * x else 2 * x + 1
                 val knot = arrowOf[row * 1000 + slot] ?: continue
                 val ink = if (ColorMath.isLight(fill.toArgb())) Color.Black else Color.White
-                drawKnotArrow(center, cell, knot.kind.showsLeft, knot.kind.swaps, arrow.style == KnotStyle.NORMAL, ink)
+                drawKnotArrow(center, cell, knot.kind, arrow.style == KnotStyle.NORMAL, ink)
             }
         }
     }
@@ -261,19 +263,16 @@ private fun DrawScope.drawTags(
     }
 }
 
-/** An arrow like those on the online charts: sideways for Alpha, down to the side for Normal; keeping knots have two shafts. */
-private fun DrawScope.drawKnotArrow(center: Offset, cell: Float, showsLeft: Boolean, swaps: Boolean, tilted: Boolean, ink: Color) {
-    val dir = if (showsLeft) 1f else -1f
-    val halfLength = cell * 0.2f
-    val head = cell * 0.12f
-    val tilt = if (tilted) cell * 0.14f else 0f
+/** An arrow like those on the online charts: sideways for Alpha, down to the side for Normal; see [KnotArrowShape]. */
+private fun DrawScope.drawKnotArrow(center: Offset, cell: Float, kind: KnotKind, tilted: Boolean, ink: Color) {
     val width = max(1.5f, cell * 0.07f)
-    val x0 = center.x - dir * halfLength
-    val x1 = center.x + dir * halfLength
-    val y0 = center.y - tilt
-    val y1 = center.y + tilt
-    val offsets = if (swaps) floatArrayOf(0f) else floatArrayOf(-cell * 0.07f, cell * 0.07f)
-    for (o in offsets) drawLine(ink, Offset(x0, y0 + o), Offset(x1, y1 + o), strokeWidth = width, cap = StrokeCap.Round)
-    drawLine(ink, Offset(x1, y1), Offset(x1 - dir * head, y1 - cell * 0.1f - tilt * 0.3f), strokeWidth = width, cap = StrokeCap.Round)
-    drawLine(ink, Offset(x1, y1), Offset(x1 - dir * head, y1 + cell * 0.1f), strokeWidth = width, cap = StrokeCap.Round)
+    for (l in KnotArrowShape.lines(kind, tilted)) {
+        drawLine(
+            ink,
+            Offset(center.x + l[0] * cell, center.y + l[1] * cell),
+            Offset(center.x + l[2] * cell, center.y + l[3] * cell),
+            strokeWidth = width,
+            cap = StrokeCap.Round,
+        )
+    }
 }

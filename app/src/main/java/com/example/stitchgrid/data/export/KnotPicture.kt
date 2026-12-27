@@ -9,6 +9,7 @@ import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.export.ExportOptions
 import com.example.stitchgrid.domain.export.KnotChart
 import com.example.stitchgrid.domain.BraceletKinds
+import com.example.stitchgrid.domain.export.KnotArrowShape
 import com.example.stitchgrid.domain.export.KnotChartBuilder
 import com.example.stitchgrid.domain.export.KnotInstructions
 import com.example.stitchgrid.domain.export.KnotKind
@@ -211,21 +212,11 @@ object KnotPicture {
         }
     }
 
-    /** Alpha knots point sideways; normal knots point down to the side, and the two that keep the strings have a double shaft. */
+    /** The arrow of a knot: sideways for alpha, down to the side for normal; see [KnotArrowShape]. */
     private fun drawArrow(canvas: Canvas, paint: Paint, kind: KnotKind, style: KnotStyle, cx: Float, cy: Float, spacing: Float) {
-        val dir = if (kind.showsLeft) 1f else -1f
-        val half = spacing * 0.2f
-        val head = spacing * 0.12f
-        val tilt = if (style == KnotStyle.NORMAL) spacing * 0.14f else 0f
-        val x0 = cx - dir * half
-        val x1 = cx + dir * half
-        val y0 = cy - tilt
-        val y1 = cy + tilt
-        val double = !kind.swaps
-        val offsets = if (double) floatArrayOf(-spacing * 0.07f, spacing * 0.07f) else floatArrayOf(0f)
-        for (o in offsets) canvas.drawLine(x0, y0 + o, x1, y1 + o, paint)
-        canvas.drawLine(x1, y1, x1 - dir * head, y1 - spacing * 0.1f - tilt * 0.3f, paint)
-        canvas.drawLine(x1, y1, x1 - dir * head, y1 + spacing * 0.1f, paint)
+        for (l in KnotArrowShape.lines(kind, style == KnotStyle.NORMAL)) {
+            canvas.drawLine(cx + l[0] * spacing, cy + l[1] * spacing, cx + l[2] * spacing, cy + l[3] * spacing, paint)
+        }
     }
 
     private fun isDark(argb: Int): Boolean {

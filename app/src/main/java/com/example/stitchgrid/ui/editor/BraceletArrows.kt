@@ -1,36 +1,51 @@
 package com.example.stitchgrid.ui.editor
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import com.example.stitchgrid.R
-import com.example.stitchgrid.domain.export.KnotInstructions
+import com.example.stitchgrid.domain.export.KnotArrowShape
 import com.example.stitchgrid.domain.export.KnotKind
 
-/** The four knot types of a bracelet as arrows: touch a knot after choosing one to tie it that way. */
+/** The four knot types of a bracelet as arrows only: touch a knot after choosing one to tie it that way. */
 @Composable
 fun BraceletArrows(selected: KnotKind?, onSelect: (KnotKind) -> Unit, modifier: Modifier = Modifier) {
     Box(modifier = modifier) {
-      Pill {
-        for (kind in KnotKind.entries) {
-            PillOption(
-                label = stringResource(kind.labelRes()),
-                selected = selected == kind,
-                onClick = { onSelect(kind) },
-                icon = {
-                    Text(
-                        text = KnotInstructions.arrow(kind),
-                        style = MaterialTheme.typography.titleLarge,
-                        textAlign = TextAlign.Center,
-                    )
-                },
+        Pill {
+            for (kind in KnotKind.entries) {
+                PillOption(
+                    label = stringResource(kind.labelRes()),
+                    selected = selected == kind,
+                    onClick = { onSelect(kind) },
+                    icon = { ArrowIcon(kind) },
+                    iconSize = 32.dp,
+                    showLabel = false,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ArrowIcon(kind: KnotKind) {
+    val ink = LocalContentColor.current
+    Canvas(modifier = Modifier.size(32.dp)) {
+        for (l in KnotArrowShape.lines(kind, true)) {
+            drawLine(
+                ink,
+                Offset(size.width / 2 + l[0] * size.width, size.height / 2 + l[1] * size.height),
+                Offset(size.width / 2 + l[2] * size.width, size.height / 2 + l[3] * size.height),
+                strokeWidth = 2.5.dp.toPx(),
+                cap = StrokeCap.Round,
             )
         }
-      }
     }
 }
 
