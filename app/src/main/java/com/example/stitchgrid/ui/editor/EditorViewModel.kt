@@ -667,10 +667,14 @@ class EditorViewModel(
                     knotPins = last.before
                     pinUndo.removeLast()
                 } else {
-                    // The drawing changed so that the fixed strings no longer fit: let the strings be chosen again.
+                    // The drawing changed so that the fixed strings no longer fit (a new color, say): let the
+                    // strings be chosen again, without a message, so that every color of the drawing is used.
                     knotPins = emptyMap()
                     pinUndo.clear()
                     pinRedo.clear()
+                    knotKey = null
+                    publish()
+                    return@launch
                 }
                 messageChannel.trySend(EditorMessage.KNOT_PINS_FAILED)
                 knotKey = null

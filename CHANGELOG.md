@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.57.1] - 2026-12-27
+
+### Fixed
+- Drawing a new color on a bracelet whose strings were fixed showed an error and the new color was not used, because the fixed strings had none of that color. The strings are now chosen again without a message, so every color of the drawing is used. The message stays for string colors that cannot be knotted when you set them.
+- Blank knots are transparent, not white, in the finished-look diamonds and in the library thumbnail; outer strings that are blank are left out too (unless the palette has white).
+
 ## [1.57.0] - 2026-12-26
 
 ### Changed

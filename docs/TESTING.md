@@ -776,3 +776,10 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Check a knot, a row: they are marked done on both the chart and the diamonds. Toggle "dim done" in the menu: dimmed or check marks on both.
 - [ ] Undo and reset still work; progress percent counts the knots.
 - [ ] A bracelet that cannot be knotted shows the plain board with the row highlighted around the knots.
+
+## 1.57.1 New colors and transparent blanks
+
+- [ ] Bracelet with two colors: tap a string tag, then add a third color and draw with it: no error message; the chart is made again and the new color appears in the chart and the diamonds.
+- [ ] Blank knots show no fill in the diamonds (only the outline); the edge triangles of blank strings are empty too. Same in the tracker.
+- [ ] The library thumbnail of a bracelet has transparent blanks.
+- [ ] Setting a string to a color that cannot be knotted still shows the message and goes back.

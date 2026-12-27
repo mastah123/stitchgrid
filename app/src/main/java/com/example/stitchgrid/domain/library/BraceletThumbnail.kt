@@ -16,8 +16,9 @@ object BraceletThumbnail {
         val unit = (minOf(target / w, 2 * target / (rows + 1)).coerceAtLeast(2) / 2) * 2
         val width = w * unit
         val height = (rows + 1) * unit / 2
-        val empty = ThumbnailPixels.EMPTY_COLOR
-        val argbOf = { v: Short -> if (v > 0 && v <= pattern.palette.size) pattern.palette[v - 1].argb or OPAQUE else empty }
+        // Blank knots are transparent; for the knot chart they count as white.
+        val argbOf = { v: Short -> if (v > 0 && v <= pattern.palette.size) pattern.palette[v - 1].argb or OPAQUE else WHITE }
+        val whiteIsBlank = pattern.palette.none { (it.argb or OPAQUE) == WHITE }
         var edges: KnotEdges? = null
         for (style in KnotStyle.entries) {
             val result = KnotChartBuilder.build(pattern.cells, w, rows, style, argbOf)
@@ -33,16 +34,18 @@ object BraceletThumbnail {
                 val sy = (py + 0.5f) / unit
                 val knot = BraceletStrip.knotAt(sx, sy, w, rows)
                 if (knot != null) {
-                    out[py * width + px] = argbOf(pattern.cells[knot.second * w + knot.first])
+                    val v = pattern.cells[knot.second * w + knot.first]
+                    if (v > 0) out[py * width + px] = argbOf(v)
                     continue
                 }
                 val edge = BraceletStrip.edgeAt(sx, sy, w, rows) ?: continue
                 val color = edges?.let { if (edge.second) it.right[edge.first] else it.left[edge.first] }
-                out[py * width + px] = color ?: empty
+                if (color != null && !(whiteIsBlank && color == WHITE)) out[py * width + px] = color
             }
         }
         return Thumbnail(width, height, out)
     }
 
     private const val OPAQUE = 0xFF000000.toInt()
+    private const val WHITE = 0xFFFFFFFF.toInt()
 }

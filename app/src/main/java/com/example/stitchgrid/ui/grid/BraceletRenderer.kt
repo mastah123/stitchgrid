@@ -40,6 +40,8 @@ fun braceletLayoutHeight(gridWidth: Int, rows: Int): Int = ceil(rows + braceletP
 
 /** The gap between the board and the finished-look strip, in knots. */
 const val BRACELET_STRIP_GAP = 0.8f
+private const val WHITE_ARGB = 0xFFFFFFFF.toInt()
+private const val OPAQUE = 0xFF000000.toInt()
 private const val STRIP_MARGIN = 0.2f
 private const val ARROW_MIN_CELL_PX = 16f
 
@@ -76,7 +78,7 @@ fun DrawScope.drawBraceletGrid(
     val usable = chart != null && chart.rows == gridHeight && chart.strings == 2 * gridWidth
 
     if (usable && chart != null) {
-        drawStrip(chart, ox + (gridWidth + 0.5f + BRACELET_STRIP_GAP) * cell, oy, cell, gridWidth, colors)
+        drawStrip(chart, cells, ox + (gridWidth + 0.5f + BRACELET_STRIP_GAP) * cell, oy, cell, gridWidth, colors, visuals)
         drawBands(chart, ox, oy, cell, padTop, colors)
         drawTags(chart, ox, top, oy, cell, padTop, pinned, colors)
     } else if (showGrid && cell >= 6f) {
@@ -123,11 +125,22 @@ fun DrawScope.drawBraceletGrid(
  * The finished look, lying beside the board with its first row at the top: every knot is a diamond, so the
  * rows meet in zigzags, and in every second row the outer strings show as half diamonds at the two edges.
  */
-private fun DrawScope.drawStrip(chart: KnotChart, left: Float, top: Float, cell: Float, gridWidth: Int, colors: GridColors) {
+private fun DrawScope.drawStrip(
+    chart: KnotChart,
+    cells: ShortArray,
+    left: Float,
+    top: Float,
+    cell: Float,
+    gridWidth: Int,
+    colors: GridColors,
+    visuals: PaletteVisuals,
+) {
+    // Blank knots are left out. A string that is white in the chart is blank too, unless the palette has white.
+    val whiteIsBlank = visuals.colors.none { (it.toArgb() or OPAQUE) == WHITE_ARGB }
     val half = cell / 2f
     val edges = KnotEdges.of(chart)
     val line = max(1f, cell * 0.04f)
-    fun diamond(cx: Float, cy: Float, fill: Int) {
+    fun diamond(cx: Float, cy: Float, fill: Int?) {
         val path = Path().apply {
             moveTo(cx, cy - half)
             lineTo(cx + half, cy)
@@ -135,10 +148,10 @@ private fun DrawScope.drawStrip(chart: KnotChart, left: Float, top: Float, cell:
             lineTo(cx - half, cy)
             close()
         }
-        drawPath(path, Color(fill))
+        if (fill != null) drawPath(path, Color(fill))
         drawPath(path, colors.outline, style = Stroke(width = line, join = StrokeJoin.Round))
     }
-    fun triangle(x: Float, cy: Float, toRight: Boolean, fill: Int) {
+    fun triangle(x: Float, cy: Float, toRight: Boolean, fill: Int?) {
         val tip = if (toRight) x + half else x - half
         val path = Path().apply {
             moveTo(x, cy - half)
@@ -146,17 +159,18 @@ private fun DrawScope.drawStrip(chart: KnotChart, left: Float, top: Float, cell:
             lineTo(x, cy + half)
             close()
         }
-        drawPath(path, Color(fill))
+        if (fill != null) drawPath(path, Color(fill))
         drawPath(path, colors.outline, style = Stroke(width = line, join = StrokeJoin.Round))
     }
     for (k in chart.knots) {
         val x = if (k.row % 2 == 0) k.slot / 2 else (k.slot - 1) / 2
-        diamond(left + (x + 0.5f + braceletShift(k.row)) * cell, top + (k.row * 0.5f + 0.5f) * cell, k.argb)
+        val blank = cells[k.row * gridWidth + x].toInt() == 0
+        diamond(left + (x + 0.5f + braceletShift(k.row)) * cell, top + (k.row * 0.5f + 0.5f) * cell, if (blank) null else k.argb)
     }
     for (row in 1 until chart.rows step 2) {
         val cy = top + (row * 0.5f + 0.5f) * cell
-        triangle(left, cy, true, edges.left[row])
-        triangle(left + gridWidth * cell, cy, false, edges.right[row])
+        triangle(left, cy, true, edges.left[row].takeUnless { whiteIsBlank && it == WHITE_ARGB })
+        triangle(left + gridWidth * cell, cy, false, edges.right[row].takeUnless { whiteIsBlank && it == WHITE_ARGB })
     }
 }
 
