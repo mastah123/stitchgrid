@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.60.3] - 2026-12-27
+
+### Fixed
+- Bracelets whose knot types were set in 1.60.0 or 1.60.1 kept the first palette color from being removed. Knot types are now never counted as using a color, and are cleaned of their old color number when a color is removed.
+
 ## [1.60.2] - 2026-12-27
 
 ### Fixed

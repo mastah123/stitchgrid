@@ -18,6 +18,9 @@ object BraceletKinds {
         KnotKind.BF -> PartialKind.QUARTER_BOTTOM_RIGHT
     }
 
+    /** True for a stored knot type (as opposed to a half or quarter stitch someone drew). */
+    fun isKnotType(p: PartialStitch): Boolean = kindOf(p.kind) != null
+
     private fun kindOf(partial: PartialKind): KnotKind? = KnotKind.entries.firstOrNull { marker(it) == partial }
 
     private fun exists(width: Int, height: Int, x: Int, y: Int): Boolean =

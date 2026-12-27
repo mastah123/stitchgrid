@@ -1,5 +1,6 @@
 package com.example.stitchgrid.domain.editor
 
+import com.example.stitchgrid.domain.BraceletKinds
 import com.example.stitchgrid.domain.Backstitch
 import com.example.stitchgrid.domain.PaletteColor
 import com.example.stitchgrid.domain.PartialKind
@@ -353,10 +354,12 @@ class PatternEditor(pattern: Pattern, initialCells: ShortArray = pattern.cells) 
         revision++
     }
 
+    private fun isKnotTypeOnBracelet(p: PartialStitch): Boolean = shape == PatternShape.BRACELET && BraceletKinds.isKnotType(p)
+
     fun isColorUsed(index: Int): Boolean {
         val value = (index + 1).toShort()
         return cells.any { it == value } ||
-            partials.any { it.colorIndex == index } ||
+            partials.any { it.colorIndex == index && !isKnotTypeOnBracelet(it) } ||
             backstitches.any { it.colorIndex == index }
     }
 
@@ -371,7 +374,14 @@ class PatternEditor(pattern: Pattern, initialCells: ShortArray = pattern.cells) 
         for (i in cells.indices) {
             if (cells[i] > index + 1) cells[i] = (cells[i] - 1).toShort()
         }
-        partials = partials.map { if (it.colorIndex > index) it.copy(colorIndex = it.colorIndex - 1) else it }
+        partials = partials.map {
+            when {
+                // A knot type holds no color (older versions stored color 1 in it).
+                isKnotTypeOnBracelet(it) -> it.copy(colorIndex = BraceletKinds.NO_COLOR)
+                it.colorIndex > index -> it.copy(colorIndex = it.colorIndex - 1)
+                else -> it
+            }
+        }
         backstitches = backstitches.map { if (it.colorIndex > index) it.copy(colorIndex = it.colorIndex - 1) else it }
         palette = palette.filterIndexed { i, _ -> i != index }
         history.clear()
