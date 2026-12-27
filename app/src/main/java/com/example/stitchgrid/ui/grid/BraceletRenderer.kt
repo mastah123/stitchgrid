@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import com.example.stitchgrid.domain.BraceletTriangles
 import com.example.stitchgrid.domain.ColorMath
 import com.example.stitchgrid.domain.export.KnotChart
 import com.example.stitchgrid.domain.export.KnotEdges
@@ -61,6 +62,7 @@ fun DrawScope.drawBraceletGrid(
     colors: GridColors,
     chart: KnotChart?,
     pinned: Set<Int>,
+    triangles: Map<Int, Int> = emptyMap(),
 ) {
     val cell = viewport.cellPx
     val ox = viewport.offset.x
@@ -78,7 +80,7 @@ fun DrawScope.drawBraceletGrid(
     val usable = chart != null && chart.rows == gridHeight && chart.strings == 2 * gridWidth
 
     if (usable && chart != null) {
-        drawStrip(chart, cells, ox + (gridWidth + 0.5f + BRACELET_STRIP_GAP) * cell, oy, cell, gridWidth, colors, visuals)
+        drawStrip(chart, cells, ox + (gridWidth + 0.5f + BRACELET_STRIP_GAP) * cell, oy, cell, gridWidth, colors, visuals, triangles)
         drawBands(chart, ox, oy, cell, padTop, colors)
         drawTags(chart, ox, top, oy, cell, padTop, pinned, colors)
     } else if (showGrid && cell >= 6f) {
@@ -134,6 +136,7 @@ private fun DrawScope.drawStrip(
     gridWidth: Int,
     colors: GridColors,
     visuals: PaletteVisuals,
+    triangles: Map<Int, Int>,
 ) {
     // Blank knots are left out. A string that is white in the chart is blank too, unless the palette has white.
     val whiteIsBlank = visuals.colors.none { (it.toArgb() or OPAQUE) == WHITE_ARGB }
@@ -169,8 +172,8 @@ private fun DrawScope.drawStrip(
     }
     for (row in 1 until chart.rows step 2) {
         val cy = top + (row * 0.5f + 0.5f) * cell
-        triangle(left, cy, true, edges.left[row].takeUnless { whiteIsBlank && it == WHITE_ARGB })
-        triangle(left + gridWidth * cell, cy, false, edges.right[row].takeUnless { whiteIsBlank && it == WHITE_ARGB })
+        triangle(left, cy, true, triangles[BraceletTriangles.key(row, false)] ?: edges.left[row].takeUnless { whiteIsBlank && it == WHITE_ARGB })
+        triangle(left + gridWidth * cell, cy, false, triangles[BraceletTriangles.key(row, true)] ?: edges.right[row].takeUnless { whiteIsBlank && it == WHITE_ARGB })
     }
 }
 

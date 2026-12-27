@@ -1,6 +1,7 @@
 package com.example.stitchgrid.domain.library
 
 import com.example.stitchgrid.domain.BraceletStrip
+import com.example.stitchgrid.domain.BraceletTriangles
 import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.export.KnotChartBuilder
 import com.example.stitchgrid.domain.export.KnotEdges
@@ -27,6 +28,7 @@ object BraceletThumbnail {
                 break
             }
         }
+        val triangles = BraceletTriangles.colors(pattern.visiblePartials, w, pattern.palette.map { it.argb or OPAQUE })
         val out = IntArray(width * height)
         for (py in 0 until height) {
             for (px in 0 until width) {
@@ -39,6 +41,11 @@ object BraceletThumbnail {
                     continue
                 }
                 val edge = BraceletStrip.edgeAt(sx, sy, w, rows) ?: continue
+                val own = triangles[BraceletTriangles.key(edge.first, edge.second)]
+                if (own != null) {
+                    out[py * width + px] = own
+                    continue
+                }
                 val color = edges?.let { if (edge.second) it.right[edge.first] else it.left[edge.first] }
                 if (color != null && !(whiteIsBlank && color == WHITE)) out[py * width + px] = color
             }

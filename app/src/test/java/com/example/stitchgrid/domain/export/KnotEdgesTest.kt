@@ -17,8 +17,5 @@ class KnotEdgesTest {
         assertEquals(10, edges.left[0])
         assertEquals(20, edges.left[1])
         assertEquals(30, edges.right[1])
-        // After the swaps the strings stand B A D C, so string B shows at the left and C at the right of row 1.
-        assertEquals(1, edges.leftString[1])
-        assertEquals(2, edges.rightString[1])
     }
 }

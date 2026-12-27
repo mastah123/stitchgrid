@@ -22,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.example.stitchgrid.R
+import com.example.stitchgrid.domain.BraceletTriangles
 import com.example.stitchgrid.ui.grid.Viewport
 import com.example.stitchgrid.ui.grid.drawBackstitches
 import com.example.stitchgrid.ui.grid.drawGridNumbers
@@ -134,7 +135,7 @@ fun TrackCanvas(
             },
     ) {
         if (bracelet) {
-            drawBraceletGrid(viewport, state.width, state.height, state.cells, visuals, true, colors, chart, emptySet())
+            drawBraceletGrid(viewport, state.width, state.height, state.cells, visuals, true, colors, chart, emptySet(), BraceletTriangles.colors(state.partials, state.width, state.palette.map { it.argb }))
             drawBraceletTracking(viewport, state, chart != null, colors)
         } else {
             drawPatternGrid(viewport, state.width, state.height, state.cells, visuals, showGrid = true, colors = colors)

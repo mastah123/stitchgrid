@@ -805,3 +805,10 @@ Test on a real device or emulator, in both light and dark mode.
 
 - [ ] Bracelet: select a palette color and tap an edge triangle of the diamonds: that outer string gets the color, the triangle and the knots it feeds change; Undo reverts it.
 - [ ] The bottom bar of a bracelet shows only pencil, eraser and picker; other crafts still show line, area and layers.
+
+## 1.59.1 One triangle at a time
+
+- [ ] Select a color, tap one edge triangle: only that triangle changes; the string, knots and other triangles stay. Undo reverts it.
+- [ ] With the eraser, tap a changed triangle: it shows its string's color again.
+- [ ] Leave and reopen the bracelet: the triangle colors are still there; the tracker and the library thumbnail show them.
+- [ ] Tapping a string tag still changes the whole string and its knots.

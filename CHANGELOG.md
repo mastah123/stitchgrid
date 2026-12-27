@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.59.1] - 2026-12-27
+
+### Changed
+- An edge triangle is edited on its own: tapping one gives only that triangle the selected color; the string, the knots and the other triangles stay. Tapping a triangle with the eraser gives it back the color of its string. The color is saved with the pattern (as a quarter stitch, which a bracelet does not otherwise use) and shows in the editor, the tracker and the library thumbnail. The string tags still change a whole string.
+
 ## [1.59.0] - 2026-12-27
 
 ### Added

@@ -19,9 +19,9 @@ import com.example.stitchgrid.domain.capabilities
 import com.example.stitchgrid.domain.PartialKind
 import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.PatternShape
+import com.example.stitchgrid.domain.BraceletTriangles
 import com.example.stitchgrid.domain.export.KnotChart
 import com.example.stitchgrid.domain.export.KnotChartBuilder
-import com.example.stitchgrid.domain.export.KnotEdges
 import com.example.stitchgrid.domain.export.KnotProblem
 import com.example.stitchgrid.domain.export.KnotResult
 import com.example.stitchgrid.domain.export.KnotStyle
@@ -663,12 +663,22 @@ class EditorViewModel(
      * picture: every knot that gets its color from this string, through the knots as they are tied, changes to
      * the new color, as one undoable edit. All strings are then kept at their colors, so none of them moves.
      */
-    /** Sets the color of the outer string that shows as the edge triangle of [row], on the right side or the left. */
+    /**
+     * Colors only the edge triangle of [row] (on the right side or the left) with the selected color, or, with the
+     * eraser, gives it back the color of its string. One undoable edit; the string and the knots stay as they are.
+     */
     fun setKnotEdge(row: Int, right: Boolean) {
-        val chart = knotChart ?: return
-        if (row !in 0 until chart.rows) return
-        val edges = KnotEdges.of(chart)
-        setKnotString(if (right) edges.rightString[row] else edges.leftString[row])
+        val e = active() ?: return
+        if (!canEdit()) return
+        if (row !in 0 until e.height) return
+        val erase = tool == Tool.ERASER
+        if (!erase && selectedColor !in e.palette.indices) {
+            messageChannel.trySend(EditorMessage.NO_COLOR)
+            return
+        }
+        val next = BraceletTriangles.with(e.partials, e.width, row, right, if (erase) null else selectedColor, activeLayer)
+        if (e.commit(emptyMap(), newPartials = next)) requestSave()
+        publish()
     }
 
     fun setKnotString(index: Int) {
