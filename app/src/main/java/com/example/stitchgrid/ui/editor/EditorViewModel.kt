@@ -658,18 +658,23 @@ class EditorViewModel(
     }
 
     /**
-     * Sets the start color of string [index] to the next palette color. The strings are the source of the
+     * Sets the start color of string [index] to the selected palette color. The strings are the source of the
      * picture: every knot that gets its color from this string, through the knots as they are tied, changes to
      * the new color, as one undoable edit. All strings are then kept at their colors, so none of them moves.
      */
-    fun cycleKnotString(index: Int) {
+    fun setKnotString(index: Int) {
         val e = active() ?: return
         if (!canEdit()) return
         val chart = knotChart ?: return
         val argbs = e.palette.map { it.argb }
-        if (argbs.isEmpty() || index !in chart.stringColors.indices) return
+        if (index !in chart.stringColors.indices) return
+        if (selectedColor !in argbs.indices) {
+            messageChannel.trySend(EditorMessage.NO_COLOR)
+            return
+        }
         val colors = chart.stringColors.copyOf()
-        colors[index] = argbs[(argbs.indexOf(colors[index]) + 1) % argbs.size]
+        if (colors[index] == argbs[selectedColor]) return
+        colors[index] = argbs[selectedColor]
         val shown = chart.shownWith(colors)
         val changes = HashMap<Int, Short>()
         for ((i, k) in chart.knots.withIndex()) {

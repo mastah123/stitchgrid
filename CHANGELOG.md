@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.58.1] - 2026-12-27
+
+### Changed
+- Tapping a string tag in the editor now gives the string the color selected in the palette, instead of cycling through colors. With no color selected a message asks to pick one.
+
 ## [1.58.0] - 2026-12-27
 
 ### Changed

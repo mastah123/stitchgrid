@@ -297,7 +297,7 @@ private fun EditorBody(
                 onStrokeEnd = viewModel::endStroke,
                 onStrokeCancel = viewModel::cancelStroke,
                 onLongPress = viewModel::pickColorAt,
-                onKnotString = viewModel::cycleKnotString,
+                onKnotString = viewModel::setKnotString,
                 modifier = Modifier.fillMaxSize(),
             )
             ColorStrip(

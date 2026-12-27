@@ -795,3 +795,8 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] A, B and C keep their colors when D changes.
 - [ ] Undo reverts the change of the knots; Redo applies it again.
 - [ ] Drawing a knot afterwards still works.
+
+## 1.58.1 String gets the selected color
+
+- [ ] Select a palette color, tap a string tag: that string gets exactly that color and the knots it feeds change. Select another color and tap again: it follows.
+- [ ] Tapping a string that already has the selected color changes nothing. Undo/Redo still work.
