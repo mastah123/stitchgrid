@@ -81,6 +81,17 @@ class KnotChartTest {
     }
 
     @Test
+    fun `a knot type set by hand is kept`() {
+        val cells = ShortArray(2 * 4) { 1 }
+        val chart = ok(KnotChartBuilder.build(cells, 2, 4, KnotStyle.NORMAL, emptyMap(), mapOf(1 * 2 + 0 to KnotKind.FB), ::argbOf))
+        val knot = chart.knots.first { it.row == 1 }
+        assertEquals(KnotKind.FB, knot.kind)
+        assertConsistent(chart)
+        val alpha = KnotChartBuilder.build(cells, 2, 4, KnotStyle.ALPHA, emptyMap(), mapOf(0 to KnotKind.FB), ::argbOf)
+        assertTrue(alpha is KnotResult.Failed)
+    }
+
+    @Test
     fun `too many colors and big patterns are refused`() {
         val many = KnotChartBuilder.build(ShortArray(14) { (it + 1).toShort() }, 7, 2, KnotStyle.ALPHA) { 0xFF000000.toInt() + it }
         assertEquals(KnotProblem.TooManyColors(13), (many as KnotResult.Failed).problem)

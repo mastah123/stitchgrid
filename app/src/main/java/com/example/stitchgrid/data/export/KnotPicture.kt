@@ -8,6 +8,7 @@ import android.graphics.Typeface
 import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.export.ExportOptions
 import com.example.stitchgrid.domain.export.KnotChart
+import com.example.stitchgrid.domain.BraceletKinds
 import com.example.stitchgrid.domain.export.KnotChartBuilder
 import com.example.stitchgrid.domain.export.KnotInstructions
 import com.example.stitchgrid.domain.export.KnotKind
@@ -24,7 +25,10 @@ object KnotPicture {
 
     /** The chart for [pattern], or the reason there is none. */
     fun build(pattern: Pattern, style: KnotStyle, pins: Map<Int, Int> = emptyMap()): KnotResult =
-        KnotChartBuilder.build(pattern.cells, pattern.width, pattern.height, style, pins) { value ->
+        KnotChartBuilder.build(
+            pattern.cells, pattern.width, pattern.height, style, pins,
+            BraceletKinds.pins(pattern.visiblePartials, pattern.width, pattern.height),
+        ) { value ->
             if (value.toInt() == 0) Color.WHITE else pattern.palette[value - 1].argb
         }
 

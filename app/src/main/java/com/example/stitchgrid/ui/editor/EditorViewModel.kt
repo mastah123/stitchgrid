@@ -19,7 +19,9 @@ import com.example.stitchgrid.domain.capabilities
 import com.example.stitchgrid.domain.PartialKind
 import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.PatternShape
+import com.example.stitchgrid.domain.BraceletKinds
 import com.example.stitchgrid.domain.BraceletTriangles
+import com.example.stitchgrid.domain.export.KnotKind
 import com.example.stitchgrid.domain.export.KnotChart
 import com.example.stitchgrid.domain.export.KnotChartBuilder
 import com.example.stitchgrid.domain.export.KnotProblem
@@ -36,6 +38,7 @@ import com.example.stitchgrid.domain.editor.Tool
 import com.example.stitchgrid.domain.settings.AppSettings
 import com.example.stitchgrid.domain.settings.StartTool
 import com.example.stitchgrid.ui.grid.GridTouch
+import com.example.stitchgrid.ui.grid.braceletKnots
 import com.example.stitchgrid.domain.editor.Brush
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -70,6 +73,9 @@ class EditorViewModel(
     /** All layers, bottom first. The cells of the active one are stale: the editor holds them. */
     private var layers: List<Layer> = emptyList()
     private var knotChart: KnotChart? = null
+
+    /** The knot type chosen in the arrow row of a bracelet; null when the pencil or eraser is used. */
+    private var knotArrow: KnotKind? = null
     private var knotPins: Map<Int, Int> = emptyMap()
     private var knotJob: Job? = null
     private var knotKey: Triple<Int, Int, Map<Int, Int>>? = null
@@ -157,11 +163,13 @@ class EditorViewModel(
         if (!newTool.isSelect) selection?.deselect()
         if (newTool == Tool.EYEDROPPER && tool != Tool.EYEDROPPER) toolBeforePicker = tool
         tool = newTool
+        knotArrow = null
         publish()
     }
 
     fun selectColor(index: Int) {
         selectedColor = index
+        knotArrow = null
         toolActive = true
         if (tool == Tool.ERASER || tool == Tool.EYEDROPPER) tool = Tool.PENCIL
         publish()
@@ -248,6 +256,10 @@ class EditorViewModel(
 
     fun beginStroke(touch: GridTouch) {
         val e = active() ?: return
+        if (knotArrow != null && shape == PatternShape.BRACELET) {
+            setKnotKind(touch.x, touch.y)
+            return
+        }
         if (!tool.isSelect && tool != Tool.EYEDROPPER && !canEdit()) return
         val x = touch.x
         val y = touch.y
@@ -632,7 +644,8 @@ class EditorViewModel(
     private fun scheduleKnotChart(e: PatternEditor) {
         val cells = displayCells(e).copyOf()
         val palette = e.palette
-        val key = Triple(cells.contentHashCode(), palette.hashCode() * 31 + e.width * 1000 + e.height, knotPins)
+        val kindPins = BraceletKinds.pins(Layers.visiblePartials(e.partials, layers), e.width, e.height)
+        val key = Triple(cells.contentHashCode(), (palette.hashCode() * 31 + e.width * 1000 + e.height) * 31 + kindPins.hashCode(), knotPins)
         if (key == knotKey) return
         knotJob?.cancel()
         val width = e.width
@@ -643,7 +656,7 @@ class EditorViewModel(
             val chart = withContext(Dispatchers.Default) {
                 var result: KnotResult = KnotResult.Failed(KnotProblem.Empty)
                 for (style in KnotStyle.entries) {
-                    result = KnotChartBuilder.build(cells, width, height, style, pins) { v ->
+                    result = KnotChartBuilder.build(cells, width, height, style, pins, kindPins) { v ->
                         if (v.toInt() == 0) WHITE else palette[v - 1].argb
                     }
                     if (result is KnotResult.Ok) break
@@ -684,6 +697,46 @@ class EditorViewModel(
         }
         val next = BraceletTriangles.with(e.partials, e.width, row, right, if (erase) null else selectedColor, activeLayer)
         if (e.commit(emptyMap(), newPartials = next)) requestSave()
+        publish()
+    }
+
+    /** Chooses one of the four knot types for the arrow row, or switches it off when it is chosen again. */
+    fun selectKnotArrow(kind: KnotKind) {
+        knotArrow = if (knotArrow == kind) null else kind
+        toolActive = true
+        publish()
+    }
+
+    /**
+     * Ties the knot at ([x], [y]) as the chosen arrow says. The strings and the other knots stay, so the colors
+     * of this knot and of every knot the changed route reaches are worked out again: one undoable edit. The type
+     * is also stored, so the chart keeps it.
+     */
+    private fun setKnotKind(x: Int, y: Int) {
+        val e = active() ?: return
+        if (!canEdit()) return
+        val chart = knotChart ?: return
+        val kind = knotArrow ?: return
+        if (y !in 0 until e.height || x !in 0 until braceletKnots(e.width, y)) return
+        val slot = if (y % 2 == 0) 2 * x else 2 * x + 1
+        val index = chart.knots.indexOfFirst { it.row == y && it.slot == slot }
+        if (index < 0) return
+        val argbs = e.palette.map { it.argb }
+        val shown = chart.shownWith(chart.stringColors) { if (it == index) kind else chart.knots[it].kind }
+        val changes = HashMap<Int, Short>()
+        for ((i, k) in chart.knots.withIndex()) {
+            val kx = if (k.row % 2 == 0) k.slot / 2 else (k.slot - 1) / 2
+            changes[k.row * e.width + kx] = (argbs.indexOf(shown[i]) + 1).toShort()
+        }
+        val next = BraceletKinds.with(e.partials, x, y, kind, activeLayer)
+        knotPins = chart.stringColors.indices.associateWith { chart.stringColors[it] }
+        if (!e.commit(changes, newPartials = next)) return
+        // Show the new chart at once, so that the next touch works on it and not on the old one.
+        knotChart = KnotChart(
+            chart.strings, chart.rows, if (kind.swaps) chart.style else KnotStyle.NORMAL, chart.stringColors,
+            chart.knots.mapIndexed { i, k -> KnotChart.Knot(k.row, k.slot, shown[i], if (i == index) kind else k.kind) },
+        )
+        requestSave()
         publish()
     }
 
@@ -750,6 +803,7 @@ class EditorViewModel(
                 shape = shape,
                 knotChart = knotChart,
                 knotPinned = emptySet(),
+                knotArrow = knotArrow,
                 layers = layers.mapIndexed { i, l ->
                     LayerInfo(
                         l.name,

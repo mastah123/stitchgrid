@@ -34,17 +34,18 @@ class KnotChart(
      * The color every knot (in the order of [knots]) shows when the strings start with [colors] and the knots
      * are tied as they are in this chart.
      */
-    fun shownWith(colors: IntArray): IntArray {
+    fun shownWith(colors: IntArray, kindAt: (Int) -> KnotKind = { knots[it].kind }): IntArray {
         val slots = IntArray(strings) { it }
         return IntArray(knots.size) { i ->
             val k = knots[i]
+            val kind = kindAt(i)
             val left = slots[k.slot]
             val right = slots[k.slot + 1]
-            if (k.kind.swaps) {
+            if (kind.swaps) {
                 slots[k.slot] = right
                 slots[k.slot + 1] = left
             }
-            if (k.kind.showsLeft) colors[left] else colors[right]
+            if (kind.showsLeft) colors[left] else colors[right]
         }
     }
 
@@ -91,6 +92,20 @@ object KnotChartBuilder {
         style: KnotStyle,
         pins: Map<Int, Int>,
         argbOf: (Short) -> Int,
+    ): KnotResult = build(cells, width, height, style, pins, emptyMap(), argbOf)
+
+    /**
+     * As above, with the type of some knots set by hand: [kindPins] gives it by cell number (row * width + column).
+     * Only the normal style can do that, so the alpha style fails when there are any.
+     */
+    fun build(
+        cells: ShortArray,
+        width: Int,
+        height: Int,
+        style: KnotStyle,
+        pins: Map<Int, Int>,
+        kindPins: Map<Int, KnotKind>,
+        argbOf: (Short) -> Int,
     ): KnotResult {
         if (width < 1 || height < 1 || cells.all { it == 0.toShort() }) return KnotResult.Failed(KnotProblem.Empty)
         if (width > MAX_WIDTH || height > MAX_ROWS) return KnotResult.Failed(KnotProblem.TooBig)
@@ -99,6 +114,7 @@ object KnotChartBuilder {
         val rowOf = ArrayList<Int>()
         val slotOf = ArrayList<Int>()
         val wanted = ArrayList<Int>()
+        val fixed = ArrayList<KnotKind?>()
         val colors = ArrayList<Int>()
         for (y in 0 until height) {
             val count = if (y % 2 == 0) width else width - 1
@@ -108,6 +124,7 @@ object KnotChartBuilder {
                 rowOf.add(y)
                 slotOf.add(2 * k + y % 2)
                 wanted.add(colors.indexOf(argb))
+                fixed.add(kindPins[y * width + k])
             }
         }
         if (colors.size > MAX_COLORS) return KnotResult.Failed(KnotProblem.TooManyColors(colors.size))
@@ -124,11 +141,12 @@ object KnotChartBuilder {
         val kinds: Array<KnotKind>
         val start: IntArray
         if (style == KnotStyle.ALPHA) {
+            if (fixed.any { it != null }) return KnotResult.Failed(KnotProblem.CannotBeKnotted)
             val found = alpha(strings, slotOf, wanted, drawColors, pinned) ?: return KnotResult.Failed(KnotProblem.CannotBeKnotted)
             kinds = found.first
             start = found.second
         } else {
-            val found = normal(strings, slotOf, wanted, pinned) ?: return KnotResult.Failed(KnotProblem.CannotBeKnotted)
+            val found = normal(strings, slotOf, wanted, pinned, fixed) ?: return KnotResult.Failed(KnotProblem.CannotBeKnotted)
             kinds = found.first
             start = found.second
         }
@@ -239,7 +257,13 @@ object KnotChartBuilder {
 
     // ---- Normal: knots may also leave the strings in place, so a search decides each knot in turn. ----
 
-    private fun normal(strings: Int, slotOf: List<Int>, wanted: List<Int>, pinned: IntArray): Pair<Array<KnotKind>, IntArray>? {
+    private fun normal(
+        strings: Int,
+        slotOf: List<Int>,
+        wanted: List<Int>,
+        pinned: IntArray,
+        fixed: List<KnotKind?>,
+    ): Pair<Array<KnotKind>, IntArray>? {
         val n = slotOf.size
         val slots = IntArray(strings) { it }
         val color = pinned.copyOf()
@@ -269,6 +293,7 @@ object KnotChartBuilder {
             val d = wanted[i]
             val out = ArrayList<Int>()
             fun add(kind: KnotKind, assign: Int) {
+                if (fixed[i] != null && fixed[i] != kind) return
                 out.add(kind.ordinal * 64 + assign + 1)
             }
             val leftOk = color[a] == d

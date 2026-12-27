@@ -1,5 +1,6 @@
 package com.example.stitchgrid.domain.library
 
+import com.example.stitchgrid.domain.BraceletKinds
 import com.example.stitchgrid.domain.BraceletStrip
 import com.example.stitchgrid.domain.BraceletTriangles
 import com.example.stitchgrid.domain.Pattern
@@ -22,7 +23,7 @@ object BraceletThumbnail {
         val whiteIsBlank = pattern.palette.none { (it.argb or OPAQUE) == WHITE }
         var edges: KnotEdges? = null
         for (style in KnotStyle.entries) {
-            val result = KnotChartBuilder.build(pattern.cells, w, rows, style, argbOf)
+            val result = KnotChartBuilder.build(pattern.cells, w, rows, style, emptyMap(), BraceletKinds.pins(pattern.visiblePartials, w, rows), argbOf)
             if (result is KnotResult.Ok) {
                 edges = KnotEdges.of(result.chart)
                 break

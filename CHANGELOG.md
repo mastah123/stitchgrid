@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.60.0] - 2026-12-27
+
+### Added
+- Bracelet editor: an arrow row above the toolbar with the four knot types (forward, backward, forward-backward, backward-forward). Choose one and touch a knot to tie it that way. The strings and the other knots stay, so the colors of that knot and of the knots the changed route reaches are worked out again, as one undoable edit. The type is saved with the pattern (as a half or quarter stitch, which a bracelet does not otherwise use) and the knot chart, the export, the tracker and the thumbnail keep it. Touch the arrow again to go back to the pencil.
+
 ## [1.59.2] - 2026-12-27
 
 ### Changed

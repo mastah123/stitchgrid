@@ -9,6 +9,7 @@ import com.example.stitchgrid.domain.PartialKind
 import androidx.compose.ui.graphics.ImageBitmap
 import com.example.stitchgrid.domain.PatternShape
 import com.example.stitchgrid.domain.export.KnotChart
+import com.example.stitchgrid.domain.export.KnotKind
 import com.example.stitchgrid.domain.reference.ReferenceSettings
 import com.example.stitchgrid.domain.PartialStitch
 import com.example.stitchgrid.domain.editor.MirrorMode
@@ -62,6 +63,8 @@ data class EditorUiState(
     val knotChart: KnotChart? = null,
     /** Strings whose start color is fixed. */
     val knotPinned: Set<Int> = emptySet(),
+    /** The knot type chosen in the arrow row of a bracelet, or null when the pencil or eraser is used. */
+    val knotArrow: KnotKind? = null,
     /** The layers, bottom first, and which one is edited. */
     val layers: List<LayerInfo> = emptyList(),
     val activeLayer: Int = 0,

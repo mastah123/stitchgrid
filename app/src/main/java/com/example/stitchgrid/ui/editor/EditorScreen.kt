@@ -312,6 +312,13 @@ private fun EditorBody(
                 onColor = onAddColor,
                 modifier = Modifier.align(Alignment.TopCenter),
             )
+            if (state.shape == PatternShape.BRACELET) {
+                BraceletArrows(
+                    selected = state.knotArrow,
+                    onSelect = viewModel::selectKnotArrow,
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp),
+                )
+            }
             ToolOptions(
                 state = state,
                 onTool = viewModel::selectTool,

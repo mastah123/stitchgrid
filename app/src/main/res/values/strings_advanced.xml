@@ -62,6 +62,10 @@
     <string name="menu_long_press_pick">Long-press color pick</string>
     <string name="assistant_grid_label">Assistant grid: %1$s</string>
     <string name="assistant_grid_value">every %1$d</string>
+    <string name="knot_forward">Forward</string>
+    <string name="knot_backward">Backward</string>
+    <string name="knot_forward_backward">Fwd-back</string>
+    <string name="knot_backward_forward">Back-fwd</string>
     <string name="message_no_color">Pick a color first</string>
     <string name="menu_group_pattern">Pattern</string>
     <string name="menu_group_draw">Drawing</string>
