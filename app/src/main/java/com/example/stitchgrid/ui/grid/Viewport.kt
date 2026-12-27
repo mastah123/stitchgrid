@@ -159,6 +159,13 @@ class Viewport {
         return floor(fx * 2f).toInt().takeIf { it in 0 until strings }
     }
 
+    /** The odd row and side (true for the right) of the finished-look edge triangle at the touch, or null. */
+    fun edgeAt(px: Float, py: Float): Pair<Int, Boolean>? {
+        if (!brick || stripRows <= 0) return null
+        val sx = (px - offset.x) / cellPx - (stripWidth + 0.5f + BRACELET_STRIP_GAP)
+        return BraceletStrip.edgeAt(sx, (py - offset.y) / cellPx - padTop, stripWidth, stripRows)
+    }
+
     fun cellX(px: Float): Int = floor((px - offset.x) / cellPx).toInt()
 
     /** Describes a touch at canvas position ([px], [py]): its cell, nearest corner and exact position. */

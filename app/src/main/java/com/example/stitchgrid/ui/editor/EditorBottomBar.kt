@@ -46,6 +46,7 @@ fun EditorBottomBar(
     onWandWhole: (Boolean) -> Unit,
     onLayers: () -> Unit,
     modifier: Modifier = Modifier,
+    bracelet: Boolean = false,
 ) {
     val current = state.tool.group()
     Row(
@@ -60,9 +61,12 @@ fun EditorBottomBar(
         GroupButton(ToolGroup.DRAW, state, current, onTool, onDeselect)
         GroupButton(ToolGroup.ERASE, state, current, onTool, onDeselect)
         GroupButton(ToolGroup.PICK, state, current, onTool, onDeselect)
-        GroupButton(ToolGroup.SHAPE, state, current, onTool, onDeselect)
-        GroupButton(ToolGroup.AREA, state, current, onTool, onDeselect, onWandWhole)
-        LayersButton(onLayers)
+        // A bracelet has no lines, areas or layers: its knots come from the strings.
+        if (!bracelet) {
+            GroupButton(ToolGroup.SHAPE, state, current, onTool, onDeselect)
+            GroupButton(ToolGroup.AREA, state, current, onTool, onDeselect, onWandWhole)
+            LayersButton(onLayers)
+        }
     }
 }
 

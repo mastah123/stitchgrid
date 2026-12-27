@@ -21,6 +21,7 @@ import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.PatternShape
 import com.example.stitchgrid.domain.export.KnotChart
 import com.example.stitchgrid.domain.export.KnotChartBuilder
+import com.example.stitchgrid.domain.export.KnotEdges
 import com.example.stitchgrid.domain.export.KnotProblem
 import com.example.stitchgrid.domain.export.KnotResult
 import com.example.stitchgrid.domain.export.KnotStyle
@@ -662,6 +663,14 @@ class EditorViewModel(
      * picture: every knot that gets its color from this string, through the knots as they are tied, changes to
      * the new color, as one undoable edit. All strings are then kept at their colors, so none of them moves.
      */
+    /** Sets the color of the outer string that shows as the edge triangle of [row], on the right side or the left. */
+    fun setKnotEdge(row: Int, right: Boolean) {
+        val chart = knotChart ?: return
+        if (row !in 0 until chart.rows) return
+        val edges = KnotEdges.of(chart)
+        setKnotString(if (right) edges.rightString[row] else edges.leftString[row])
+    }
+
     fun setKnotString(index: Int) {
         val e = active() ?: return
         if (!canEdit()) return

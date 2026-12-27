@@ -298,6 +298,7 @@ private fun EditorBody(
                 onStrokeCancel = viewModel::cancelStroke,
                 onLongPress = viewModel::pickColorAt,
                 onKnotString = viewModel::setKnotString,
+                onKnotEdge = viewModel::setKnotEdge,
                 modifier = Modifier.fillMaxSize(),
             )
             ColorStrip(
@@ -327,6 +328,7 @@ private fun EditorBody(
             onDeselect = viewModel::deselectTool,
             onWandWhole = viewModel::setWandWhole,
             onLayers = onLayers,
+            bracelet = state.shape == PatternShape.BRACELET,
         )
     }
 }

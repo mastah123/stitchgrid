@@ -60,6 +60,7 @@ fun GridCanvas(
     onStrokeCancel: () -> Unit,
     onLongPress: (GridTouch) -> Unit,
     onKnotString: (Int) -> Unit,
+    onKnotEdge: (Int, Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = rememberGridColors()
@@ -84,6 +85,7 @@ fun GridCanvas(
     val gridHeight by rememberUpdatedState(layoutHeight)
     val stringCount by rememberUpdatedState(if (bracelet) state.width * 2 else 0)
     val currentKnotString by rememberUpdatedState(onKnotString)
+    val currentKnotEdge by rememberUpdatedState(onKnotEdge)
     val toolActive by rememberUpdatedState(state.toolActive)
     val currentStart by rememberUpdatedState(onStrokeStart)
     val currentMove by rememberUpdatedState(onStrokeMove)
@@ -104,8 +106,10 @@ fun GridCanvas(
                     val down = awaitFirstDown(requireUnconsumed = false)
                     // A touch on a string tag above a bracelet fixes that string's start color.
                     val tag = viewport.tagAt(down.position.x, down.position.y, stringCount)
-                    if (tag != null) {
-                        currentKnotString(tag)
+                    // A touch on an edge triangle of the finished-look strip does the same for its outer string.
+                    val edge = if (tag == null) viewport.edgeAt(down.position.x, down.position.y) else null
+                    if (tag != null || edge != null) {
+                        if (tag != null) currentKnotString(tag) else if (edge != null) currentKnotEdge(edge.first, edge.second)
                         down.consume()
                         do {
                             val event = awaitPointerEvent()

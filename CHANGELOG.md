@@ -7,6 +7,14 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.59.0] - 2026-12-27
+
+### Added
+- The edge triangles beside a bracelet chart can be edited: tapping one gives the outer string it shows the selected palette color, like tapping its tag, and the knots that string feeds change with it.
+
+### Changed
+- On a bracelet the editor's bottom bar has no line, area-selection or layers buttons.
+
 ## [1.58.1] - 2026-12-27
 
 ### Changed

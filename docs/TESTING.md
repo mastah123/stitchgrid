@@ -800,3 +800,8 @@ Test on a real device or emulator, in both light and dark mode.
 
 - [ ] Select a palette color, tap a string tag: that string gets exactly that color and the knots it feeds change. Select another color and tap again: it follows.
 - [ ] Tapping a string that already has the selected color changes nothing. Undo/Redo still work.
+
+## 1.59.0 Edit the triangles, simpler bracelet toolbar
+
+- [ ] Bracelet: select a palette color and tap an edge triangle of the diamonds: that outer string gets the color, the triangle and the knots it feeds change; Undo reverts it.
+- [ ] The bottom bar of a bracelet shows only pencil, eraser and picker; other crafts still show line, area and layers.

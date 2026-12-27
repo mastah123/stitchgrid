@@ -54,6 +54,8 @@ class BraceletLayoutTest {
         val second = v.touchAt(left + 1.0f * cell, top + 1.0f * cell)
         assertEquals(0, second.x)
         assertEquals(1, second.y)
+        // An edge triangle is found by the edge lookup: row 1, left side.
+        assertEquals(1 to false, v.edgeAt(left + 0.05f * cell, top + 1.0f * cell))
         // An edge triangle is not a knot.
         assertEquals(-1, v.touchAt(left + 0.05f * cell, top + 1.0f * cell).y)
     }
