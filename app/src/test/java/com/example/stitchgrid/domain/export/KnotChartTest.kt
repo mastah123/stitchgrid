@@ -92,6 +92,14 @@ class KnotChartTest {
     }
 
     @Test
+    fun `a bare chart has all strings and knots in one color`() {
+        val chart = KnotChartBuilder.blank(3, 4, c)!!
+        assertEquals(6, chart.strings)
+        assertEquals(3 + 2 + 3 + 2, chart.knots.size)
+        assertTrue(chart.knots.all { it.argb == c })
+    }
+
+    @Test
     fun `too many colors and big patterns are refused`() {
         val many = KnotChartBuilder.build(ShortArray(14) { (it + 1).toShort() }, 7, 2, KnotStyle.ALPHA) { 0xFF000000.toInt() + it }
         assertEquals(KnotProblem.TooManyColors(13), (many as KnotResult.Failed).problem)

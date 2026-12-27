@@ -654,6 +654,8 @@ class EditorViewModel(
         knotJob = viewModelScope.launch {
             delay(KNOT_DELAY_MS)
             val chart = withContext(Dispatchers.Default) {
+                // Nothing drawn yet: show the bare chart, so that the strings and the finished look can be used.
+                if (cells.all { it.toInt() == 0 }) return@withContext KnotChartBuilder.blank(width, height, WHITE)
                 var result: KnotResult = KnotResult.Failed(KnotProblem.Empty)
                 for (style in KnotStyle.entries) {
                     result = KnotChartBuilder.build(cells, width, height, style, pins, kindPins) { v ->

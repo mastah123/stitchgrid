@@ -94,6 +94,17 @@ object KnotChartBuilder {
         argbOf: (Short) -> Int,
     ): KnotResult = build(cells, width, height, style, pins, emptyMap(), argbOf)
 
+    /** A chart of a drawing without any color yet: every string and knot in [argb], so that a new bracelet can be shown. */
+    fun blank(width: Int, height: Int, argb: Int): KnotChart? {
+        if (width < 1 || height < 1 || width > MAX_WIDTH || height > MAX_ROWS) return null
+        val knots = ArrayList<KnotChart.Knot>()
+        for (row in 0 until height) {
+            val count = if (row % 2 == 0) width else width - 1
+            for (x in 0 until count) knots.add(KnotChart.Knot(row, 2 * x + row % 2, argb, KnotKind.F))
+        }
+        return KnotChart(2 * width, height, KnotStyle.ALPHA, IntArray(2 * width) { argb }, knots)
+    }
+
     /**
      * As above, with the type of some knots set by hand: [kindPins] gives it by cell number (row * width + column).
      * Only the normal style can do that, so the alpha style fails when there are any.

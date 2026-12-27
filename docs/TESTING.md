@@ -839,3 +839,7 @@ Test on a real device or emulator, in both light and dark mode.
 
 - [ ] A bracelet whose arrows were set in an older version: menu, Remove unused colors: the first color goes too when only the arrows used it.
 - [ ] A red edge triangle you did not mean to keep: choose the eraser and tap the triangle: it shows its string's color again; the red is then unused and can be removed.
+
+## 1.60.4 New bracelet
+
+- [ ] Create a new bracelet: the chart with strings and arrows and the diamonds beside it show at once, all blank. Tap a string tag with a color selected: the knots it feeds get that color. The arrow row works too.

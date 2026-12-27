@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.60.4] - 2026-12-27
+
+### Fixed
+- A new, empty bracelet showed only a plain board. It now shows the bare knot chart (strings, arrows) and the finished-look diamonds beside it, so the strings and arrows can be used from the start.
+
 ## [1.60.3] - 2026-12-27
 
 ### Fixed
