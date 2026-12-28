@@ -34,7 +34,7 @@ fun ColumnScope.TrackMenuItems(state: TrackUiState, actions: TrackMenuActions, d
     }
     CheckItem(R.string.option_dim, settings.dimDone, run(actions.onDimDone))
     CheckItem(R.string.option_lock, state.locked, run(actions.onLock))
-    CheckItem(R.string.option_symbols, settings.showSymbols, run(actions.onSymbols))
+    if (!state.isBracelet) CheckItem(R.string.option_symbols, settings.showSymbols, run(actions.onSymbols))
     CheckItem(R.string.option_keep_awake, settings.keepScreenOn, run(actions.onKeepAwake))
     DropdownMenuItem(
         text = {
@@ -46,7 +46,7 @@ fun ColumnScope.TrackMenuItems(state: TrackUiState, actions: TrackMenuActions, d
     DropdownMenuItem(text = { Text(stringResource(R.string.action_fit)) }, onClick = run(actions.onFit))
     DropdownMenuItem(text = { Text(stringResource(R.string.track_reset)) }, enabled = state.doneCount > 0, onClick = run(actions.onReset))
     HorizontalDivider()
-    DropdownMenuItem(text = { Text(stringResource(R.string.action_preview)) }, onClick = run(actions.onPreview))
+    if (!state.isBracelet) DropdownMenuItem(text = { Text(stringResource(R.string.action_preview)) }, onClick = run(actions.onPreview))
     DropdownMenuItem(text = { Text(stringResource(R.string.menu_export)) }, onClick = run(actions.onExport))
     DropdownMenuItem(text = { Text(stringResource(R.string.action_details)) }, onClick = run(actions.onDetails))
 }

@@ -883,3 +883,8 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Track a bracelet: the current row is highlighted on the string chart and on the diamonds; the ticked knot has a stronger outline on both.
 - [ ] The bottom bar has the four arrows and the single check only; no row or column check.
 - [ ] Other patterns keep all check buttons.
+
+## 1.61.6 Bracelet tracker menu
+
+- [ ] Track a bracelet, open the menu: no Symbols and no Preview; the other items work.
+- [ ] Other patterns still show both.

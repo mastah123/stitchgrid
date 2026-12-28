@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.61.6] - 2026-12-28
+
+### Changed
+- The tracker menu of a bracelet no longer has Symbols and Preview.
+
 ## [1.61.5] - 2026-12-28
 
 ### Changed
