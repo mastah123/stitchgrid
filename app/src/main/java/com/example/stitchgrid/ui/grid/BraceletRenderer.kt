@@ -65,6 +65,7 @@ fun DrawScope.drawBraceletGrid(
     chart: KnotChart?,
     pinned: Set<Int>,
     triangles: Map<Int, Int> = emptyMap(),
+    arrowKnots: Set<Int> = emptySet(),
 ) {
     val cell = viewport.cellPx
     val ox = viewport.offset.x
@@ -119,6 +120,8 @@ fun DrawScope.drawBraceletGrid(
             drawCircle(color = colors.outline, radius = radius, center = center, style = Stroke(width = max(1.5f, cell * 0.05f)))
             if (arrowOf != null && arrow != null) {
                 val slot = if (row % 2 == 0) 2 * x else 2 * x + 1
+                // Only knots whose arrow was chosen by hand show one.
+                if (row * gridWidth + x !in arrowKnots) continue
                 val knot = arrowOf[row * 1000 + slot] ?: continue
                 val ink = if (ColorMath.isLight(fill.toArgb())) Color.Black else Color.White
                 drawKnotArrow(center, cell, knot.kind, arrow.style == KnotStyle.NORMAL, ink)

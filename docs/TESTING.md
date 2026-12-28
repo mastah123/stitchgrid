@@ -894,3 +894,9 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Import a picture as a bracelet chart: the Preview tab shows diamonds with the chart colors.
 - [ ] Details tab: only the Bracelet craft is listed. Create pattern still works.
 - [ ] Import as a normal picture: preview is squares and all crafts are listed.
+
+## 1.62.1 Arrows only when chosen
+
+- [ ] Import a bracelet chart from a picture, open it in the editor and the tracker: no arrows on the knots.
+- [ ] Choose an arrow with the arrow tool and tap a knot: that knot shows its arrow in the editor and the tracker; others stay plain.
+- [ ] Row hints in the tracker (e.g. AB / CD) are unchanged.

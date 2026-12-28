@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.62.1] - 2026-12-28
+
+### Changed
+- Bracelet knots show an arrow only where one was chosen with the arrow tool. Imported and drawn patterns no longer get computed arrows.
+
 ## [1.62.0] - 2026-12-28
 
 ### Changed
