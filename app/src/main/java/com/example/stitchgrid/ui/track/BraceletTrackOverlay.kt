@@ -19,8 +19,7 @@ private const val HIGHLIGHT_ALPHA = 0.35f
 
 /**
  * What tracking adds to a bracelet: done knots are marked on the chart and on the diamonds beside it (dimmed, or
- * with a check mark), while the current row and the ticked knot are only highlighted on the diamonds.
- * With [hasStrip] false (no knot chart) there are no diamonds, so the highlight goes on the board instead.
+ * with a check mark), while the current row and the ticked knot are highlighted on both.
  */
 fun DrawScope.drawBraceletTracking(viewport: Viewport, state: TrackUiState, hasStrip: Boolean, colors: GridColors) {
     val cell = viewport.cellPx
@@ -81,10 +80,12 @@ fun DrawScope.drawBraceletTracking(viewport: Viewport, state: TrackUiState, hasS
             val path = diamond(stripLeft + (state.lastX + 0.5f + shift) * cell, stripY)
             drawPath(path, colors.accent, style = Stroke(width = line * 2f, join = StrokeJoin.Round))
         }
-    } else {
-        val y = oy + (row + 0.5f) * cell
-        for (x in 0 until braceletKnots(state.width, row)) {
-            drawCircle(colors.accent, radius = cell * DONE_RADIUS, center = Offset(ox + (x + 0.5f + shift) * cell, y), style = Stroke(width = line))
-        }
+    }
+    // The chart gets the same highlight: the current row, and the ticked knot a little stronger.
+    val y = oy + (row + 0.5f) * cell
+    for (x in 0 until braceletKnots(state.width, row)) {
+        val center = Offset(ox + (x + 0.5f + shift) * cell, y)
+        drawCircle(colors.accent.copy(alpha = HIGHLIGHT_ALPHA), radius = cell * DONE_RADIUS, center = center)
+        drawCircle(colors.accent, radius = cell * DONE_RADIUS, center = center, style = Stroke(width = if (x == state.lastX) line * 2f else line))
     }
 }

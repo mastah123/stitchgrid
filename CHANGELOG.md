@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.61.5] - 2026-12-28
+
+### Changed
+- Tracking a bracelet: the current row and the ticked knot are highlighted on the string chart too, not only on the diamonds.
+- Tracking a bracelet: the row-done and column-done buttons are hidden.
+
 ## [1.61.4] - 2026-12-28
 
 ### Changed

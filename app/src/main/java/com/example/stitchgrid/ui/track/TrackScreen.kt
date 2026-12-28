@@ -204,6 +204,7 @@ private fun TrackBody(state: TrackUiState, viewModel: TrackViewModel, viewport: 
             onCheckCell = viewModel::checkCell,
             onCheckRow = viewModel::checkRow,
             onCheckColumn = viewModel::checkColumn,
+            bracelet = state.isBracelet,
         )
     }
 }

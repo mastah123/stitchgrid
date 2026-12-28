@@ -877,3 +877,9 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Bracelet, menu, Resize canvas: the preview shows diamonds like the finished strip, with colors; blank knots are faint.
 - [ ] Drag the frame edges and use the +/- buttons: the frame follows, and rows are added or removed as before. The size text matches.
 - [ ] Other patterns: the resize preview still shows squares.
+
+## 1.61.5 Bracelet tracking highlight
+
+- [ ] Track a bracelet: the current row is highlighted on the string chart and on the diamonds; the ticked knot has a stronger outline on both.
+- [ ] The bottom bar has the four arrows and the single check only; no row or column check.
+- [ ] Other patterns keep all check buttons.

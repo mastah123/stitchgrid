@@ -78,6 +78,7 @@ fun TrackBottomBar(
     onCheckRow: () -> Unit,
     onCheckColumn: () -> Unit,
     modifier: Modifier = Modifier,
+    bracelet: Boolean = false,
 ) {
     Row(
         modifier = modifier
@@ -93,8 +94,11 @@ fun TrackBottomBar(
         BarButton(painterResource(R.drawable.ic_arrow_left), R.string.column_left) { onColumn(-1) }
         BarButton(painterResource(R.drawable.ic_arrow_right), R.string.column_right) { onColumn(1) }
         BarButton(rememberVectorPainter(Icons.Default.Check), R.string.check_cell, onCheckCell)
-        BarButton(painterResource(R.drawable.ic_check_row), R.string.check_row, onCheckRow)
-        BarButton(painterResource(R.drawable.ic_check_column), R.string.check_column, onCheckColumn)
+        // A bracelet is ticked knot by knot.
+        if (!bracelet) {
+            BarButton(painterResource(R.drawable.ic_check_row), R.string.check_row, onCheckRow)
+            BarButton(painterResource(R.drawable.ic_check_column), R.string.check_column, onCheckColumn)
+        }
     }
 }
 
