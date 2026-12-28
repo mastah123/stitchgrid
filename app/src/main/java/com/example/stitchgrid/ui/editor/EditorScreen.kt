@@ -312,6 +312,11 @@ private fun EditorBody(
                 onColor = onAddColor,
                 modifier = Modifier.align(Alignment.TopCenter),
             )
+            BraceletArrows(
+                selected = state.knotArrow,
+                onSelect = viewModel::chooseKnotArrow,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp),
+            )
             ToolOptions(
                 state = state,
                 onTool = viewModel::selectTool,
@@ -330,7 +335,6 @@ private fun EditorBody(
             onLayers = onLayers,
             bracelet = state.shape == PatternShape.BRACELET,
             onArrowActivate = viewModel::activateKnotArrow,
-            onArrowChoose = viewModel::chooseKnotArrow,
             onArrowDeselect = viewModel::deselectKnotArrow,
         )
     }

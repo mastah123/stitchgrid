@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.61.2] - 2026-12-28
+
+### Changed
+- The bracelet arrow button has the small corner mark like the other tools, and the four arrows open as a horizontal bar above the toolbar.
+- A bracelet drops palette colors it does not use when it is opened.
+
 ## [1.61.1] - 2026-12-28
 
 ### Changed

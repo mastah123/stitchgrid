@@ -51,7 +51,6 @@ fun EditorBottomBar(
     modifier: Modifier = Modifier,
     bracelet: Boolean = false,
     onArrowActivate: () -> Unit = {},
-    onArrowChoose: (KnotKind) -> Unit = {},
     onArrowDeselect: () -> Unit = {},
 ) {
     val current = state.tool.group()
@@ -66,7 +65,7 @@ fun EditorBottomBar(
     ) {
         GroupButton(ToolGroup.DRAW, state, current, onTool, onDeselect, showMore = !bracelet)
         GroupButton(ToolGroup.ERASE, state, current, onTool, onDeselect, showMore = !bracelet)
-        if (bracelet) ArrowsButton(state.knotArrow, state.lastKnotArrow, onArrowActivate, onArrowChoose, onArrowDeselect)
+        if (bracelet) ArrowsButton(state.knotArrow, state.lastKnotArrow, onArrowActivate, onArrowDeselect)
         GroupButton(ToolGroup.PICK, state, current, onTool, onDeselect)
         // A bracelet has no lines, areas or layers: its knots come from the strings.
         if (!bracelet) {
@@ -86,10 +85,8 @@ private fun ArrowsButton(
     chosen: KnotKind?,
     last: KnotKind,
     onActivate: () -> Unit,
-    onChoose: (KnotKind) -> Unit,
     onDeselect: () -> Unit,
 ) {
-    var menuOpen by remember { mutableStateOf(false) }
     val description = stringResource(R.string.knot_arrows_button)
     val active = chosen != null
     Box(
@@ -98,12 +95,7 @@ private fun ArrowsButton(
             .clip(CircleShape)
             .background(if (active) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
             .clickable(role = Role.Button) {
-                if (active) {
-                    onDeselect()
-                } else {
-                    onActivate()
-                    menuOpen = true
-                }
+                if (active) onDeselect() else onActivate()
             }
             .semantics {
                 contentDescription = description
@@ -114,22 +106,15 @@ private fun ArrowsButton(
         CompositionLocalProvider(
             LocalContentColor provides if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
         ) { ArrowIcon(chosen ?: last) }
-        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-            for (kind in KnotKind.entries) {
-                val label = stringResource(kind.labelRes())
-                IconButton(
-                    onClick = {
-                        onChoose(kind)
-                        menuOpen = false
-                    },
-                    modifier = Modifier.size(48.dp).semantics { contentDescription = label },
-                    colors = if (chosen == kind) {
-                        IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-                    } else {
-                        IconButtonDefaults.iconButtonColors()
-                    },
-                ) { ArrowIcon(kind) }
+        val marker = MaterialTheme.colorScheme.onSurfaceVariant
+        Canvas(modifier = Modifier.align(Alignment.BottomEnd).padding(end = 6.dp, bottom = 6.dp).size(7.dp)) {
+            val path = Path().apply {
+                moveTo(size.width, 0f)
+                lineTo(size.width, size.height)
+                lineTo(0f, size.height)
+                close()
             }
+            drawPath(path, marker)
         }
     }
 }

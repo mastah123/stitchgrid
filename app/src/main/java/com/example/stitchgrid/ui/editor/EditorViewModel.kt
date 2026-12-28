@@ -414,13 +414,7 @@ class EditorViewModel(
     fun removeUnusedColors() {
         val e = active() ?: return
         if (!canEdit()) return
-        var removed = 0
-        for (index in e.palette.indices.reversed()) {
-            if (Layers.usesColor(layers, activeLayer, index) || !e.removeColor(index)) continue
-            afterColorRemoved(e, index)
-            removed++
-        }
-        if (removed == 0) {
+        if (dropUnusedColors(e) == 0) {
             messageChannel.trySend(EditorMessage.NOTHING_TO_CHANGE)
             return
         }
@@ -637,7 +631,19 @@ class EditorViewModel(
         next.drawLayer = activeLayer
         editor = next
         selection = SelectionController(next, selection?.clipboard)
+        if (pattern.shape == PatternShape.BRACELET) dropUnusedColors(next)
         if (selectedColor !in pattern.palette.indices) selectedColor = if (pattern.palette.isEmpty()) -1 else 0
+    }
+
+    /** A bracelet keeps only the colors it really uses. Returns how many were removed. */
+    private fun dropUnusedColors(e: PatternEditor): Int {
+        var removed = 0
+        for (index in e.palette.indices.reversed()) {
+            if (Layers.usesColor(layers, activeLayer, index) || !e.removeColor(index)) continue
+            afterColorRemoved(e, index)
+            removed++
+        }
+        return removed
     }
 
     /** Makes the knot chart of a bracelet in the background, a moment after the last change. */

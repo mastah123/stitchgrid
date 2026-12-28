@@ -860,3 +860,9 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Tap the lit arrow button: arrow mode ends. Tap it again: it starts with the last arrow you chose.
 - [ ] Choosing the pencil, eraser or picker ends arrow mode.
 - [ ] No frame around the string chart.
+
+## 1.61.2 Arrow bar and unused colors
+
+- [ ] Bracelet: the arrow button has a corner mark. Tap it: it lights up and a horizontal bar with the four arrows appears above the toolbar; the chosen arrow is highlighted.
+- [ ] Choose another arrow in the bar: the button shows it; tap a knot: it is tied that way. Tap the lit button: the bar goes away.
+- [ ] Open a bracelet whose palette has colors that are not used: they are gone from the palette.

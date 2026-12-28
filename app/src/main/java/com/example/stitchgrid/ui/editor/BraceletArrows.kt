@@ -2,6 +2,7 @@ package com.example.stitchgrid.ui.editor
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
+import androidx.compose.ui.res.stringResource
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -35,4 +36,24 @@ internal fun KnotKind.labelRes(): Int = when (this) {
     KnotKind.B -> R.string.knot_backward
     KnotKind.FB -> R.string.knot_forward_backward
     KnotKind.BF -> R.string.knot_backward_forward
+}
+
+/** The four arrows in a horizontal pill above the bar, like the options of a tool. */
+@Composable
+internal fun BraceletArrows(selected: KnotKind?, onSelect: (KnotKind) -> Unit, modifier: Modifier = Modifier) {
+    if (selected == null) return
+    androidx.compose.foundation.layout.Box(modifier = modifier) {
+        Pill {
+            for (kind in KnotKind.entries) {
+                PillOption(
+                    label = stringResource(kind.labelRes()),
+                    selected = kind == selected,
+                    onClick = { onSelect(kind) },
+                    icon = { ArrowIcon(kind) },
+                    iconSize = 32.dp,
+                    showLabel = false,
+                )
+            }
+        }
+    }
 }
