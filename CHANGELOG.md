@@ -7,6 +7,13 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.61.1] - 2026-12-28
+
+### Changed
+- The arrow button of the bracelet editor works like the tools: a tap selects it (with the last arrow, forward at first) and opens the four arrows to choose from, a tap while it is selected deselects it, and the pencil is not lit while arrow mode is on. The arrow row that floated above the toolbar is gone.
+- The bracelet pencil and eraser no longer show the "more tools" corner mark.
+- The frame around the string chart is no longer drawn (it stays on the plain board shown when there is no chart).
+
 ## [1.61.0] - 2026-12-28
 
 ### Changed

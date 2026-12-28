@@ -702,10 +702,28 @@ class EditorViewModel(
         publish()
     }
 
-    /** Chooses one of the four knot types for the arrow row, or switches it off when it is chosen again. */
-    fun selectKnotArrow(kind: KnotKind) {
-        knotArrow = if (knotArrow == kind) null else kind
+    /** The knot type that arrow mode starts with: the last one chosen, the forward knot at first. */
+    private var lastKnotArrow: KnotKind = KnotKind.F
+
+    /** Starts arrow mode with the last chosen knot type. */
+    fun activateKnotArrow() {
+        knotArrow = lastKnotArrow
         toolActive = true
+        publish()
+    }
+
+    /** Chooses one of the four knot types and starts arrow mode. */
+    fun chooseKnotArrow(kind: KnotKind) {
+        lastKnotArrow = kind
+        knotArrow = kind
+        toolActive = true
+        publish()
+    }
+
+    /** Ends arrow mode, like deselecting any tool. */
+    fun deselectKnotArrow() {
+        knotArrow = null
+        toolActive = false
         publish()
     }
 
@@ -806,6 +824,7 @@ class EditorViewModel(
                 knotChart = knotChart,
                 knotPinned = emptySet(),
                 knotArrow = knotArrow,
+                lastKnotArrow = lastKnotArrow,
                 layers = layers.mapIndexed { i, l ->
                     LayerInfo(
                         l.name,

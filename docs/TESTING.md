@@ -853,3 +853,10 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Bracelet: the bottom bar is pencil, eraser, arrow button, picker. Tap the arrow button: the four arrows pop up; tap one: they close and the button shows it, lit. Tap a knot: it is tied that way.
 - [ ] Tap the pencil, eraser or picker: arrow mode ends and the button is plain again. Tap the arrow button with no arrow chosen: the four arrows open; tap it again: they close.
 - [ ] A new bracelet without colors shows no arrows on the knots; they appear as soon as something is drawn.
+
+## 1.61.1 Arrow button like a tool
+
+- [ ] Bracelet toolbar: pencil and eraser have no corner mark. Tap the arrow button: it lights up (pencil goes plain), the four arrows open as a small menu; choose one: the button shows it. Tap a knot: it is tied that way.
+- [ ] Tap the lit arrow button: arrow mode ends. Tap it again: it starts with the last arrow you chose.
+- [ ] Choosing the pencil, eraser or picker ends arrow mode.
+- [ ] No frame around the string chart.

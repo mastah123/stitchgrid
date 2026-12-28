@@ -125,7 +125,8 @@ fun DrawScope.drawBraceletGrid(
             }
         }
     }
-    drawRect(colors.outline, topLeft = Offset(ox, oy), size = board, style = Stroke(width = 2f))
+    // With the strings drawn the board needs no frame.
+    if (!usable) drawRect(colors.outline, topLeft = Offset(ox, oy), size = board, style = Stroke(width = 2f))
 }
 
 /**

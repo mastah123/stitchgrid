@@ -65,6 +65,8 @@ data class EditorUiState(
     val knotPinned: Set<Int> = emptySet(),
     /** The knot type chosen in the arrow row of a bracelet, or null when the pencil or eraser is used. */
     val knotArrow: KnotKind? = null,
+    /** The knot type the arrow button shows and starts with. */
+    val lastKnotArrow: KnotKind = KnotKind.F,
     /** The layers, bottom first, and which one is edited. */
     val layers: List<LayerInfo> = emptyList(),
     val activeLayer: Int = 0,

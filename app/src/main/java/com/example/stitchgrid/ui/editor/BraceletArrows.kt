@@ -1,38 +1,18 @@
 package com.example.stitchgrid.ui.editor
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.stitchgrid.R
 import com.example.stitchgrid.domain.export.KnotArrowShape
 import com.example.stitchgrid.domain.export.KnotKind
 
-/** The four knot types of a bracelet as arrows only: touch a knot after choosing one to tie it that way. */
-@Composable
-fun BraceletArrows(selected: KnotKind?, onSelect: (KnotKind) -> Unit, modifier: Modifier = Modifier) {
-    Box(modifier = modifier) {
-        Pill {
-            for (kind in KnotKind.entries) {
-                PillOption(
-                    label = stringResource(kind.labelRes()),
-                    selected = selected == kind,
-                    onClick = { onSelect(kind) },
-                    icon = { ArrowIcon(kind) },
-                    iconSize = 32.dp,
-                    showLabel = false,
-                )
-            }
-        }
-    }
-}
-
+/** One of the four knot arrows, drawn in the current content color. */
 @Composable
 internal fun ArrowIcon(kind: KnotKind) {
     val ink = LocalContentColor.current
@@ -49,7 +29,8 @@ internal fun ArrowIcon(kind: KnotKind) {
     }
 }
 
-private fun KnotKind.labelRes(): Int = when (this) {
+/** The name of a knot type, for screen readers. */
+internal fun KnotKind.labelRes(): Int = when (this) {
     KnotKind.F -> R.string.knot_forward
     KnotKind.B -> R.string.knot_backward
     KnotKind.FB -> R.string.knot_forward_backward

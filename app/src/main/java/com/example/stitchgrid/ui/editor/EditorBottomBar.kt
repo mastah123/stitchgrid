@@ -50,7 +50,9 @@ fun EditorBottomBar(
     onLayers: () -> Unit,
     modifier: Modifier = Modifier,
     bracelet: Boolean = false,
-    onArrows: () -> Unit = {},
+    onArrowActivate: () -> Unit = {},
+    onArrowChoose: (KnotKind) -> Unit = {},
+    onArrowDeselect: () -> Unit = {},
 ) {
     val current = state.tool.group()
     Row(
@@ -62,9 +64,9 @@ fun EditorBottomBar(
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        GroupButton(ToolGroup.DRAW, state, current, onTool, onDeselect)
-        GroupButton(ToolGroup.ERASE, state, current, onTool, onDeselect)
-        if (bracelet) ArrowsButton(state.knotArrow, onArrows)
+        GroupButton(ToolGroup.DRAW, state, current, onTool, onDeselect, showMore = !bracelet)
+        GroupButton(ToolGroup.ERASE, state, current, onTool, onDeselect, showMore = !bracelet)
+        if (bracelet) ArrowsButton(state.knotArrow, state.lastKnotArrow, onArrowActivate, onArrowChoose, onArrowDeselect)
         GroupButton(ToolGroup.PICK, state, current, onTool, onDeselect)
         // A bracelet has no lines, areas or layers: its knots come from the strings.
         if (!bracelet) {
@@ -75,9 +77,19 @@ fun EditorBottomBar(
     }
 }
 
-/** Bracelet only: opens the four knot arrows; shows the chosen one, lit while arrow mode is on. */
+/**
+ * Bracelet only, like a tool: a tap starts arrow mode with the last arrow and opens the four arrows to choose
+ * from; a tap while it is on ends it. It shows the arrow it will tie.
+ */
 @Composable
-private fun ArrowsButton(chosen: KnotKind?, onClick: () -> Unit) {
+private fun ArrowsButton(
+    chosen: KnotKind?,
+    last: KnotKind,
+    onActivate: () -> Unit,
+    onChoose: (KnotKind) -> Unit,
+    onDeselect: () -> Unit,
+) {
+    var menuOpen by remember { mutableStateOf(false) }
     val description = stringResource(R.string.knot_arrows_button)
     val active = chosen != null
     Box(
@@ -85,7 +97,14 @@ private fun ArrowsButton(chosen: KnotKind?, onClick: () -> Unit) {
             .size(48.dp)
             .clip(CircleShape)
             .background(if (active) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(role = Role.Button) {
+                if (active) {
+                    onDeselect()
+                } else {
+                    onActivate()
+                    menuOpen = true
+                }
+            }
             .semantics {
                 contentDescription = description
                 selected = active
@@ -93,8 +112,25 @@ private fun ArrowsButton(chosen: KnotKind?, onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         CompositionLocalProvider(
-            LocalContentColor provides if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-        ) { ArrowIcon(chosen ?: KnotKind.F) }
+            LocalContentColor provides if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+        ) { ArrowIcon(chosen ?: last) }
+        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            for (kind in KnotKind.entries) {
+                val label = stringResource(kind.labelRes())
+                IconButton(
+                    onClick = {
+                        onChoose(kind)
+                        menuOpen = false
+                    },
+                    modifier = Modifier.size(48.dp).semantics { contentDescription = label },
+                    colors = if (chosen == kind) {
+                        IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+                    } else {
+                        IconButtonDefaults.iconButtonColors()
+                    },
+                ) { ArrowIcon(kind) }
+            }
+        }
     }
 }
 
@@ -126,9 +162,10 @@ private fun GroupButton(
     onTool: (Tool) -> Unit,
     onDeselect: () -> Unit,
     onWandWhole: (Boolean) -> Unit = {},
+    showMore: Boolean = true,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
-    val active = state.toolActive && current == group
+    val active = state.toolActive && current == group && state.knotArrow == null
     val tool = if (active) state.tool else group.tools.first()
     val description = stringResource(if (active) tool.labelRes() else group.label)
     Box(
@@ -184,7 +221,7 @@ private fun GroupButton(
                 }
             }
         }
-        if (group.hasOptions) {
+        if (group.hasOptions && showMore) {
             val marker = MaterialTheme.colorScheme.onSurfaceVariant
             Canvas(modifier = Modifier.align(Alignment.BottomEnd).padding(end = 6.dp, bottom = 6.dp).size(7.dp)) {
                 val path = Path().apply {
