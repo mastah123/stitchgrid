@@ -933,3 +933,9 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Export a bracelet: the diamond strip is a closed rectangle (lines along the top and bottom too).
 - [ ] Editor and tracker: the strip beside the chart has straight top and bottom, framed; tapping and editing diamonds still works; the tracker highlight and done marks stay inside the frame.
 - [ ] Library: the bracelet thumbnail is a tall straight-cut strip, the pattern three times.
+
+## 1.67.0 Craft dropdown
+
+- [ ] Library, Sort: Craft: a second chip appears with a dropdown of All crafts and every craft. Choose one: those patterns come first, the rest follow grouped by craft.
+- [ ] Other sorts: the chip is not shown.
+- [ ] Bracelet thumbnails show the pattern twice.

@@ -65,7 +65,7 @@ object BraceletThumbnail {
     }
 
     /** How many times the pattern is stacked. */
-    private const val REPEATS = 3
+    private const val REPEATS = 2
     private const val OPAQUE = 0xFF000000.toInt()
     private const val WHITE = 0xFFFFFFFF.toInt()
 }

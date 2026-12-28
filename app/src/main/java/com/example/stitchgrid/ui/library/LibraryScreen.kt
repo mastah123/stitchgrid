@@ -80,6 +80,8 @@ fun LibraryScreen(
 
     LaunchedEffect(Unit) { viewModel.refreshReminder() }
 
+    var craftFirstName by rememberSaveable { mutableStateOf<String?>(null) }
+    val craftFirst = craftFirstName?.let { CraftType.fromName(it) }
     var showCreate by rememberSaveable { mutableStateOf(false) }
     var showImportType by rememberSaveable { mutableStateOf(false) }
     var renameId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -227,8 +229,8 @@ fun LibraryScreen(
                     val activeFolder = LibraryFilter.validFolder(folderFilter, current.patterns)
                     val hasFavorites = current.patterns.any { it.favorite }
                     val onlyFavorites = favoritesOnly && hasFavorites
-                    val shown = remember(current.patterns, query, activeFolder, onlyFavorites, sort) {
-                        sort.apply(LibraryFilter.apply(current.patterns, query, activeFolder, onlyFavorites))
+                    val shown = remember(current.patterns, query, activeFolder, onlyFavorites, sort, craftFirst) {
+                        sort.apply(LibraryFilter.apply(current.patterns, query, activeFolder, onlyFavorites), craftFirst)
                     }
                     Column(modifier = Modifier.fillMaxSize().padding(padding)) {
                         if (showFilters) {
@@ -243,6 +245,8 @@ fun LibraryScreen(
                         LibraryToolbar(
                             sort = sort,
                             onSort = viewModel::setSort,
+                            craftFirst = craftFirst,
+                            onCraftFirst = { craftFirstName = it?.name },
                             hasFavorites = hasFavorites,
                             favoritesOnly = onlyFavorites,
                             onFavoritesOnly = { favoritesOnly = it },

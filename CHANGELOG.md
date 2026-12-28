@@ -7,6 +7,14 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.67.0] - 2026-12-28
+
+### Added
+- With the Craft sort, a dropdown chooses which craft comes first (or All crafts).
+
+### Changed
+- The bracelet thumbnail stacks the pattern two times instead of three.
+
 ## [1.66.0] - 2026-12-28
 
 ### Changed

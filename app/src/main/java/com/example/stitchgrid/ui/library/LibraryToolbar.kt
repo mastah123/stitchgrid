@@ -26,13 +26,17 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.stitchgrid.R
+import com.example.stitchgrid.domain.CraftType
 import com.example.stitchgrid.domain.library.LibrarySort
+import com.example.stitchgrid.ui.labelRes
 
 /** Sort order, the favorites filter (when there are favorites) and the grid/list switch. */
 @Composable
 fun LibraryToolbar(
     sort: LibrarySort,
     onSort: (LibrarySort) -> Unit,
+    craftFirst: CraftType?,
+    onCraftFirst: (CraftType?) -> Unit,
     hasFavorites: Boolean,
     favoritesOnly: Boolean,
     onFavoritesOnly: (Boolean) -> Unit,
@@ -41,6 +45,7 @@ fun LibraryToolbar(
     modifier: Modifier = Modifier,
 ) {
     var sortOpen by remember { mutableStateOf(false) }
+    var craftOpen by remember { mutableStateOf(false) }
     Row(
         modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -65,6 +70,33 @@ fun LibraryToolbar(
                                 onSort(option)
                             },
                         )
+                    }
+                }
+            }
+            if (sort == LibrarySort.CRAFT) {
+                // Which craft comes first; the others follow in the order of the craft list.
+                Box {
+                    AssistChip(
+                        onClick = { craftOpen = true },
+                        label = { Text(stringResource(craftFirst?.labelRes() ?: R.string.craft_all)) },
+                    )
+                    DropdownMenu(expanded = craftOpen, onDismissRequest = { craftOpen = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.craft_all)) },
+                            onClick = {
+                                craftOpen = false
+                                onCraftFirst(null)
+                            },
+                        )
+                        CraftType.entries.forEach { type ->
+                            DropdownMenuItem(
+                                text = { Text(stringResource(type.labelRes())) },
+                                onClick = {
+                                    craftOpen = false
+                                    onCraftFirst(type)
+                                },
+                            )
+                        }
                     }
                 }
             }
