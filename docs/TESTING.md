@@ -951,3 +951,8 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Import the rainbow chart (12 strings, about 28 rows): the editor and tracker now show strings, tags and arrows, and export works.
 - [ ] Import the dark blue "Wave" chart: knots are found now (if not, send the picture).
 - [ ] Small charts still give the same strings as before; empty or hand-arrow bracelets still work.
+
+## 1.69.1 Sharper bracelet thumbnails
+
+- [ ] Library: bracelet thumbnails look crisp, with smooth diamond edges, in grid and list.
+- [ ] Other thumbnails are unchanged.

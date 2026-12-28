@@ -18,7 +18,7 @@ object ThumbnailPixels {
      * [target] cells use one pixel per cell. Cells with only a half or quarter stitch show that color.
      */
     fun render(pattern: Pattern, target: Int = DEFAULT_SIZE): Thumbnail {
-        if (pattern.shape == PatternShape.BRACELET) return BraceletThumbnail.render(pattern, target)
+        if (pattern.shape == PatternShape.BRACELET) return BraceletThumbnail.render(pattern, target * 2) // the diamonds need more pixels to look sharp
         val scale = (target / maxOf(pattern.width, pattern.height)).coerceAtLeast(1)
         val partialColor = HashMap<Int, Int>()
         for (p in pattern.visiblePartials) {

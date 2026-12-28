@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.69.1] - 2026-12-28
+
+### Fixed
+- Bracelet thumbnails are sharper: drawn at twice the size and smoothed along the slanted edges of the diamonds.
+
 ## [1.69.0] - 2026-12-28
 
 ### Changed
