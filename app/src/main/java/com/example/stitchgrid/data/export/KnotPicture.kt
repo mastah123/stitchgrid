@@ -56,7 +56,7 @@ object KnotPicture {
     /** Draws an already built [chart]. */
     fun renderChart(name: String, chart: KnotChart, options: ExportOptions, maxSide: Int? = null): Bitmap {
         var spacing = max(8f, 30f * options.size.scale)
-        if (maxSide != null) spacing = min(spacing, max(4f, (maxSide - 2 * MARGIN_SIDE) / (chart.strings * 1.5f + 1.5f)))
+        if (maxSide != null) spacing = min(spacing, max(4f, (maxSide - 2 * MARGIN_SIDE) / (chart.strings * 1.3f + 1.5f)))
         val pad = if (options.shadow) 28f else 8f
         val rowHeight = spacing * 0.9f
         val header = spacing * 1.6f
@@ -64,10 +64,10 @@ object KnotPicture {
         val chartH = chart.rows * rowHeight
         val title = if (options.showTitle) TITLE_HEIGHT else 0f
         val footer = if (options.watermark) FOOTER else 0f
-        // The finished look: the pattern as diamonds (the knots interlock), upright beside the chart.
-        val diamond = spacing
+        // The finished look: the pattern as diamonds, cut to a long rectangle and repeated, upright beside the chart.
+        val diamond = chartH / (1.5f * chart.rows)
         val stripGap = spacing * 0.8f
-        val stripW = (chart.strings / 2 + 0.5f) * diamond
+        val stripW = (chart.strings / 2) * diamond
 
         val width = pad * 2 + MARGIN_SIDE * 2 + chartW + stripGap + stripW
         val height = pad * 2 + title + header + chartH + spacing + footer
@@ -206,7 +206,27 @@ object KnotPicture {
         canvas.drawText(letter, x, y + h * 0.72f, text)
     }
 
-    /** The finished look: one diamond per knot; odd rows sit half a diamond to the right. */
+    /** How many times the pattern is stacked in the finished-look strip. */
+    private const val STRIP_REPEATS = 3
+
+    /** The colors of the left and right edge triangles of every odd row, from the strings that run along the edges. */
+    private fun edgeColors(chart: KnotChart): Map<Int, Pair<Int, Int>> {
+        val slots = IntArray(chart.strings) { it }
+        val byRow = chart.knots.groupBy { it.row }
+        val out = HashMap<Int, Pair<Int, Int>>()
+        for (row in 0 until chart.rows) {
+            if (row % 2 == 1) out[row] = chart.stringColors[slots[0]] to chart.stringColors[slots[chart.strings - 1]]
+            for (k in byRow[row].orEmpty()) {
+                if (k.kind.swaps) slots[k.slot] = slots[k.slot + 1].also { slots[k.slot + 1] = slots[k.slot] }
+            }
+        }
+        return out
+    }
+
+    /**
+     * The finished look: one diamond per knot, odd rows half a diamond to the right with the edge triangles at the
+     * sides. The strip is cut straight at the top and the bottom, and the pattern is stacked [STRIP_REPEATS] times.
+     */
     private fun drawDiamonds(canvas: Canvas, chart: KnotChart, left: Float, top: Float, size: Float) {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -215,22 +235,41 @@ object KnotPicture {
             strokeWidth = 1f
         }
         val half = size / 2f
-        for (k in chart.knots) {
-            val odd = k.row % 2 == 1
-            val column = if (odd) (k.slot - 1) / 2 else k.slot / 2
-            val cx = left + (column + 0.5f + if (odd) 0.5f else 0f) * size
-            val cy = top + (k.row * 0.5f + 0.5f) * size
+        val columns = chart.strings / 2
+        val right = left + columns * size
+        val firstY = top + half
+        val lastY = firstY + (STRIP_REPEATS * chart.rows - 1) * half
+        val edges = edgeColors(chart)
+
+        fun draw(points: FloatArray, argb: Int) {
             val path = android.graphics.Path().apply {
-                moveTo(cx, cy - half)
-                lineTo(cx + half, cy)
-                lineTo(cx, cy + half)
-                lineTo(cx - half, cy)
+                moveTo(points[0], points[1])
+                for (i in 2 until points.size step 2) lineTo(points[i], points[i + 1])
                 close()
             }
-            paint.color = k.argb
+            paint.color = argb
             canvas.drawPath(path, paint)
             canvas.drawPath(path, edge)
         }
+
+        canvas.save()
+        canvas.clipRect(left, firstY, right, lastY)
+        for (stack in 0 until STRIP_REPEATS) {
+            val rowOffset = stack * chart.rows
+            for (k in chart.knots) {
+                val odd = k.row % 2 == 1
+                val column = if (odd) (k.slot - 1) / 2 else k.slot / 2
+                val cx = left + (column + 0.5f + if (odd) 0.5f else 0f) * size
+                val cy = firstY + (rowOffset + k.row) * half
+                draw(floatArrayOf(cx, cy - half, cx + half, cy, cx, cy + half, cx - half, cy), k.argb)
+            }
+            for ((row, colors) in edges) {
+                val cy = firstY + (rowOffset + row) * half
+                draw(floatArrayOf(left, cy - half, left + half, cy, left, cy + half), colors.first)
+                draw(floatArrayOf(right, cy - half, right - half, cy, right, cy + half), colors.second)
+            }
+        }
+        canvas.restore()
     }
 
     /** The arrow of a knot: sideways for alpha, down to the side for normal; see [KnotArrowShape]. */

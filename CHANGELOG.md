@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.65.0] - 2026-12-28
+
+### Changed
+- Bracelet export: the finished-look diamonds are a long straight-cut rectangle with the edge triangles at the sides, the pattern stacked three times, about as tall as the chart.
+
 ## [1.64.1] - 2026-12-28
 
 ### Fixed

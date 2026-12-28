@@ -921,3 +921,9 @@ Test on a real device or emulator, in both light and dark mode.
 ## 1.64.1 Same chart in export
 
 - [ ] Export a bracelet: the knots, arrows, string letters and diamonds match the editor and the tracker, in the preview, the PNG and the PDF.
+
+## 1.65.0 Diamond strip like the online charts
+
+- [ ] Export a bracelet: beside the chart is a narrow tall strip of diamonds with straight top and bottom, the pattern repeated three times, with colored triangles at the left and right edges of every other row.
+- [ ] Preview, PNG and PDF match; the strip is about as tall as the chart.
+- [ ] A pattern with an odd number of rows shows a half-diamond shift where the stacks meet (known).
