@@ -268,8 +268,7 @@ object KnotChartBuilder {
 
     // ---- Normal: knots may also leave the strings in place, so a search decides each knot in turn. ----
 
-    /** How often the search starts over with another order of its choices, and how many steps each start may take. */
-    private const val ATTEMPTS = 130
+    /** How many steps the first, depth-first try may take. */
     private const val ATTEMPT_BUDGET = 3_000
 
     /** The outcome of one start of the search: found, proven impossible, or out of steps. */
@@ -277,9 +276,9 @@ object KnotChartBuilder {
 
     /**
      * Every knot needs one of its two strings in its color; a string that has no color yet takes it. After the knot,
-     * the two strings may lie in either order, and that is the only real choice. Because a deep dead end is found
-     * late, the search checks the knots of the next row beside each knot at once, and starts over with another order
-     * of the choices when it gets stuck (the first start is always the plain order, so results are repeatable).
+     * the two strings may lie in either order, and that is the only real choice. A depth-first try (which checks the
+     * knots of the next row beside each knot at once) settles easy charts and proves impossible ones; bigger charts
+     * go on with a [beam] search.
      */
     private fun normal(
         strings: Int,
@@ -289,13 +288,104 @@ object KnotChartBuilder {
         pinned: IntArray,
         fixed: List<KnotKind?>,
     ): Pair<Array<KnotKind>, IntArray>? {
-        for (attempt in 0 until ATTEMPTS) {
-            val random = if (attempt == 0) null else java.util.Random(attempt.toLong())
-            val result = normalAttempt(strings, rowOf, slotOf, wanted, pinned, fixed, random)
-            if (result.kinds != null && result.start != null) return result.kinds to result.start
-            if (result.impossible) return null
+        // A quick depth-first try settles the easy charts and proves the impossible ones.
+        val first = normalAttempt(strings, rowOf, slotOf, wanted, pinned, fixed, null)
+        if (first.kinds != null && first.start != null) return first.kinds to first.start
+        if (first.impossible) return null
+        // Big charts: keep the best few thousand states row after row, instead of getting lost in one long search.
+        for (cap in BEAM_CAPS) {
+            val found = beam(strings, slotOf, wanted, pinned, fixed, cap)
+            if (found.kinds != null && found.start != null) return found.kinds to found.start
+            if (!found.truncated) return null // every state was kept, so there is no chart
         }
         return null
+    }
+
+    private val BEAM_CAPS = intArrayOf(2_000, 10_000)
+
+    private class Beam(val kinds: Array<KnotKind>?, val start: IntArray?, val truncated: Boolean)
+
+    private class StateKey(val colors: IntArray) {
+        override fun hashCode() = colors.contentHashCode()
+        override fun equals(other: Any?) = other is StateKey && colors.contentEquals(other.colors)
+    }
+
+    private class State(val colors: IntArray, val ids: IntArray, val parent: Int, val code: Int)
+
+    /**
+     * Knot by knot, keeps every different way the strings can lie (their colors by place; a string without a color
+     * is a free place that can still become anything), at most [cap] of them. Each knot needs the shown color on
+     * one of its strings; after the knot the two strings may lie in either order. When no state had to be dropped,
+     * an empty result proves that there is no chart.
+     */
+    private fun beam(
+        strings: Int,
+        slotOf: List<Int>,
+        wanted: List<Int>,
+        pinned: IntArray,
+        fixed: List<KnotKind?>,
+        cap: Int,
+    ): Beam {
+        val n = slotOf.size
+        val random = java.util.Random(1)
+        var truncated = false
+        var frontier = listOf(State(pinned.copyOf(), IntArray(strings) { it }, -1, 0))
+        val parents = ArrayList<IntArray>()
+        val codes = ArrayList<IntArray>()
+        for (i in 0 until n) {
+            val p = slotOf[i]
+            val d = wanted[i]
+            val next = LinkedHashMap<StateKey, State>()
+            for ((index, state) in frontier.withIndex()) {
+                val col = state.colors
+                val candidates = ArrayList<Pair<KnotKind, Boolean>>() // kind, takes the color on a free string
+                for (kind in KnotKind.entries) {
+                    if (fixed[i] != null && fixed[i] != kind) continue
+                    val shown = col[if (kind.showsLeft) p else p + 1]
+                    if (shown == d) candidates.add(kind to false) else if (shown < 0) candidates.add(kind to true)
+                }
+                var list: List<Pair<KnotKind, Boolean>> = candidates
+                if (fixed[i] == null) {
+                    val matching = candidates.filter { !it.second }
+                    if (matching.isNotEmpty()) list = matching
+                    else if (col[p] < 0 && col[p + 1] < 0) list = candidates.filter { it.first.showsLeft }
+                }
+                for ((kind, assign) in list) {
+                    val at = if (kind.showsLeft) p else p + 1
+                    val colors = col.copyOf()
+                    val ids = state.ids.copyOf()
+                    if (assign) colors[at] = d
+                    if (kind.swaps) {
+                        colors[p] = colors[p + 1].also { colors[p + 1] = colors[p] }
+                        ids[p] = ids[p + 1].also { ids[p + 1] = ids[p] }
+                    }
+                    val key = StateKey(colors)
+                    if (key in next) continue
+                    next[key] = State(colors, ids, index, kind.ordinal * 64 + if (assign) state.ids[at] + 1 else 0)
+                }
+            }
+            if (next.isEmpty()) return Beam(null, null, truncated)
+            var kept = next.values.toList()
+            if (kept.size > cap) {
+                truncated = true
+                kept = kept.shuffled(random).take(cap)
+            }
+            parents.add(IntArray(kept.size) { kept[it].parent })
+            codes.add(IntArray(kept.size) { kept[it].code })
+            frontier = kept
+        }
+        val kinds = Array(n) { KnotKind.F }
+        val start = IntArray(strings) { -1 }
+        var index = 0
+        for (i in n - 1 downTo 0) {
+            val code = codes[i][index]
+            kinds[i] = KnotKind.entries[code / 64]
+            val assigned = code % 64 - 1
+            if (assigned >= 0) start[assigned] = wanted[i]
+            index = parents[i][index]
+        }
+        for (s in 0 until strings) if (start[s] < 0) start[s] = maxOf(pinned[s], 0)
+        return Beam(kinds, start, truncated)
     }
 
     private fun normalAttempt(

@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.70.0] - 2026-12-28
+
+### Changed
+- Importing a bracelet chart picture: knots that are not found one by one (a string of their own color runs into them, as in dark charts) are now read from the grid that the found knots give, going on in every direction while the places still look like knots. The first row no longer has to start at the leftmost knot.
+- Big patterns get their strings and arrows: after a quick depth-first try, the search keeps the best few thousand ways the strings can lie, row after row, which also proves when a pattern cannot be knotted.
+
 ## [1.69.1] - 2026-12-28
 
 ### Fixed

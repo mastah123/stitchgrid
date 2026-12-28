@@ -956,3 +956,9 @@ Test on a real device or emulator, in both light and dark mode.
 
 - [ ] Library: bracelet thumbnails look crisp, with smooth diamond edges, in grid and list.
 - [ ] Other thumbnails are unchanged.
+
+## 1.70.0 Dark charts and big patterns
+
+- [ ] Import the dark blue "Wave" chart cropped to the chart: all columns and rows are read (about 5 knots wide), not just the light ones.
+- [ ] Import the rainbow chart: strings, tags and arrows show in the editor and tracker.
+- [ ] Charts that worked before import the same; a pattern that cannot be knotted still shows no strings.

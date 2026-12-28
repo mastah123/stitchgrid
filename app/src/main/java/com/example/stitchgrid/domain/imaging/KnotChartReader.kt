@@ -209,9 +209,16 @@ object KnotChartReader {
         val rowPitch = rowPitch(knots)
         val y0 = knots.minOf { it.middleY }
         val rowOf = knots.map { ((it.middleY - y0) / rowPitch).roundToInt() }
-        val x0 = knots.minOf { it.middleX }
+        val xMin = knots.minOf { it.middleX }
         val slotPitch = slotPitch(knots, rowOf) ?: (knots.map { it.width }.sorted()[knots.size / 2] / 2f)
-        val slotOf = knots.map { ((it.middleX - x0) / slotPitch).roundToInt() }
+
+        // The leftmost knot found need not be in the first row, so the left edge of the grid may be one place further out.
+        fun slots(origin: Float) = knots.map { ((it.middleX - origin) / slotPitch).roundToInt() }
+        fun good(slotOf: List<Int>) = knots.indices.count { slotOf[it] % 2 == rowOf[it] % 2 }
+        val plain = slots(xMin)
+        val shifted = slots(xMin - slotPitch)
+        val slotOf = if (good(shifted) > good(plain)) shifted else plain
+        val x0 = if (slotOf === shifted) xMin - slotPitch else xMin
 
         val ok = knots.indices.filter { slotOf[it] % 2 == rowOf[it] % 2 }
         if (ok.isEmpty() || ok.size < knots.size * 0.8) return null
@@ -219,17 +226,43 @@ object KnotChartReader {
         // Fit the grid lines through the found knots, so the places in between are placed well.
         val (slopeX, startX) = fit(ok.map { slotOf[it].toFloat() }, ok.map { knots[it].middleX }) ?: (slotPitch to x0)
         val (slopeY, startY) = fit(ok.map { rowOf[it].toFloat() }, ok.map { knots[it].middleY }) ?: (rowPitch to y0)
+        if (slopeX <= 1f || slopeY <= 1f) return null
         val rx = knots.map { it.width }.sorted()[knots.size / 2] / 2f
         val ry = knots.map { it.height }.sorted()[knots.size / 2] / 2f
-        val lastRow = ok.maxOf { rowOf[it] }
-        val lastSlot = ok.maxOf { slotOf[it] }
+
+        // Knots that were not found (strings of their own color run into them) are still on the grid: go on from
+        // the found ones in every direction while the places still look like knots (one even color in the ring).
+        fun looksLikeKnot(row: Int, slot: Int): Boolean = ringUniform(w, h, rgb, startX + slot * slopeX, startY + row * slopeY, rx, ry)
+        val minSlot = ceil((rx * 1.05f - startX) / slopeX).toInt()
+        val maxSlot = ((w - 1 - rx * 1.05f - startX) / slopeX).toInt()
+        val minRow = ceil((ry * 1.05f - startY) / slopeY).toInt()
+        val maxRow = ((h - 1 - ry * 1.05f - startY) / slopeY).toInt()
+        var sLo = ok.minOf { slotOf[it] }
+        var sHi = ok.maxOf { slotOf[it] }
+        var rLo = ok.minOf { rowOf[it] }
+        var rHi = ok.maxOf { rowOf[it] }
+        fun columnLooksLikeKnots(slot: Int): Boolean {
+            val rows = (rLo..rHi).filter { it % 2 == Math.floorMod(slot, 2) }
+            return rows.isNotEmpty() && rows.count { looksLikeKnot(it, slot) } >= rows.size * 0.6
+        }
+        fun rowLooksLikeKnots(row: Int): Boolean {
+            val columns = (sLo..sHi).filter { Math.floorMod(it, 2) == Math.floorMod(row, 2) }
+            return columns.isNotEmpty() && columns.count { looksLikeKnot(row, it) } >= columns.size * 0.6
+        }
+        while (sLo - 1 >= minSlot && columnLooksLikeKnots(sLo - 1)) sLo--
+        while (sHi + 1 <= maxSlot && columnLooksLikeKnots(sHi + 1)) sHi++
+        while (rLo - 1 >= minRow && rowLooksLikeKnots(rLo - 1)) rLo--
+        while (rHi + 1 <= maxRow && rowLooksLikeKnots(rHi + 1)) rHi++
+        // Row 0 is an even row, which starts at slot 0 (see the board), so both bases must have the same parity.
+        if (Math.floorMod(sLo - rLo, 2) != 0) rLo++
+        if (rLo > rHi || sLo > sHi) return null
 
         val places = ArrayList<Triple<Int, Int, Int>>() // row, slot, color
-        for (row in 0..lastRow) {
-            for (slot in 0..lastSlot) {
-                if (slot % 2 != row % 2) continue
+        for (row in rLo..rHi) {
+            for (slot in sLo..sHi) {
+                if (Math.floorMod(slot, 2) != Math.floorMod(row, 2)) continue
                 val color = ringColor(w, h, rgb, startX + slot * slopeX, startY + row * slopeY, rx, ry) ?: continue
-                places.add(Triple(row, slot, color))
+                places.add(Triple(row - rLo, slot - sLo, color))
             }
         }
         if (places.isEmpty()) return null
@@ -238,7 +271,7 @@ object KnotChartReader {
         var oddMax = -1
         for ((row, slot, _) in places) if (row % 2 == 0) evenMax = max(evenMax, slot) else oddMax = max(oddMax, slot)
         val columns = max(max(evenMax / 2 + 1, if (oddMax >= 0) (oddMax + 3) / 2 else 1), PatternRules.MIN_SIZE)
-        val rows = max(lastRow + 1, PatternRules.MIN_SIZE)
+        val rows = max(rHi - rLo + 1, PatternRules.MIN_SIZE)
         if (columns > PatternRules.MAX_SIZE || rows > PatternRules.MAX_SIZE) return null
 
         val colors = ArrayList<Int>()
@@ -258,6 +291,24 @@ object KnotChartReader {
         }
         val palette = colors.mapIndexed { i, rgbValue -> PaletteColor(0xFF000000.toInt() or rgbValue, SymbolPool.symbols[i]) }
         return ImportResult(columns, rows, palette, cells)
+    }
+
+    /** Whether the ring around ([cx], [cy]) is one even color, as the fill of a knot is. */
+    private fun ringUniform(w: Int, h: Int, rgb: IntArray, cx: Float, cy: Float, rx: Float, ry: Float): Boolean {
+        val colors = ArrayList<Int>()
+        for (y in max(0, (cy - ry).toInt())..minOf(h - 1, (cy + ry).toInt() + 1)) {
+            for (x in max(0, (cx - rx).toInt())..minOf(w - 1, (cx + rx).toInt() + 1)) {
+                val nx = (x - cx) / rx
+                val ny = (y - cy) / ry
+                val d = nx * nx + ny * ny
+                if (d < MIN_RING * MIN_RING || d > MAX_RING * MAX_RING) continue
+                colors.add(rgb[y * w + x])
+            }
+        }
+        if (colors.size < 8) return false
+        fun middle(shift: Int) = colors.map { (it shr shift) and 0xFF }.sorted()[colors.size / 2]
+        val median = (middle(16) shl 16) or (middle(8) shl 8) or middle(0)
+        return colors.count { distance(it, median) <= 90 } >= colors.size * 0.8
     }
 
     /** The color of a knot read from a ring around its middle (the arrow is in the middle, the outline outside). */
