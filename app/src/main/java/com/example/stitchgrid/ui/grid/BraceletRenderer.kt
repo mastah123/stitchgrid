@@ -170,6 +170,11 @@ private fun DrawScope.drawStrip(
         if (fill != null) drawPath(path, Color(fill))
         drawPath(path, colors.outline, style = Stroke(width = line, join = StrokeJoin.Round))
     }
+    // Cut straight through the middle of the first and the last row of knots, with a line round the strip.
+    val cutTop = top + half
+    val cutBottom = top + ((chart.rows - 1) * 0.5f + 0.5f) * cell
+    drawContext.canvas.save()
+    drawContext.canvas.clipRect(left, cutTop, left + gridWidth * cell, cutBottom)
     for (k in chart.knots) {
         val x = if (k.row % 2 == 0) k.slot / 2 else (k.slot - 1) / 2
         val blank = cells[k.row * gridWidth + x].toInt() == 0
@@ -180,6 +185,8 @@ private fun DrawScope.drawStrip(
         triangle(left, cy, true, triangles[BraceletTriangles.key(row, false)] ?: edges.left[row].takeUnless { whiteIsBlank && it == WHITE_ARGB })
         triangle(left + gridWidth * cell, cy, false, triangles[BraceletTriangles.key(row, true)] ?: edges.right[row].takeUnless { whiteIsBlank && it == WHITE_ARGB })
     }
+    drawContext.canvas.restore()
+    drawRect(colors.outline, Offset(left, cutTop), Size(gridWidth * cell, cutBottom - cutTop), style = Stroke(width = line * 2f))
 }
 
 /** Every string as one thick outlined band through the knots it is tied in. */

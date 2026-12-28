@@ -7,6 +7,13 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.66.0] - 2026-12-28
+
+### Changed
+- The exported diamond strip has a line along the top and the bottom, completing the rectangle.
+- The editor and tracker strip are cut straight through the first and last row and framed the same way.
+- The bracelet thumbnail is the same straight-cut strip with the pattern stacked three times.
+
 ## [1.65.0] - 2026-12-28
 
 ### Changed

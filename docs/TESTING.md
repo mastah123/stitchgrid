@@ -927,3 +927,9 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Export a bracelet: beside the chart is a narrow tall strip of diamonds with straight top and bottom, the pattern repeated three times, with colored triangles at the left and right edges of every other row.
 - [ ] Preview, PNG and PDF match; the strip is about as tall as the chart.
 - [ ] A pattern with an odd number of rows shows a half-diamond shift where the stacks meet (known).
+
+## 1.66.0 One strip look
+
+- [ ] Export a bracelet: the diamond strip is a closed rectangle (lines along the top and bottom too).
+- [ ] Editor and tracker: the strip beside the chart has straight top and bottom, framed; tapping and editing diamonds still works; the tracker highlight and done marks stay inside the frame.
+- [ ] Library: the bracelet thumbnail is a tall straight-cut strip, the pattern three times.

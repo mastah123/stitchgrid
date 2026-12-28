@@ -15,9 +15,10 @@ object BraceletThumbnail {
     fun render(pattern: Pattern, target: Int): Thumbnail {
         val w = pattern.width
         val rows = pattern.height
-        val unit = (minOf(target / w, 2 * target / (rows + 1)).coerceAtLeast(2) / 2) * 2
+        val unit = (minOf(target / w, 2 * target / (REPEATS * rows)).coerceAtLeast(2) / 2) * 2
         val width = w * unit
-        val height = (rows + 1) * unit / 2
+        // Cut straight through the middle of the first and the last row of knots; the pattern is stacked.
+        val height = (REPEATS * rows - 1) * unit / 2
         // Blank knots are transparent; for the knot chart they count as white.
         val argbOf = { v: Short -> if (v > 0 && v <= pattern.palette.size) pattern.palette[v - 1].argb or OPAQUE else WHITE }
         val whiteIsBlank = pattern.palette.none { (it.argb or OPAQUE) == WHITE }
@@ -34,14 +35,23 @@ object BraceletThumbnail {
         for (py in 0 until height) {
             for (px in 0 until width) {
                 val sx = (px + 0.5f) / unit
-                val sy = (py + 0.5f) / unit
-                val knot = BraceletStrip.knotAt(sx, sy, w, rows)
+                val total = 0.5f + (py + 0.5f) / unit
+                var knot: Pair<Int, Int>? = null
+                var edge: Pair<Int, Boolean>? = null
+                var sy = total
+                for (stack in 0 until REPEATS) {
+                    sy = total - stack * rows * 0.5f
+                    knot = BraceletStrip.knotAt(sx, sy, w, rows)
+                    if (knot != null) break
+                    edge = BraceletStrip.edgeAt(sx, sy, w, rows)
+                    if (edge != null) break
+                }
                 if (knot != null) {
                     val v = pattern.cells[knot.second * w + knot.first]
                     if (v > 0) out[py * width + px] = argbOf(v)
                     continue
                 }
-                val edge = BraceletStrip.edgeAt(sx, sy, w, rows) ?: continue
+                if (edge == null) continue
                 val own = triangles[BraceletTriangles.key(edge.first, edge.second)]
                 if (own != null) {
                     out[py * width + px] = own
@@ -54,6 +64,8 @@ object BraceletThumbnail {
         return Thumbnail(width, height, out)
     }
 
+    /** How many times the pattern is stacked. */
+    private const val REPEATS = 3
     private const val OPAQUE = 0xFF000000.toInt()
     private const val WHITE = 0xFFFFFFFF.toInt()
 }

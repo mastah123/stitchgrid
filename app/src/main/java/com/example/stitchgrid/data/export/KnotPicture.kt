@@ -270,6 +270,13 @@ object KnotPicture {
             }
         }
         canvas.restore()
+        // The line that completes the rectangle at the top and the bottom.
+        val frame = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            color = 0xFF333333.toInt()
+            strokeWidth = max(1.5f, size * 0.08f)
+        }
+        canvas.drawRect(left, firstY, right, lastY, frame)
     }
 
     /** The arrow of a knot: sideways for alpha, down to the side for normal; see [KnotArrowShape]. */
