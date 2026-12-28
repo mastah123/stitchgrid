@@ -112,7 +112,7 @@ class ExportViewModel(
                 } else {
                     pattern = loaded
                     // A bracelet is made of knots, so its chart starts as a knot chart.
-                    if (loaded.craftType == CraftType.BRACELET) options = options.copy(layout = ExportLayout.KNOTS, knotStyle = KnotStyle.NORMAL)
+                    if (loaded.craftType == CraftType.BRACELET) options = options.copy(layout = ExportLayout.KNOTS)
                     knotResults.clear()
                     items = ShoppingList.build(loaded)
                     text = ShoppingList.toText(loaded.name, loaded.width, loaded.height, items)
@@ -220,7 +220,10 @@ class ExportViewModel(
                 val knots = wanted.layout == ExportLayout.KNOTS
                 val bitmap = withContext(Dispatchers.Default) {
                     if (knots) {
-                        val result = knotResults.getOrPut(wanted.knotStyle to wanted.knotPins) { KnotPicture.build(p, wanted.knotStyle, wanted.knotPins) }
+                        val result = knotResults.getOrPut(wanted.knotStyle to wanted.knotPins) {
+                            // A bracelet is exported as the chart its editor shows.
+                            if (p.craftType == CraftType.BRACELET) KnotPicture.buildLikeEditor(p, wanted.knotPins) else KnotPicture.build(p, wanted.knotStyle, wanted.knotPins)
+                        }
                         when (result) {
                             is KnotResult.Failed -> {
                                 knotProblem = result.problem

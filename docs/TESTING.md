@@ -917,3 +917,7 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Export a bracelet: no Chart row, no Type row, no presets, no shopping list, no string letters below the arrows switch. Format, Size, arrows, title, watermark, shadow and Share/Save/Print still work.
 - [ ] The picture has the string chart with the four bent arrows and the diamond pattern beside it; the preview, PNG and PDF match.
 - [ ] Export a normal pattern: all options and the shopping list are still there.
+
+## 1.64.1 Same chart in export
+
+- [ ] Export a bracelet: the knots, arrows, string letters and diamonds match the editor and the tracker, in the preview, the PNG and the PDF.

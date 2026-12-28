@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.64.1] - 2026-12-28
+
+### Fixed
+- A bracelet is exported with the same string chart the editor and tracker show (alpha when it works, else normal). 1.64.0 forced the normal style, which gave a different but equal chart.
+
 ## [1.64.0] - 2026-12-28
 
 ### Changed

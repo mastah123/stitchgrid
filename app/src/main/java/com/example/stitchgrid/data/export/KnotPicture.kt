@@ -33,12 +33,23 @@ object KnotPicture {
             if (value.toInt() == 0) Color.WHITE else pattern.palette[value - 1].argb
         }
 
+    /** The chart the bracelet editor shows: the first style (alpha, then normal) that works. */
+    fun buildLikeEditor(pattern: Pattern, pins: Map<Int, Int> = emptyMap()): KnotResult {
+        var result: KnotResult = KnotResult.Failed(com.example.stitchgrid.domain.export.KnotProblem.Empty)
+        for (style in KnotStyle.entries) {
+            result = build(pattern, style, pins)
+            if (result is KnotResult.Ok) break
+        }
+        return result
+    }
+
     /** The letters above the strings: A to Z, then AA, AB ... */
     fun stringLetter(index: Int): String = KnotInstructions.stringLetter(index)
 
     /** Draws the picture; throws when the pattern has no knot chart (see [build]). */
     fun render(pattern: Pattern, options: ExportOptions, maxSide: Int? = null): Bitmap {
-        val chart = (build(pattern, options.knotStyle, options.knotPins) as? KnotResult.Ok)?.chart ?: throw IllegalStateException("No knot chart")
+        val built = if (pattern.craftType == com.example.stitchgrid.domain.CraftType.BRACELET) buildLikeEditor(pattern, options.knotPins) else build(pattern, options.knotStyle, options.knotPins)
+        val chart = (built as? KnotResult.Ok)?.chart ?: throw IllegalStateException("No knot chart")
         return renderChart(pattern.name, chart, options, maxSide)
     }
 
