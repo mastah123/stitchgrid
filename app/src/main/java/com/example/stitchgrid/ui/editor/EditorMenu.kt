@@ -20,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.stitchgrid.R
+import com.example.stitchgrid.domain.PatternShape
 
 /** What the editor's three-dot menu can do. */
 class EditorMenuActions(
@@ -55,6 +56,14 @@ private enum class MenuGroup(val titleRes: Int) {
 @Composable
 fun ColumnScope.EditorMenuItems(state: EditorUiState, actions: EditorMenuActions, dismiss: () -> Unit) {
     var open by remember { mutableStateOf<MenuGroup?>(null) }
+    if (state.shape == PatternShape.BRACELET) {
+        // A bracelet only has pattern items, so they are listed directly without groups.
+        MenuItem(stringResource(R.string.menu_export), dismiss, actions.onExport)
+        MenuItem(stringResource(R.string.menu_crop), dismiss, actions.onCrop)
+        MenuItem(stringResource(R.string.menu_remove_unused), dismiss, actions.onRemoveUnused)
+        MenuItem(stringResource(R.string.menu_clear), dismiss, actions.onClear)
+        return
+    }
     for (group in MenuGroup.entries) {
         GroupHeader(group, expanded = open == group) { open = if (open == group) null else group }
         if (open != group) continue

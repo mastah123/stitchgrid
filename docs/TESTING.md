@@ -866,3 +866,8 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Bracelet: the arrow button has a corner mark. Tap it: it lights up and a horizontal bar with the four arrows appears above the toolbar; the chosen arrow is highlighted.
 - [ ] Choose another arrow in the bar: the button shows it; tap a knot: it is tied that way. Tap the lit button: the bar goes away.
 - [ ] Open a bracelet whose palette has colors that are not used: they are gone from the palette.
+
+## 1.61.3 Bracelet menu
+
+- [ ] Bracelet: open the three-dot menu: only Export, Resize canvas, Remove unused colors and Clear canvas, no group titles, no Drawing/View, no Center content.
+- [ ] Other patterns: the menu still has the three groups.

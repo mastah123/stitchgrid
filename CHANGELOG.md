@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.61.3] - 2026-12-28
+
+### Changed
+- The bracelet menu lists Export, Resize canvas, Remove unused colors and Clear canvas directly, without the Pattern, Drawing and View groups and without Center content.
+
 ## [1.61.2] - 2026-12-28
 
 ### Changed
