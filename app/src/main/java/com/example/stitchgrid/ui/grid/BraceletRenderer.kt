@@ -83,7 +83,9 @@ fun DrawScope.drawBraceletGrid(
 
     if (usable && chart != null) {
         drawStrip(chart, cells, ox + (gridWidth + 0.5f + BRACELET_STRIP_GAP) * cell, oy, cell, gridWidth, colors, visuals, triangles)
-        drawBands(chart, ox, oy, cell, padTop, colors)
+        // A string that is white in the chart is blank, unless the palette has white: it shows like a blank knot.
+        val whiteIsBlank = visuals.colors.none { (it.toArgb() or OPAQUE) == WHITE_ARGB }
+        drawBands(chart, ox, oy, cell, padTop, colors, whiteIsBlank)
         drawTags(chart, ox, top, oy, cell, padTop, pinned, colors)
     } else if (showGrid && cell >= 6f) {
         for (row in firstRow..minOf(lastRow, gridHeight - 2)) {
@@ -180,7 +182,7 @@ private fun DrawScope.drawStrip(
 }
 
 /** Every string as one thick outlined band through the knots it is tied in. */
-private fun DrawScope.drawBands(chart: KnotChart, ox: Float, oy: Float, cell: Float, padTop: Float, colors: GridColors) {
+private fun DrawScope.drawBands(chart: KnotChart, ox: Float, oy: Float, cell: Float, padTop: Float, colors: GridColors, whiteIsBlank: Boolean) {
     val half = cell / 2f
     fun slotX(slot: Int) = ox + (slot + 0.5f) * half
     val startY = oy - 0.55f * cell
@@ -210,7 +212,8 @@ private fun DrawScope.drawBands(chart: KnotChart, ox: Float, oy: Float, cell: Fl
         path.moveTo(p[0].x, p[0].y)
         for (i in 1 until p.size) path.lineTo(p[i].x, p[i].y)
         drawPath(path, colors.outline, style = Stroke(width = band + 2 * outline, cap = StrokeCap.Round, join = StrokeJoin.Round))
-        drawPath(path, Color(chart.stringColors[s]), style = Stroke(width = band, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        val blank = whiteIsBlank && chart.stringColors[s] == WHITE_ARGB
+        drawPath(path, if (blank) colors.empty else Color(chart.stringColors[s]), style = Stroke(width = band, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }
 

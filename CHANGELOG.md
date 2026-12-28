@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.60.5] - 2026-12-28
+
+### Fixed
+- A bracelet without colors showed its strings in white as if they had a color. Blank strings now look like blank knots (unless the palette has white).
+
 ## [1.60.4] - 2026-12-27
 
 ### Fixed

@@ -843,3 +843,7 @@ Test on a real device or emulator, in both light and dark mode.
 ## 1.60.4 New bracelet
 
 - [ ] Create a new bracelet: the chart with strings and arrows and the diamonds beside it show at once, all blank. Tap a string tag with a color selected: the knots it feeds get that color. The arrow row works too.
+
+## 1.60.5 Blank strings
+
+- [ ] New bracelet without colors: the strings are dark like the blank knots, not white. After a string is given a color it shows that color.
