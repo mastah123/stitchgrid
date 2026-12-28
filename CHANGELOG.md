@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.68.0] - 2026-12-28
+
+### Changed
+- The finished-look strip in the editor and the tracker shows the pattern two times, one above the other; tapping a diamond in either stack edits that knot, and the tracker marks both.
+- String tags (and the row hints in the tracker, and the exported chart) are lettered by color only: the first color is A, the next B, and so on.
+
 ## [1.67.0] - 2026-12-28
 
 ### Added

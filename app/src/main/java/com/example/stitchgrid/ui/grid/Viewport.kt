@@ -163,7 +163,11 @@ class Viewport {
     fun edgeAt(px: Float, py: Float): Pair<Int, Boolean>? {
         if (!brick || stripRows <= 0) return null
         val sx = (px - offset.x) / cellPx - (stripWidth + 0.5f + BRACELET_STRIP_GAP)
-        return BraceletStrip.edgeAt(sx, (py - offset.y) / cellPx - padTop, stripWidth, stripRows)
+        val sy = (py - offset.y) / cellPx - padTop
+        for (stack in 0 until BRACELET_STRIP_STACKS) {
+            BraceletStrip.edgeAt(sx, sy - stack * stripRows * 0.5f, stripWidth, stripRows)?.let { return it }
+        }
+        return null
     }
 
     fun cellX(px: Float): Int = floor((px - offset.x) / cellPx).toInt()
@@ -174,10 +178,15 @@ class Viewport {
             val sx = (px - offset.x) / cellPx - (stripWidth + 0.5f + BRACELET_STRIP_GAP)
             if (sx > -BRACELET_STRIP_GAP / 2f) {
                 // On the strip: a diamond counts as touches on its knot on the board, anything else as off the board.
-                val hit = BraceletStrip.knotAt(sx, (py - offset.y) / cellPx - padTop, stripWidth, stripRows)
-                    ?: return GridTouch(x = -1, y = -1, cornerX = -1, cornerY = -1, fx = -1.0, fy = -1.0)
-                val knotX = offset.x + (hit.first + 0.5f + braceletShift(hit.second)) * cellPx
-                val knotY = offset.y + (padTop + hit.second + 0.5f) * cellPx
+                val sy = (py - offset.y) / cellPx - padTop
+                var hit: Pair<Int, Int>? = null
+                for (stack in 0 until BRACELET_STRIP_STACKS) {
+                    hit = BraceletStrip.knotAt(sx, sy - stack * stripRows * 0.5f, stripWidth, stripRows)
+                    if (hit != null) break
+                }
+                val found = hit ?: return GridTouch(x = -1, y = -1, cornerX = -1, cornerY = -1, fx = -1.0, fy = -1.0)
+                val knotX = offset.x + (found.first + 0.5f + braceletShift(found.second)) * cellPx
+                val knotY = offset.y + (padTop + found.second + 0.5f) * cellPx
                 return boardTouchAt(knotX, knotY)
             }
         }

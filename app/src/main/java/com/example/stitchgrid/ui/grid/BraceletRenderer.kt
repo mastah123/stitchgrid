@@ -40,6 +40,9 @@ const val BRACELET_PAD_BOTTOM = 1.2f
 /** The height of the whole bracelet picture in whole knots, with the room above and below. */
 fun braceletLayoutHeight(gridWidth: Int, rows: Int): Int = ceil(rows + braceletPadTop(gridWidth, rows) + BRACELET_PAD_BOTTOM).toInt()
 
+/** How many times the finished-look strip shows the pattern, one above the other. */
+const val BRACELET_STRIP_STACKS = 2
+
 /** The gap between the board and the finished-look strip, in knots. */
 const val BRACELET_STRIP_GAP = 0.8f
 private const val WHITE_ARGB = 0xFFFFFFFF.toInt()
@@ -172,18 +175,21 @@ private fun DrawScope.drawStrip(
     }
     // Cut straight through the middle of the first and the last row of knots, with a line round the strip.
     val cutTop = top + half
-    val cutBottom = top + ((chart.rows - 1) * 0.5f + 0.5f) * cell
+    val cutBottom = top + ((BRACELET_STRIP_STACKS * chart.rows - 1) * 0.5f + 0.5f) * cell
     drawContext.canvas.save()
     drawContext.canvas.clipRect(left, cutTop, left + gridWidth * cell, cutBottom)
-    for (k in chart.knots) {
-        val x = if (k.row % 2 == 0) k.slot / 2 else (k.slot - 1) / 2
-        val blank = cells[k.row * gridWidth + x].toInt() == 0
-        diamond(left + (x + 0.5f + braceletShift(k.row)) * cell, top + (k.row * 0.5f + 0.5f) * cell, if (blank) null else k.argb)
-    }
-    for (row in 1 until chart.rows step 2) {
-        val cy = top + (row * 0.5f + 0.5f) * cell
-        triangle(left, cy, true, triangles[BraceletTriangles.key(row, false)] ?: edges.left[row].takeUnless { whiteIsBlank && it == WHITE_ARGB })
-        triangle(left + gridWidth * cell, cy, false, triangles[BraceletTriangles.key(row, true)] ?: edges.right[row].takeUnless { whiteIsBlank && it == WHITE_ARGB })
+    for (stack in 0 until BRACELET_STRIP_STACKS) {
+        val shiftY = stack * chart.rows * 0.5f * cell
+        for (k in chart.knots) {
+            val x = if (k.row % 2 == 0) k.slot / 2 else (k.slot - 1) / 2
+            val blank = cells[k.row * gridWidth + x].toInt() == 0
+            diamond(left + (x + 0.5f + braceletShift(k.row)) * cell, shiftY + top + (k.row * 0.5f + 0.5f) * cell, if (blank) null else k.argb)
+        }
+        for (row in 1 until chart.rows step 2) {
+            val cy = shiftY + top + (row * 0.5f + 0.5f) * cell
+            triangle(left, cy, true, triangles[BraceletTriangles.key(row, false)] ?: edges.left[row].takeUnless { whiteIsBlank && it == WHITE_ARGB })
+            triangle(left + gridWidth * cell, cy, false, triangles[BraceletTriangles.key(row, true)] ?: edges.right[row].takeUnless { whiteIsBlank && it == WHITE_ARGB })
+        }
     }
     drawContext.canvas.restore()
     drawRect(colors.outline, Offset(left, cutTop), Size(gridWidth * cell, cutBottom - cutTop), style = Stroke(width = line * 2f))
@@ -269,7 +275,7 @@ private fun DrawScope.drawTags(
                 corner,
                 style = Stroke(width = if (fixed) max(2.5f, cell * 0.07f) else 1.5f),
             )
-            canvas.drawText(KnotInstructions.stringLetter(string), x, y + tagHeight * 0.72f, paint)
+            canvas.drawText(KnotInstructions.colorLetter(chart, string), x, y + tagHeight * 0.72f, paint)
         }
     }
 }

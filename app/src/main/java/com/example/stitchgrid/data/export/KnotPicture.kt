@@ -176,8 +176,8 @@ object KnotPicture {
         val tagH = spacing * 0.56f
         for (slot in 0 until chart.strings) {
             val x = slotX(slot)
-            drawTag(canvas, x, top + spacing * 0.1f, tagW, tagH, stringLetter(slot), tag, edge, text)
-            drawTag(canvas, x, bottom + spacing * 0.1f, tagW, tagH, stringLetter(slots[slot]), tag, edge, text)
+            drawTag(canvas, x, top + spacing * 0.1f, tagW, tagH, KnotInstructions.colorLetter(chart, slot), tag, edge, text)
+            drawTag(canvas, x, bottom + spacing * 0.1f, tagW, tagH, KnotInstructions.colorLetter(chart, slots[slot]), tag, edge, text)
         }
 
         // Knots on top of the strings.

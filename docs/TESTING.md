@@ -939,3 +939,9 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Library, Sort: Craft: a second chip appears with a dropdown of All crafts and every craft. Choose one: those patterns come first, the rest follow grouped by craft.
 - [ ] Other sorts: the chip is not shown.
 - [ ] Bracelet thumbnails show the pattern twice.
+
+## 1.68.0 Two stacks, letters by color
+
+- [ ] Editor and tracker: the diamond strip shows the pattern twice. Tap a diamond in the lower stack with the pencil: the same knot changes. Tracker: the current row, the ticked knot and done marks show in both stacks.
+- [ ] String tags: strings of the same color have the same letter (first color A, next B...). Top and bottom tags, tracker row hints and exported chart agree.
+- [ ] Tapping a tag still sets that string's color.
