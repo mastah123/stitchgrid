@@ -14,20 +14,26 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.example.stitchgrid.R
 import com.example.stitchgrid.domain.imaging.ImportResult
+import com.example.stitchgrid.ui.editor.drawDiamonds
 
 /** A small picture of the pattern that will be created. Empty cells show the surface color. */
 @Composable
-fun PatternPreview(result: ImportResult, modifier: Modifier = Modifier) {
+fun PatternPreview(result: ImportResult, modifier: Modifier = Modifier, bracelet: Boolean = false) {
     val colors = remember(result) { result.palette.map { Color(it.argb) } }
     val empty = MaterialTheme.colorScheme.surfaceVariant
     val description = stringResource(R.string.import_preview_description, result.width, result.height, result.palette.size)
     Canvas(
         modifier = modifier
-            .aspectRatio(result.width.toFloat() / result.height)
+            .aspectRatio(if (bracelet) result.width / (0.5f * result.height + 0.5f) else result.width.toFloat() / result.height)
             .semantics { contentDescription = description },
     ) {
         val cell = size.width / result.width
         drawRect(empty, Offset.Zero, size)
+        if (bracelet) {
+            // The knots interlock as diamonds, like the finished strip.
+            drawDiamonds(result.width, result.height, result.cells, colors, 0f, 0f, cell, empty)
+            return@Canvas
+        }
         for (y in 0 until result.height) {
             var x = 0
             while (x < result.width) {

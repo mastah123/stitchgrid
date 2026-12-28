@@ -148,7 +148,7 @@ fun CropPreview(
 }
 
 /** The knots of a bracelet as diamonds: odd rows sit half a knot to the right and have one knot less. */
-private fun DrawScope.drawDiamonds(
+internal fun DrawScope.drawDiamonds(
     width: Int,
     height: Int,
     cells: ShortArray,

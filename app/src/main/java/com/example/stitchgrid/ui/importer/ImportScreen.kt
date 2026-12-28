@@ -217,7 +217,7 @@ private fun PreviewTab(ui: ImportReady) {
         }
         return
     }
-    PatternPreview(result, modifier = Modifier.fillMaxWidth())
+    PatternPreview(result, modifier = Modifier.fillMaxWidth(), bracelet = ui.bracelet)
     Text(
         stringResource(R.string.import_preview_info, result.width, result.height, result.palette.size),
         style = MaterialTheme.typography.labelLarge,
@@ -245,7 +245,9 @@ private fun DetailsTab(ui: ImportReady, viewModel: ImportViewModel) {
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        CraftType.entries.forEach { type ->
+        // A bracelet chart can only become a bracelet.
+        val crafts = if (ui.bracelet) listOf(CraftType.BRACELET) else CraftType.entries
+        crafts.forEach { type ->
             FilterChip(
                 selected = ui.craft == type,
                 onClick = { viewModel.setCraft(type) },

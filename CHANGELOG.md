@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.62.0] - 2026-12-28
+
+### Changed
+- Importing a bracelet chart previews the knots as interlocking diamonds.
+- Importing a bracelet chart offers only the Bracelet craft.
+
 ## [1.61.6] - 2026-12-28
 
 ### Changed

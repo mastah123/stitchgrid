@@ -888,3 +888,9 @@ Test on a real device or emulator, in both light and dark mode.
 
 - [ ] Track a bracelet, open the menu: no Symbols and no Preview; the other items work.
 - [ ] Other patterns still show both.
+
+## 1.62.0 Bracelet chart import
+
+- [ ] Import a picture as a bracelet chart: the Preview tab shows diamonds with the chart colors.
+- [ ] Details tab: only the Bracelet craft is listed. Create pattern still works.
+- [ ] Import as a normal picture: preview is squares and all crafts are listed.
