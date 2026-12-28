@@ -906,3 +906,14 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Import a bracelet chart: every knot shows one of the four bent arrows, no sideways arrows, in the editor and the tracker.
 - [ ] An empty bracelet still shows no arrows. Hand-set arrows still work.
 - [ ] Export a bracelet chart: arrows are the bent ones.
+
+## 1.63.0 Sort by craft
+
+- [ ] Library, sort menu: a Craft option is listed. Choose it: patterns are grouped by craft, newest change first inside a group; favorites stay on top.
+- [ ] Close and reopen the app: the Craft sort is remembered.
+
+## 1.64.0 Bracelet export
+
+- [ ] Export a bracelet: no Chart row, no Type row, no presets, no shopping list, no string letters below the arrows switch. Format, Size, arrows, title, watermark, shadow and Share/Save/Print still work.
+- [ ] The picture has the string chart with the four bent arrows and the diamond pattern beside it; the preview, PNG and PDF match.
+- [ ] Export a normal pattern: all options and the shopping list are still there.

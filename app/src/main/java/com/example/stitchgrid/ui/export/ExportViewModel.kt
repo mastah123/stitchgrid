@@ -52,6 +52,8 @@ data class ExportUi(
     val knotProblem: KnotProblem? = null,
     /** The strings of the knot chart, left to right; empty unless a knot chart is shown. */
     val knotStrings: List<KnotStringUi> = emptyList(),
+    /** A bracelet only has its knot chart: no layout, type, presets, shopping list or string colors. */
+    val bracelet: Boolean = false,
 )
 
 /** One string of a knot chart: its letter, its starting color, and whether the person fixed that color. */
@@ -110,7 +112,7 @@ class ExportViewModel(
                 } else {
                     pattern = loaded
                     // A bracelet is made of knots, so its chart starts as a knot chart.
-                    if (loaded.craftType == CraftType.BRACELET) options = options.copy(layout = ExportLayout.KNOTS)
+                    if (loaded.craftType == CraftType.BRACELET) options = options.copy(layout = ExportLayout.KNOTS, knotStyle = KnotStyle.NORMAL)
                     knotResults.clear()
                     items = ShoppingList.build(loaded)
                     text = ShoppingList.toText(loaded.name, loaded.width, loaded.height, items)
@@ -275,7 +277,7 @@ class ExportViewModel(
     private fun publish() {
         val p = pattern ?: return
         _state.value = ExportLoadState.Ready(
-            ExportUi(p.name, p.width, p.height, items, text, options, presets, preview, busy, knotProblem, knotStrings()),
+            ExportUi(p.name, p.width, p.height, items, text, options, presets, preview, busy, knotProblem, knotStrings(), p.craftType == CraftType.BRACELET),
         )
     }
 

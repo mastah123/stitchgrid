@@ -182,26 +182,30 @@ private fun ExportContent(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         PreviewCard(ui)
-        PresetsRow(
-            presets = ui.presets,
-            onApply = viewModel::applyPreset,
-            onDelete = { deleting = it },
-            onAdd = { addingPreset = true },
-        )
-        if (ui.presets.isNotEmpty()) {
-            Text(stringResource(R.string.export_preset_hint), style = MaterialTheme.typography.bodySmall)
+        if (!ui.bracelet) {
+            PresetsRow(
+                presets = ui.presets,
+                onApply = viewModel::applyPreset,
+                onDelete = { deleting = it },
+                onAdd = { addingPreset = true },
+            )
+            if (ui.presets.isNotEmpty()) {
+                Text(stringResource(R.string.export_preset_hint), style = MaterialTheme.typography.bodySmall)
+            }
         }
 
         ExportCard {
-            LabeledRow(stringResource(R.string.export_layout)) {
-                SegmentedChoice(
-                    options = ExportLayout.entries,
-                    selected = o.layout,
-                    label = { if (it == ExportLayout.PIXELS) layoutPixels else layoutKnots },
-                    onSelect = { l -> viewModel.update { it.copy(layout = l) } },
-                )
+            if (!ui.bracelet) {
+                LabeledRow(stringResource(R.string.export_layout)) {
+                    SegmentedChoice(
+                        options = ExportLayout.entries,
+                        selected = o.layout,
+                        label = { if (it == ExportLayout.PIXELS) layoutPixels else layoutKnots },
+                        onSelect = { l -> viewModel.update { it.copy(layout = l) } },
+                    )
+                }
             }
-            if (o.layout == ExportLayout.KNOTS) {
+            if (o.layout == ExportLayout.KNOTS && !ui.bracelet) {
                 LabeledRow(stringResource(R.string.export_knot_type)) {
                     SegmentedChoice(
                         options = KnotStyle.entries,
@@ -233,7 +237,7 @@ private fun ExportContent(
         if (o.layout == ExportLayout.KNOTS) {
             ExportCard {
                 SwitchRow(stringResource(R.string.export_arrows), o.showSymbols) { on -> viewModel.update { it.copy(showSymbols = on) } }
-                if (ui.knotStrings.isNotEmpty()) {
+                if (ui.knotStrings.isNotEmpty() && !ui.bracelet) {
                     KnotStringsRow(
                         strings = ui.knotStrings,
                         anyFixed = o.knotPins.isNotEmpty(),
@@ -279,7 +283,7 @@ private fun ExportContent(
             SwitchRow(stringResource(R.string.export_shadow), o.shadow, enabled = isPng) { on -> viewModel.update { it.copy(shadow = on) } }
         }
 
-        ExportCard {
+        if (!ui.bracelet) ExportCard {
             Text(stringResource(R.string.export_shopping_title), style = MaterialTheme.typography.titleMedium)
             if (ui.items.isEmpty()) {
                 Text(stringResource(R.string.export_shopping_empty), style = MaterialTheme.typography.bodyMedium)

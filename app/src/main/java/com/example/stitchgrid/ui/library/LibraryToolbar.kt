@@ -93,4 +93,5 @@ private fun LibrarySort.labelRes(): Int = when (this) {
     LibrarySort.NAME -> R.string.sort_name
     LibrarySort.PROGRESS -> R.string.sort_progress
     LibrarySort.CREATED -> R.string.sort_created
+    LibrarySort.CRAFT -> R.string.sort_craft
 }

@@ -36,6 +36,17 @@ class LibrarySortTest {
         assertEquals(listOf(3L, 1L, 2L), LibrarySort.CREATED.apply(list).map { it.id })
 
     @Test
+    fun `craft groups by craft then most recent`() {
+        val mixed = listOf(
+            p(1, "a", updated = 1).copy(craftType = CraftType.OTHER),
+            p(2, "b", updated = 2).copy(craftType = CraftType.BRACELET),
+            p(3, "c", updated = 3).copy(craftType = CraftType.BRACELET),
+        )
+        val order = LibrarySort.CRAFT.apply(mixed)
+        assertEquals(listOf(3L, 2L, 1L), order.map { it.id })
+    }
+
+    @Test
     fun `favorites come first in every order`() {
         val withFavorite = list.map { if (it.id == 3L) it.copy(favorite = true) else it }
         assertEquals(3L, LibrarySort.NAME.apply(withFavorite).first().id)

@@ -7,6 +7,17 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.64.0] - 2026-12-28
+
+### Changed
+- Bracelet export: no Chart, Type, presets, shopping list or string-color row; it is always the Normal knot chart with the arrows toggle.
+- The exported bracelet chart shows the finished pattern as diamonds beside the chart instead of the small square strip above it.
+
+## [1.63.0] - 2026-12-28
+
+### Added
+- Library sort by craft: patterns are grouped by craft, most recent first inside each group.
+
 ## [1.62.2] - 2026-12-28
 
 ### Fixed

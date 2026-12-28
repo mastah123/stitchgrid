@@ -45,7 +45,7 @@ object KnotPicture {
     /** Draws an already built [chart]. */
     fun renderChart(name: String, chart: KnotChart, options: ExportOptions, maxSide: Int? = null): Bitmap {
         var spacing = max(8f, 30f * options.size.scale)
-        if (maxSide != null) spacing = min(spacing, max(4f, (maxSide - 2 * MARGIN_SIDE) / chart.strings))
+        if (maxSide != null) spacing = min(spacing, max(4f, (maxSide - 2 * MARGIN_SIDE) / (chart.strings * 1.5f + 1.5f)))
         val pad = if (options.shadow) 28f else 8f
         val rowHeight = spacing * 0.9f
         val header = spacing * 1.6f
@@ -53,12 +53,13 @@ object KnotPicture {
         val chartH = chart.rows * rowHeight
         val title = if (options.showTitle) TITLE_HEIGHT else 0f
         val footer = if (options.watermark) FOOTER else 0f
-        // The finished look: the pattern as a strip, one small square per knot, lying along the bracelet.
-        val cell = min(spacing * 0.6f, chartW / chart.rows)
-        val strip = (chart.strings / 2) * cell + 14f
+        // The finished look: the pattern as diamonds (the knots interlock), upright beside the chart.
+        val diamond = spacing
+        val stripGap = spacing * 0.8f
+        val stripW = (chart.strings / 2 + 0.5f) * diamond
 
-        val width = pad * 2 + MARGIN_SIDE * 2 + chartW
-        val height = pad * 2 + title + strip + header + chartH + spacing + footer
+        val width = pad * 2 + MARGIN_SIDE * 2 + chartW + stripGap + stripW
+        val height = pad * 2 + title + header + chartH + spacing + footer
         val bitmap = Bitmap.createBitmap(width.toInt() + 1, height.toInt() + 1, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         canvas.drawColor(if (options.shadow) 0xFFEDEDED.toInt() else Color.WHITE)
@@ -82,10 +83,10 @@ object KnotPicture {
                 color = Color.WHITE
                 setShadowLayer(18f, 0f, 6f, 0x66000000)
             }
-            canvas.drawRect(left, top, left + chartW, top + strip + header + chartH + spacing, shadow)
+            canvas.drawRect(left, top, left + chartW + MARGIN_SIDE + stripGap + stripW, top + header + chartH + spacing, shadow)
         }
-        drawStrip(canvas, chart, left, top, cell)
-        drawChart(canvas, chart, left, top + strip, spacing, rowHeight, header, options.showSymbols)
+        drawChart(canvas, chart, left, top, spacing, rowHeight, header, options.showSymbols)
+        drawDiamonds(canvas, chart, left + chartW + MARGIN_SIDE + stripGap, top + header, diamond)
         if (options.watermark) {
             text.textSize = 11f
             text.color = 0x99000000.toInt()
@@ -194,21 +195,30 @@ object KnotPicture {
         canvas.drawText(letter, x, y + h * 0.72f, text)
     }
 
-    /** The finished look, small: one square per knot, the bracelet lying left to right with its first row at the left. */
-    private fun drawStrip(canvas: Canvas, chart: KnotChart, left: Float, top: Float, cell: Float) {
+    /** The finished look: one diamond per knot; odd rows sit half a diamond to the right. */
+    private fun drawDiamonds(canvas: Canvas, chart: KnotChart, left: Float, top: Float, size: Float) {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
-            color = 0x33000000
+            color = 0x66000000
             strokeWidth = 1f
         }
+        val half = size / 2f
         for (k in chart.knots) {
-            val column = if (k.row % 2 == 0) k.slot / 2 else (k.slot - 1) / 2
-            val x = left + k.row * cell
-            val y = top + column * cell
+            val odd = k.row % 2 == 1
+            val column = if (odd) (k.slot - 1) / 2 else k.slot / 2
+            val cx = left + (column + 0.5f + if (odd) 0.5f else 0f) * size
+            val cy = top + (k.row * 0.5f + 0.5f) * size
+            val path = android.graphics.Path().apply {
+                moveTo(cx, cy - half)
+                lineTo(cx + half, cy)
+                lineTo(cx, cy + half)
+                lineTo(cx - half, cy)
+                close()
+            }
             paint.color = k.argb
-            canvas.drawRect(x, y, x + cell, y + cell, paint)
-            canvas.drawRect(x, y, x + cell, y + cell, edge)
+            canvas.drawPath(path, paint)
+            canvas.drawPath(path, edge)
         }
     }
 

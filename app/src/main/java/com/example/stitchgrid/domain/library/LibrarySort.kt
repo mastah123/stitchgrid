@@ -14,7 +14,10 @@ enum class LibrarySort {
     PROGRESS,
 
     /** Newest first. */
-    CREATED;
+    CREATED,
+
+    /** Grouped by craft, in the order of the craft list; recent first inside a craft. */
+    CRAFT;
 
     fun apply(patterns: List<PatternSummary>): List<PatternSummary> {
         val order: Comparator<PatternSummary> = when (this) {
@@ -22,6 +25,7 @@ enum class LibrarySort {
             NAME -> compareBy<PatternSummary, String>(String.CASE_INSENSITIVE_ORDER) { it.name }.thenBy { it.id }
             PROGRESS -> compareByDescending<PatternSummary> { it.progressPercent }.thenByDescending { it.updatedAt }
             CREATED -> compareByDescending<PatternSummary> { it.createdAt }.thenByDescending { it.id }
+            CRAFT -> compareBy<PatternSummary> { it.craftType.ordinal }.thenByDescending { it.updatedAt }.thenByDescending { it.id }
         }
         return patterns.sortedWith(compareByDescending<PatternSummary> { it.favorite }.then(order))
     }

@@ -5,6 +5,7 @@
     <string name="sort_name">Name</string>
     <string name="sort_progress">Progress</string>
     <string name="sort_created">Newest</string>
+    <string name="sort_craft">Craft</string>
     <string name="library_favorites">Favorites</string>
     <string name="fav_add">Add to favorites</string>
     <string name="fav_remove">Remove from favorites</string>
