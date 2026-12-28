@@ -106,7 +106,8 @@ fun DrawScope.drawBraceletGrid(
     }
 
     val radius = cell * 0.43f
-    val arrow = if (usable && cell >= ARROW_MIN_CELL_PX) chart else null
+    // Without a color anywhere there is nothing to tie yet, so no arrows.
+    val arrow = if (usable && cell >= ARROW_MIN_CELL_PX && cells.any { it.toInt() != 0 }) chart else null
     val arrowOf = arrow?.knots?.associateBy { it.row * 1000 + it.slot }
     for (row in firstRow..lastRow) {
         for (x in 0 until braceletKnots(gridWidth, row)) {

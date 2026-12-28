@@ -16,8 +16,10 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.stitchgrid.R
 import com.example.stitchgrid.domain.editor.Tool
+import com.example.stitchgrid.domain.export.KnotKind
 
 /** Pencil, eraser, picker, line, area and layers. Icons only; each one has a description for screen readers. */
 @Composable
@@ -47,6 +50,7 @@ fun EditorBottomBar(
     onLayers: () -> Unit,
     modifier: Modifier = Modifier,
     bracelet: Boolean = false,
+    onArrows: () -> Unit = {},
 ) {
     val current = state.tool.group()
     Row(
@@ -60,6 +64,7 @@ fun EditorBottomBar(
     ) {
         GroupButton(ToolGroup.DRAW, state, current, onTool, onDeselect)
         GroupButton(ToolGroup.ERASE, state, current, onTool, onDeselect)
+        if (bracelet) ArrowsButton(state.knotArrow, onArrows)
         GroupButton(ToolGroup.PICK, state, current, onTool, onDeselect)
         // A bracelet has no lines, areas or layers: its knots come from the strings.
         if (!bracelet) {
@@ -67,6 +72,29 @@ fun EditorBottomBar(
             GroupButton(ToolGroup.AREA, state, current, onTool, onDeselect, onWandWhole)
             LayersButton(onLayers)
         }
+    }
+}
+
+/** Bracelet only: opens the four knot arrows; shows the chosen one, lit while arrow mode is on. */
+@Composable
+private fun ArrowsButton(chosen: KnotKind?, onClick: () -> Unit) {
+    val description = stringResource(R.string.knot_arrows_button)
+    val active = chosen != null
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .clip(CircleShape)
+            .background(if (active) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics {
+                contentDescription = description
+                selected = active
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        CompositionLocalProvider(
+            LocalContentColor provides if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        ) { ArrowIcon(chosen ?: KnotKind.F) }
     }
 }
 

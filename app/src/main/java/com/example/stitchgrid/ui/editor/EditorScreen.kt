@@ -286,6 +286,7 @@ private fun EditorBody(
     onEditColor: (Int) -> Unit,
     selectionActions: SelectionActions,
 ) {
+    var arrowsOpen by remember { mutableStateOf(false) }
     Column(modifier = Modifier.fillMaxSize()) {
         // The color strip and the tool options float over the canvas, so the canvas never moves.
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
@@ -312,10 +313,13 @@ private fun EditorBody(
                 onColor = onAddColor,
                 modifier = Modifier.align(Alignment.TopCenter),
             )
-            if (state.shape == PatternShape.BRACELET) {
+            if (state.shape == PatternShape.BRACELET && arrowsOpen) {
                 BraceletArrows(
                     selected = state.knotArrow,
-                    onSelect = viewModel::selectKnotArrow,
+                    onSelect = {
+                        viewModel.selectKnotArrow(it)
+                        arrowsOpen = false
+                    },
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp),
                 )
             }
@@ -331,11 +335,15 @@ private fun EditorBody(
         }
         EditorBottomBar(
             state = state,
-            onTool = viewModel::selectTool,
+            onTool = {
+                arrowsOpen = false
+                viewModel.selectTool(it)
+            },
             onDeselect = viewModel::deselectTool,
             onWandWhole = viewModel::setWandWhole,
             onLayers = onLayers,
             bracelet = state.shape == PatternShape.BRACELET,
+            onArrows = { arrowsOpen = !arrowsOpen },
         )
     }
 }

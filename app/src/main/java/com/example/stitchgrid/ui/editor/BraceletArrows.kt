@@ -34,7 +34,7 @@ fun BraceletArrows(selected: KnotKind?, onSelect: (KnotKind) -> Unit, modifier: 
 }
 
 @Composable
-private fun ArrowIcon(kind: KnotKind) {
+internal fun ArrowIcon(kind: KnotKind) {
     val ink = LocalContentColor.current
     Canvas(modifier = Modifier.size(32.dp)) {
         for (l in KnotArrowShape.lines(kind, true)) {

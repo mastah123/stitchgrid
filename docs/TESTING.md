@@ -847,3 +847,9 @@ Test on a real device or emulator, in both light and dark mode.
 ## 1.60.5 Blank strings
 
 - [ ] New bracelet without colors: the strings are dark like the blank knots, not white. After a string is given a color it shows that color.
+
+## 1.61.0 Arrow button
+
+- [ ] Bracelet: the bottom bar is pencil, eraser, arrow button, picker. Tap the arrow button: the four arrows pop up; tap one: they close and the button shows it, lit. Tap a knot: it is tied that way.
+- [ ] Tap the pencil, eraser or picker: arrow mode ends and the button is plain again. Tap the arrow button with no arrow chosen: the four arrows open; tap it again: they close.
+- [ ] A new bracelet without colors shows no arrows on the knots; they appear as soon as something is drawn.

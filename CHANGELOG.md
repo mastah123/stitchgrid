@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.61.0] - 2026-12-28
+
+### Changed
+- Bracelet editor: the four arrows are no longer always on screen. A button between the eraser and the picker shows the chosen arrow and opens the four arrows; choosing one closes them and starts arrow mode, choosing a tool leaves it.
+- A bracelet with nothing drawn shows no arrows on its knots.
+
 ## [1.60.5] - 2026-12-28
 
 ### Fixed
