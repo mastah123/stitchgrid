@@ -214,7 +214,7 @@ object KnotPicture {
 
     /** The arrow of a knot: sideways for alpha, down to the side for normal; see [KnotArrowShape]. */
     private fun drawArrow(canvas: Canvas, paint: Paint, kind: KnotKind, style: KnotStyle, cx: Float, cy: Float, spacing: Float) {
-        for (l in KnotArrowShape.lines(kind, style == KnotStyle.NORMAL)) {
+        for (l in KnotArrowShape.lines(kind, true)) {
             canvas.drawLine(cx + l[0] * spacing, cy + l[1] * spacing, cx + l[2] * spacing, cy + l[3] * spacing, paint)
         }
     }

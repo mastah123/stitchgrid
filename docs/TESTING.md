@@ -900,3 +900,9 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Import a bracelet chart from a picture, open it in the editor and the tracker: no arrows on the knots.
 - [ ] Choose an arrow with the arrow tool and tap a knot: that knot shows its arrow in the editor and the tracker; others stay plain.
 - [ ] Row hints in the tracker (e.g. AB / CD) are unchanged.
+
+## 1.62.2 Only the four arrows
+
+- [ ] Import a bracelet chart: every knot shows one of the four bent arrows, no sideways arrows, in the editor and the tracker.
+- [ ] An empty bracelet still shows no arrows. Hand-set arrows still work.
+- [ ] Export a bracelet chart: arrows are the bent ones.

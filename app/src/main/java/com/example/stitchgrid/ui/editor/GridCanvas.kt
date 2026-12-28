@@ -34,7 +34,6 @@ import com.example.stitchgrid.ui.grid.GridTouch
 import com.example.stitchgrid.ui.grid.Viewport
 import com.example.stitchgrid.ui.grid.drawAssistantGrid
 import com.example.stitchgrid.domain.PatternShape
-import com.example.stitchgrid.domain.BraceletKinds
 import com.example.stitchgrid.domain.BraceletTriangles
 import com.example.stitchgrid.ui.grid.braceletLayoutHeight
 import com.example.stitchgrid.ui.grid.braceletLayoutWidth
@@ -201,7 +200,7 @@ fun GridCanvas(
             null
         }
         if (bracelet) {
-            drawBraceletGrid(viewport, state.width, state.height, state.cells, visuals, state.showGrid, colors, state.knotChart, state.knotPinned, BraceletTriangles.colors(state.partials, state.width, state.palette.map { it.argb }), BraceletKinds.pins(state.partials, state.width, state.height).keys)
+            drawBraceletGrid(viewport, state.width, state.height, state.cells, visuals, state.showGrid, colors, state.knotChart, state.knotPinned, BraceletTriangles.colors(state.partials, state.width, state.palette.map { it.argb }))
         } else {
             drawPatternGrid(viewport, state.width, state.height, state.cells, visuals, state.showGrid, colors, underlay)
             drawAssistantGrid(viewport, state.width, state.height, state.assistantGrid, colors.accent.copy(alpha = 0.55f))

@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.62.2] - 2026-12-28
+
+### Fixed
+- Computed arrows are back on every knot (1.62.1 had removed them), and they always use the four bent arrows; the sideways arrows are gone from the editor, tracker and exported chart.
+
 ## [1.62.1] - 2026-12-28
 
 ### Changed
