@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.61.4] - 2026-12-28
+
+### Changed
+- Resizing a bracelet shows its knots as interlocking diamonds (rows half a knot high, odd rows shifted) instead of squares.
+
 ## [1.61.3] - 2026-12-28
 
 ### Changed

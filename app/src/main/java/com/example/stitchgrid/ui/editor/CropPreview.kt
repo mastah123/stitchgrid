@@ -13,6 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import com.example.stitchgrid.domain.CropMargins
@@ -41,16 +43,19 @@ fun CropPreview(
     margins: CropMargins,
     onMargins: (CropMargins) -> Unit,
     modifier: Modifier = Modifier,
+    bracelet: Boolean = false,
 ) {
+    // A bracelet row is half a cell high: its knots are diamonds that interlock.
+    val rowUnit = if (bracelet) 0.5f else 1f
     val colors = rememberGridColors()
     val argb = remember(palette) { palette.map { Color(it.argb) } }
     var grabbed by remember { mutableStateOf<CropSide?>(null) }
     var canvasSize by remember { mutableStateOf(Size.Zero) }
     val currentMargins by rememberUpdatedState(margins)
 
-    fun cellPx(): Float = min(canvasSize.width / (width + 2 * VIEW_PAD), canvasSize.height / (height + 2 * VIEW_PAD))
+    fun cellPx(): Float = min(canvasSize.width / (width + 2 * VIEW_PAD), canvasSize.height / ((height + 2 * VIEW_PAD) * rowUnit))
     fun originX(cell: Float) = (canvasSize.width - width * cell) / 2f
-    fun originY(cell: Float) = (canvasSize.height - height * cell) / 2f
+    fun originY(cell: Float) = (canvasSize.height - height * rowUnit * cell) / 2f
 
     Canvas(
         modifier = modifier
@@ -66,8 +71,8 @@ fun CropPreview(
                         val edges = listOf(
                             CropSide.LEFT to abs(start.x - (ox - m.left * cell)),
                             CropSide.RIGHT to abs(start.x - (ox + (width + m.right) * cell)),
-                            CropSide.TOP to abs(start.y - (oy - m.top * cell)),
-                            CropSide.BOTTOM to abs(start.y - (oy + (height + m.bottom) * cell)),
+                            CropSide.TOP to abs(start.y - (oy - m.top * rowUnit * cell)),
+                            CropSide.BOTTOM to abs(start.y - (oy + (height + m.bottom) * rowUnit * cell)),
                         )
                         val nearest = edges.minByOrNull { it.second }
                         grabbed = nearest?.takeIf { it.second <= GRAB_PX }?.first
@@ -79,7 +84,7 @@ fun CropPreview(
                     val cell = cellPx()
                     if (cell <= 0f) return@detectDragGestures
                     val cx = (change.position.x - originX(cell)) / cell
-                    val cy = (change.position.y - originY(cell)) / cell
+                    val cy = (change.position.y - originY(cell)) / cell / rowUnit
                     val value = when (side) {
                         CropSide.LEFT -> (-cx).roundToInt()
                         CropSide.RIGHT -> (cx - width).roundToInt()
@@ -98,13 +103,14 @@ fun CropPreview(
         val oy = originY(cell)
         val m = margins
         val frameLeft = ox - m.left * cell
-        val frameTop = oy - m.top * cell
+        val frameTop = oy - m.top * rowUnit * cell
         val frameW = (width + m.left + m.right) * cell
-        val frameH = (height + m.top + m.bottom) * cell
+        val frameH = (height + m.top + m.bottom) * rowUnit * cell
 
         drawRect(colors.empty.copy(alpha = 0.5f), Offset(frameLeft, frameTop), Size(frameW, frameH))
-        drawRect(colors.empty, Offset(ox, oy), Size(width * cell, height * cell))
-        for (y in 0 until height) {
+        drawRect(colors.empty, Offset(ox, oy), Size(width * cell, height * rowUnit * cell))
+        if (bracelet) drawDiamonds(width, height, cells, argb, ox, oy, cell, colors.empty)
+        else for (y in 0 until height) {
             var x = 0
             while (x < width) {
                 val v = cells[y * width + x].toInt()
@@ -118,7 +124,7 @@ fun CropPreview(
                 x = end
             }
         }
-        drawRect(colors.outline, Offset(ox, oy), Size(width * cell, height * cell), style = Stroke(1f))
+        drawRect(colors.outline, Offset(ox, oy), Size(width * cell, height * rowUnit * cell), style = Stroke(1f))
 
         // Dim everything outside the frame.
         val dim = Color.Black.copy(alpha = 0.55f)
@@ -138,5 +144,36 @@ fun CropPreview(
             Offset(frameLeft, midY), Offset(frameLeft + frameW, midY),
             Offset(midX, frameTop), Offset(midX, frameTop + frameH),
         ).forEach { drawCircle(colors.accent, HANDLE_PX, it) }
+    }
+}
+
+/** The knots of a bracelet as diamonds: odd rows sit half a knot to the right and have one knot less. */
+private fun DrawScope.drawDiamonds(
+    width: Int,
+    height: Int,
+    cells: ShortArray,
+    argb: List<Color>,
+    ox: Float,
+    oy: Float,
+    cell: Float,
+    blank: Color,
+) {
+    val half = cell / 2f
+    for (y in 0 until height) {
+        val odd = y % 2 == 1
+        for (x in 0 until (if (odd) width - 1 else width)) {
+            val v = cells[y * width + x].toInt()
+            val cx = ox + (x + 0.5f + if (odd) 0.5f else 0f) * cell
+            val cy = oy + (0.5f * y + 0.5f) * cell
+            val path = Path().apply {
+                moveTo(cx, cy - half)
+                lineTo(cx + half, cy)
+                lineTo(cx, cy + half)
+                lineTo(cx - half, cy)
+                close()
+            }
+            drawPath(path, if (v in 1..argb.size) argb[v - 1] else blank.copy(alpha = 0.6f))
+            drawPath(path, Color.Black.copy(alpha = 0.25f), style = Stroke(1f))
+        }
     }
 }

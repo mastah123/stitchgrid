@@ -871,3 +871,9 @@ Test on a real device or emulator, in both light and dark mode.
 
 - [ ] Bracelet: open the three-dot menu: only Export, Resize canvas, Remove unused colors and Clear canvas, no group titles, no Drawing/View, no Center content.
 - [ ] Other patterns: the menu still has the three groups.
+
+## 1.61.4 Bracelet resize preview
+
+- [ ] Bracelet, menu, Resize canvas: the preview shows diamonds like the finished strip, with colors; blank knots are faint.
+- [ ] Drag the frame edges and use the +/- buttons: the frame follows, and rows are added or removed as before. The size text matches.
+- [ ] Other patterns: the resize preview still shows squares.

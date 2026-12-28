@@ -199,6 +199,7 @@ fun EditorScreen(
             height = ready.height,
             cells = ready.cells,
             palette = ready.palette,
+            bracelet = ready.shape == PatternShape.BRACELET,
             onDismiss = { showCrop = false },
             onApply = { margins ->
                 showCrop = false

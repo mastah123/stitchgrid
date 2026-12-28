@@ -45,6 +45,7 @@ fun CropDialog(
     palette: List<PaletteColor>,
     onDismiss: () -> Unit,
     onApply: (CropMargins) -> Unit,
+    bracelet: Boolean = false,
 ) {
     var margins by remember { mutableStateOf(CropMargins()) }
     val valid = margins.isValid(width, height)
@@ -86,6 +87,7 @@ fun CropDialog(
                         margins = margins,
                         onMargins = { margins = it },
                         modifier = Modifier.weight(1f).fillMaxWidth(),
+                        bracelet = bracelet,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Stepper(R.string.anchor_left, CropSide.LEFT, margins, width, height, { margins = it }, Modifier.weight(1f))
