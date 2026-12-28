@@ -23,14 +23,27 @@ import kotlin.math.sqrt
  *    is not, so knots that were merged with their strings or hidden by a watermark are read too.
  */
 object KnotChartReader {
-    private const val NEXT_PIXEL_DISTANCE = 28
-    private const val SAME_AREA_DISTANCE = 140
-    private const val ARROW_CONTRAST = 150
+    /** How strict the search for knots is; charts that are not found with the first set are tried with looser ones. */
+    private class Params(
+        val nextPixel: Int,
+        val sameArea: Int,
+        val arrowContrast: Int,
+        val minArrowShare: Double,
+        val maxArrowShare: Double,
+        val minFill: Double,
+        val maxFill: Double,
+        val minAspect: Double,
+        val maxAspect: Double,
+    )
+
+    private val PARAM_SETS = listOf(
+        Params(28, 140, 150, 0.03, 0.65, 0.35, 0.92, 0.55, 1.25),
+        Params(40, 170, 110, 0.02, 0.7, 0.25, 0.95, 0.45, 1.4),
+        Params(60, 220, 80, 0.015, 0.8, 0.2, 0.97, 0.4, 1.6),
+    )
     private const val MAX_PIXELS = 4_000_000
     private const val MIN_SIDE = 6
     private const val SAME_COLOR_DISTANCE = 70
-    private const val MIN_ARROW_SHARE = 0.03
-    private const val MAX_ARROW_SHARE = 0.65
     private const val MIN_RING = 0.55
     private const val MAX_RING = 0.8
 
@@ -38,9 +51,12 @@ object KnotChartReader {
     fun read(image: RgbaImage): ImportResult? {
         val source = shrink(image)
         val rgb = IntArray(source.width * source.height) { rgbOf(source.pixels[it]) }
-        val areas = label(source.width, source.height, rgb)
-        val knots = findKnots(source.width, source.height, rgb, areas) ?: return null
-        return layOut(source.width, source.height, rgb, knots)
+        for (params in PARAM_SETS) {
+            val areas = label(source.width, source.height, rgb, params)
+            val knots = findKnots(source.width, source.height, rgb, areas, params) ?: continue
+            layOut(source.width, source.height, rgb, knots)?.let { return it }
+        }
+        return null
     }
 
     private class Area(
@@ -85,7 +101,7 @@ object KnotChartReader {
      * close to the pixel it came from (so edges stop it) and not too far from the first pixel (so slow
      * gradients and photos do not run on). The ids are not needed afterwards, only the areas' shapes and colors.
      */
-    private fun label(w: Int, h: Int, rgb: IntArray): List<Area> {
+    private fun label(w: Int, h: Int, rgb: IntArray, params: Params): List<Area> {
         val ids = BooleanArray(w * h)
         val areas = ArrayList<Area>()
         val stack = IntArray(w * h)
@@ -111,7 +127,7 @@ object KnotChartReader {
                 if (x == 0 || y == 0 || x == w - 1 || y == h - 1) a.border = true
                 for (q in intArrayOf(if (x > 0) p - 1 else -1, if (x < w - 1) p + 1 else -1, if (y > 0) p - w else -1, if (y < h - 1) p + w else -1)) {
                     if (q < 0 || ids[q]) continue
-                    if (distance(rgb[q], rgb[p]) <= NEXT_PIXEL_DISTANCE && distance(rgb[q], seed) <= SAME_AREA_DISTANCE) {
+                    if (distance(rgb[q], rgb[p]) <= params.nextPixel && distance(rgb[q], seed) <= params.sameArea) {
                         ids[q] = true
                         stack[top++] = q
                     }
@@ -123,7 +139,7 @@ object KnotChartReader {
     }
 
     /** The share of the knot's middle that is covered by an arrow: pixels that are very different from the knot's color. */
-    private fun arrowShare(w: Int, h: Int, rgb: IntArray, a: Area): Double {
+    private fun arrowShare(w: Int, h: Int, rgb: IntArray, a: Area, contrast: Int): Double {
         val cx = a.middleX
         val cy = a.middleY
         val rx = a.width / 2f
@@ -136,18 +152,19 @@ object KnotChartReader {
                 val ny = (y - cy) / ry
                 if (nx * nx + ny * ny > 0.62 * 0.62) continue
                 inside++
-                if (distance(rgb[y * w + x], a.mean) > ARROW_CONTRAST) arrow++
+                if (distance(rgb[y * w + x], a.mean) > contrast) arrow++
             }
         }
         return if (inside == 0) 0.0 else arrow.toDouble() / inside
     }
 
-    private fun findKnots(w: Int, h: Int, rgb: IntArray, areas: List<Area>): List<Area>? {
+    private fun findKnots(w: Int, h: Int, rgb: IntArray, areas: List<Area>, params: Params): List<Area>? {
         val withArrow = areas.filter {
             if (it.border || it.width < MIN_SIDE || it.height < MIN_SIDE) return@filter false
             val fill = it.size.toDouble() / (it.width * it.height)
             val aspect = it.width.toDouble() / it.height
-            fill in 0.35..0.92 && aspect in 0.55..1.25 && arrowShare(w, h, rgb, it) in MIN_ARROW_SHARE..MAX_ARROW_SHARE
+            fill in params.minFill..params.maxFill && aspect in params.minAspect..params.maxAspect &&
+                arrowShare(w, h, rgb, it, params.arrowContrast) in params.minArrowShare..params.maxArrowShare
         }
         if (withArrow.isEmpty()) return null
 

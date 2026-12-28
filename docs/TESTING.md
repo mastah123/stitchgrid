@@ -945,3 +945,9 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Editor and tracker: the diamond strip shows the pattern twice. Tap a diamond in the lower stack with the pencil: the same knot changes. Tracker: the current row, the ticked knot and done marks show in both stacks.
 - [ ] String tags: strings of the same color have the same letter (first color A, next B...). Top and bottom tags, tracker row hints and exported chart agree.
 - [ ] Tapping a tag still sets that string's color.
+
+## 1.69.0 Big charts and more picture styles
+
+- [ ] Import the rainbow chart (12 strings, about 28 rows): the editor and tracker now show strings, tags and arrows, and export works.
+- [ ] Import the dark blue "Wave" chart: knots are found now (if not, send the picture).
+- [ ] Small charts still give the same strings as before; empty or hand-arrow bracelets still work.

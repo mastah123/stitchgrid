@@ -72,7 +72,7 @@ object KnotChartBuilder {
     const val MAX_COLORS = 12
 
     /** How many steps the searches may take before they give up. */
-    private const val BUDGET = 400_000
+    private const val BUDGET = 100_000
 
     /**
      * Builds the chart for a drawing [width] x [height] whose cells hold 0 (empty) or a palette number from 1;
@@ -157,7 +157,7 @@ object KnotChartBuilder {
             kinds = found.first
             start = found.second
         } else {
-            val found = normal(strings, slotOf, wanted, pinned, fixed) ?: return KnotResult.Failed(KnotProblem.CannotBeKnotted)
+            val found = normal(strings, rowOf, slotOf, wanted, pinned, fixed) ?: return KnotResult.Failed(KnotProblem.CannotBeKnotted)
             kinds = found.first
             start = found.second
         }
@@ -268,20 +268,54 @@ object KnotChartBuilder {
 
     // ---- Normal: knots may also leave the strings in place, so a search decides each knot in turn. ----
 
+    /** How often the search starts over with another order of its choices, and how many steps each start may take. */
+    private const val ATTEMPTS = 130
+    private const val ATTEMPT_BUDGET = 3_000
+
+    /** The outcome of one start of the search: found, proven impossible, or out of steps. */
+    private class Attempt(val kinds: Array<KnotKind>?, val start: IntArray?, val impossible: Boolean)
+
+    /**
+     * Every knot needs one of its two strings in its color; a string that has no color yet takes it. After the knot,
+     * the two strings may lie in either order, and that is the only real choice. Because a deep dead end is found
+     * late, the search checks the knots of the next row beside each knot at once, and starts over with another order
+     * of the choices when it gets stuck (the first start is always the plain order, so results are repeatable).
+     */
     private fun normal(
         strings: Int,
+        rowOf: List<Int>,
         slotOf: List<Int>,
         wanted: List<Int>,
         pinned: IntArray,
         fixed: List<KnotKind?>,
     ): Pair<Array<KnotKind>, IntArray>? {
+        for (attempt in 0 until ATTEMPTS) {
+            val random = if (attempt == 0) null else java.util.Random(attempt.toLong())
+            val result = normalAttempt(strings, rowOf, slotOf, wanted, pinned, fixed, random)
+            if (result.kinds != null && result.start != null) return result.kinds to result.start
+            if (result.impossible) return null
+        }
+        return null
+    }
+
+    private fun normalAttempt(
+        strings: Int,
+        rowOf: List<Int>,
+        slotOf: List<Int>,
+        wanted: List<Int>,
+        pinned: IntArray,
+        fixed: List<KnotKind?>,
+        random: java.util.Random?,
+    ): Attempt {
         val n = slotOf.size
-        val slots = IntArray(strings) { it }
+        val arrangement = IntArray(strings) { it }
         val color = pinned.copyOf()
         val chosen = Array(n) { KnotKind.F }
         val options = arrayOfNulls<IntArray>(n)
         val next = IntArray(n)
         val applied = IntArray(n) { -1 }
+        val knotAt = HashMap<Int, Int>()
+        for (i in 0 until n) knotAt[rowOf[i] * 100 + slotOf[i]] = i
         var nodes = 0
 
         fun undo(i: Int) {
@@ -291,7 +325,7 @@ object KnotChartBuilder {
             val assigned = code % 64 - 1
             if (kind.swaps) {
                 val p = slotOf[i]
-                slots[p] = slots[p + 1].also { slots[p + 1] = slots[p] }
+                arrangement[p] = arrangement[p + 1].also { arrangement[p + 1] = arrangement[p] }
             }
             if (assigned >= 0) color[assigned] = -1
             applied[i] = -1
@@ -299,35 +333,69 @@ object KnotChartBuilder {
 
         fun optionsFor(i: Int): IntArray {
             val p = slotOf[i]
-            val a = slots[p]
-            val b = slots[p + 1]
+            val a = arrangement[p]
+            val b = arrangement[p + 1]
             val d = wanted[i]
+            val candidates = ArrayList<Int>() // code = kind * 64 + assigned + 1
+            for (kind in KnotKind.entries) {
+                if (fixed[i] != null && fixed[i] != kind) continue
+                val shown = if (kind.showsLeft) a else b
+                if (color[shown] == d) candidates.add(kind.ordinal * 64) else if (color[shown] < 0) candidates.add(kind.ordinal * 64 + shown + 1)
+            }
+            if (fixed[i] != null) return candidates.toIntArray()
+            // A string that already has the color is shown and a free string stays free (it can still become anything);
+            // two free strings are alike, so only the left one takes the color.
+            val matching = candidates.filter { it % 64 == 0 }
+            var list: List<Int> = if (matching.isNotEmpty()) matching else candidates
+            if (matching.isEmpty() && color[a] < 0 && color[b] < 0) list = list.filter { it % 64 - 1 == a }
+            // Two choices that leave the same colors in the same order are one choice.
+            val seen = HashSet<List<Int>>()
             val out = ArrayList<Int>()
-            fun add(kind: KnotKind, assign: Int) {
-                if (fixed[i] != null && fixed[i] != kind) return
-                out.add(kind.ordinal * 64 + assign + 1)
-            }
-            val leftOk = color[a] == d
-            val rightOk = color[b] == d
-            if (leftOk) add(KnotKind.F, -1)
-            if (rightOk) add(KnotKind.B, -1)
-            if (leftOk) add(KnotKind.FB, -1)
-            if (rightOk) add(KnotKind.BF, -1)
-            if (color[a] < 0) {
-                add(KnotKind.F, a)
-                add(KnotKind.FB, a)
-            }
-            if (color[b] < 0) {
-                add(KnotKind.B, b)
-                add(KnotKind.BF, b)
+            for (code in list) {
+                val kind = KnotKind.entries[code / 64]
+                val assigned = code % 64 - 1
+                val order = if (kind.swaps) intArrayOf(b, a) else intArrayOf(a, b)
+                val key = order.map { if (it == assigned) d else color[it] }
+                if (seen.add(key)) out.add(code)
             }
             return out.toIntArray()
+        }
+
+        // Whether the string at [slot] is settled for the next row: no knot of this row after [i] will still move it.
+        fun settled(i: Int, slot: Int): Boolean {
+            if (slot < 0 || slot >= strings) return false
+            for (s in intArrayOf(slot, slot - 1)) {
+                val j = knotAt[rowOf[i] * 100 + s]
+                if (j != null && j > i) return false
+            }
+            return true
+        }
+
+        // The knots of the next row at either side of knot [i] must still be able to get their color.
+        fun nextRowFits(i: Int): Boolean {
+            val p = slotOf[i]
+            for (s in intArrayOf(p - 1, p + 1)) {
+                val j = knotAt[(rowOf[i] + 1) * 100 + s] ?: continue
+                if (!settled(i, s) || !settled(i, s + 1)) continue
+                val a = arrangement[s]
+                val b = arrangement[s + 1]
+                val d = wanted[j]
+                if (color[a] != d && color[b] != d && color[a] >= 0 && color[b] >= 0) return false
+            }
+            return true
         }
 
         var i = 0
         while (i < n) {
             if (options[i] == null) {
-                options[i] = optionsFor(i)
+                val list = optionsFor(i)
+                if (random != null) {
+                    for (k in list.indices.reversed()) {
+                        val other = random.nextInt(k + 1)
+                        list[k] = list[other].also { list[other] = list[k] }
+                    }
+                }
+                options[i] = list
                 next[i] = 0
             }
             undo(i)
@@ -335,23 +403,27 @@ object KnotChartBuilder {
             if (next[i] >= list.size) {
                 options[i] = null
                 i--
-                if (i < 0) return null
+                if (i < 0) return Attempt(null, null, true)
                 continue
             }
-            if (++nodes > BUDGET) return null
+            if (++nodes > ATTEMPT_BUDGET) return Attempt(null, null, false)
             val code = list[next[i]++]
             val kind = KnotKind.entries[code / 64]
             val assigned = code % 64 - 1
             if (assigned >= 0) color[assigned] = wanted[i]
             if (kind.swaps) {
                 val p = slotOf[i]
-                slots[p] = slots[p + 1].also { slots[p + 1] = slots[p] }
+                arrangement[p] = arrangement[p + 1].also { arrangement[p + 1] = arrangement[p] }
             }
             applied[i] = code
             chosen[i] = kind
+            if (!nextRowFits(i)) {
+                undo(i)
+                continue
+            }
             i++
         }
-        return chosen to IntArray(strings) { maxOf(color[it], 0) }
+        return Attempt(chosen, IntArray(strings) { maxOf(color[it], 0) }, false)
     }
 
     /** Strongly connected components (Tarjan); components are numbered in the order they are completed. */

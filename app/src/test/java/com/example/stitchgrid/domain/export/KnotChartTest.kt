@@ -92,6 +92,38 @@ class KnotChartTest {
     }
 
     @Test
+    fun `wide charts made from real knots can be knotted in the normal style`() {
+        var found = 0
+        repeat(10) { seed ->
+            val random = Random(seed.toLong())
+            val width = 6
+            val height = 24
+            val strings = IntArray(2 * width) { 1 + random.nextInt(3) }
+            val position = IntArray(2 * width) { it }
+            val cells = ShortArray(width * height)
+            for (y in 0 until height) {
+                for (k in 0 until (if (y % 2 == 0) width else width - 1)) {
+                    val p = 2 * k + y % 2
+                    val left = position[p]
+                    val right = position[p + 1]
+                    val kind = KnotKind.entries[random.nextInt(4)]
+                    cells[y * width + k] = strings[if (kind.showsLeft) left else right].toShort()
+                    if (kind.swaps) {
+                        position[p] = right
+                        position[p + 1] = left
+                    }
+                }
+            }
+            val result = KnotChartBuilder.build(cells, width, height, KnotStyle.NORMAL, ::argbOf)
+            if (result is KnotResult.Ok) {
+                assertConsistent(result.chart)
+                found++
+            }
+        }
+        assertTrue("only $found of 10 charts were found", found >= 9)
+    }
+
+    @Test
     fun `a bare chart has all strings and knots in one color`() {
         val chart = KnotChartBuilder.blank(3, 4, c)!!
         assertEquals(6, chart.strings)

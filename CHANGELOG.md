@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.69.0] - 2026-12-28
+
+### Changed
+- Knot charts of big patterns are found: the normal-style search checks the next row at once and starts over with another order of its choices, instead of giving up after one long search (a 12-string, 28-row chart was left without a chart before).
+- Importing a bracelet chart picture tries looser settings when nothing is found with the strict ones, so more chart styles (dark ones, thin arrows, joined strings) are read.
+
 ## [1.68.0] - 2026-12-28
 
 ### Changed
