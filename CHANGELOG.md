@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.72.1] - 2026-12-29
+
+### Fixed
+- Build error in the crop frame handles (mixed number types).
+
 ## [1.72.0] - 2026-12-29
 
 ### Added

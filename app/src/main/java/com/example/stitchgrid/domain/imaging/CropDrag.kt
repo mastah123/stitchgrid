@@ -11,15 +11,19 @@ object CropDrag {
      * point is inside the frame, otherwise null.
      */
     fun hit(rect: CropRect, x: Double, y: Double, radius: Double): CropHandle? {
+        val left = rect.x.toDouble()
+        val top = rect.y.toDouble()
+        val right = left + rect.width
+        val bottom = top + rect.height
         val corners = listOf(
-            CropHandle.TOP_LEFT to (rect.x to rect.y),
-            CropHandle.TOP_RIGHT to (rect.x + rect.width to rect.y),
-            CropHandle.BOTTOM_LEFT to (rect.x to rect.y + rect.height),
-            CropHandle.BOTTOM_RIGHT to (rect.x + rect.width to rect.y + rect.height),
-            CropHandle.TOP to (rect.x + rect.width / 2.0 to rect.y.toDouble()),
-            CropHandle.BOTTOM to (rect.x + rect.width / 2.0 to rect.y + rect.height.toDouble()),
-            CropHandle.LEFT to (rect.x.toDouble() to rect.y + rect.height / 2.0),
-            CropHandle.RIGHT to (rect.x + rect.width.toDouble() to rect.y + rect.height / 2.0),
+            CropHandle.TOP_LEFT to (left to top),
+            CropHandle.TOP_RIGHT to (right to top),
+            CropHandle.BOTTOM_LEFT to (left to bottom),
+            CropHandle.BOTTOM_RIGHT to (right to bottom),
+            CropHandle.TOP to ((left + right) / 2.0 to top),
+            CropHandle.BOTTOM to ((left + right) / 2.0 to bottom),
+            CropHandle.LEFT to (left to (top + bottom) / 2.0),
+            CropHandle.RIGHT to (right to (top + bottom) / 2.0),
         )
         var best: CropHandle? = null
         var bestDistance = radius

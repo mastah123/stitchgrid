@@ -984,3 +984,7 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Open the library with bracelets: first time thumbnails appear, after closing and reopening the app they appear at once.
 - [ ] Edit a pattern: its thumbnail updates.
 - [ ] Import image: the crop frame shows a bar in the middle of each side; dragging a bar changes only the width or height; corners and moving still work.
+
+## 1.72.1 Build fix
+
+- [ ] The app builds; import crop side handles work as in 1.72.0.
