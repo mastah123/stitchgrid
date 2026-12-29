@@ -978,3 +978,9 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Bracelet with an odd number of rows whose first and last row are equal: the stacked strips share that row, no gap or black dots at the seam (editor, tracker, thumbnail, export).
 - [ ] Tapping and tracking work on both stacks.
 - [ ] Import a big chart (7 knots wide, 32 rows, about 12 colors): strings and arrows are generated (may take a few seconds).
+
+## 1.72.0 Thumbnail cache and crop side handles
+
+- [ ] Open the library with bracelets: first time thumbnails appear, after closing and reopening the app they appear at once.
+- [ ] Edit a pattern: its thumbnail updates.
+- [ ] Import image: the crop frame shows a bar in the middle of each side; dragging a bar changes only the width or height; corners and moving still work.

@@ -61,7 +61,7 @@ class AppContainer(context: Context) {
     val threadPalettes: ThreadPalettes = ThreadPalettes(context.applicationContext)
 
 
-    val thumbnailLoader: ThumbnailLoader = ThumbnailLoader(patternRepository)
+    val thumbnailLoader: ThumbnailLoader = ThumbnailLoader(patternRepository, java.io.File(context.applicationContext.cacheDir, "thumbnails"))
 
     val backupStore: BackupStore = SharedPrefsBackupStore(context.applicationContext)
 

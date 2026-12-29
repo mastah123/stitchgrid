@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -36,7 +37,7 @@ private const val HANDLE_DP = 8f
 
 /**
  * The picture, fitted to the space it is given, with a frame around the part to use. Drag a
- * corner to resize the frame, or drag inside it to move it.
+ * corner or the bar in the middle of a side to resize the frame, or drag inside it to move it.
  */
 @Composable
 fun CropView(
@@ -123,5 +124,14 @@ fun CropView(
         for (corner in listOf(Offset(left, top), Offset(left + w, top), Offset(left, top + h), Offset(left + w, top + h))) {
             drawCircle(Color.White, r, corner)
         }
+        // Edge handles: a short bar in the middle of each side.
+        val bar = r * 1.6f
+        val thick = r * 0.6f
+        val midX = left + w / 2f
+        val midY = top + h / 2f
+        drawRoundRect(Color.White, Offset(midX - bar, top - thick), Size(2 * bar, 2 * thick), CornerRadius(thick))
+        drawRoundRect(Color.White, Offset(midX - bar, top + h - thick), Size(2 * bar, 2 * thick), CornerRadius(thick))
+        drawRoundRect(Color.White, Offset(left - thick, midY - bar), Size(2 * thick, 2 * bar), CornerRadius(thick))
+        drawRoundRect(Color.White, Offset(left + w - thick, midY - bar), Size(2 * thick, 2 * bar), CornerRadius(thick))
     }
 }

@@ -7,6 +7,14 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.72.0] - 2026-12-29
+
+### Added
+- Crop frame has a handle in the middle of each side, to change only the width or only the height.
+
+### Changed
+- Library thumbnails are saved on the device, so bracelet thumbnails no longer load slowly each time.
+
 ## [1.71.1] - 2026-12-29
 
 ### Fixed

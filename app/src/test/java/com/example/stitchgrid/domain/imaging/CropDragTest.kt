@@ -43,4 +43,12 @@ class CropDragTest {
         assertEquals(CropRect(60, 70, 40, 30), CropDrag.apply(CropHandle.MOVE, rect, 500, 500, 100, 100))
         assertEquals(CropRect(0, 0, 40, 30), CropDrag.apply(CropHandle.MOVE, rect, -500, -500, 100, 100))
     }
+
+    @Test
+    fun `an edge middle grabs that side and moves only it`() {
+        assertEquals(CropHandle.TOP, CropDrag.hit(rect, 30.0, 11.0, 5.0))
+        assertEquals(CropHandle.RIGHT, CropDrag.hit(rect, 49.0, 25.0, 5.0))
+        assertEquals(CropRect(10, 10, 40, 35), CropDrag.apply(CropHandle.BOTTOM, rect, 7, 5, 100, 100))
+        assertEquals(CropRect(4, 10, 46, 30), CropDrag.apply(CropHandle.LEFT, rect, -6, 9, 100, 100))
+    }
 }
