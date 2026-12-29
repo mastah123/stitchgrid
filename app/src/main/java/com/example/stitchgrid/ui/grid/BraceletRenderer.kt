@@ -1,5 +1,6 @@
 package com.example.stitchgrid.ui.grid
 
+import com.example.stitchgrid.domain.BraceletStrip
 import android.graphics.Paint
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -175,11 +176,12 @@ private fun DrawScope.drawStrip(
     }
     // Cut straight through the middle of the first and the last row of knots, with a line round the strip.
     val cutTop = top + half
-    val cutBottom = top + ((BRACELET_STRIP_STACKS * chart.rows - 1) * 0.5f + 0.5f) * cell
+    val period = BraceletStrip.period(cells, gridWidth, chart.rows)
+    val cutBottom = top + (((BRACELET_STRIP_STACKS - 1) * period + chart.rows - 1) * 0.5f + 0.5f) * cell
     drawContext.canvas.save()
     drawContext.canvas.clipRect(left, cutTop, left + gridWidth * cell, cutBottom)
     for (stack in 0 until BRACELET_STRIP_STACKS) {
-        val shiftY = stack * chart.rows * 0.5f * cell
+        val shiftY = stack * period * 0.5f * cell
         for (k in chart.knots) {
             val x = if (k.row % 2 == 0) k.slot / 2 else (k.slot - 1) / 2
             val blank = cells[k.row * gridWidth + x].toInt() == 0

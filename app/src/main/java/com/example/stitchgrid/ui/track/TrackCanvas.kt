@@ -1,5 +1,6 @@
 package com.example.stitchgrid.ui.track
 
+import com.example.stitchgrid.domain.BraceletStrip
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -57,6 +58,7 @@ fun TrackCanvas(
     viewport.padTop = if (bracelet) braceletPadTop(state.width, state.height) else 0f
     viewport.stripWidth = if (bracelet && chart != null) state.width else 0
     viewport.stripRows = if (bracelet && chart != null) state.height else 0
+    viewport.stripPeriod = if (bracelet && chart != null) BraceletStrip.period(state.cells, state.width, state.height) else 0
 
     LaunchedEffect(viewport.canvasSize, state.layoutWidth, state.layoutHeight) {
         viewport.settle(state.layoutWidth, state.layoutHeight) {

@@ -1,5 +1,6 @@
 package com.example.stitchgrid.ui.track
 
+import com.example.stitchgrid.domain.BraceletStrip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeJoin
@@ -48,7 +49,8 @@ fun DrawScope.drawBraceletTracking(viewport: Viewport, state: TrackUiState, hasS
 
     // The diamonds are cut straight through the first and the last row, like the strip itself.
     val cutTop = oy + half
-    val cutBottom = oy + ((BRACELET_STRIP_STACKS * state.height - 1) * 0.5f + 0.5f) * cell
+    val period = BraceletStrip.period(state.cells, state.width, state.height)
+    val cutBottom = oy + (((BRACELET_STRIP_STACKS - 1) * period + state.height - 1) * 0.5f + 0.5f) * cell
     fun inStrip(block: () -> Unit) {
         drawContext.canvas.save()
         drawContext.canvas.clipRect(stripLeft, cutTop, stripLeft + state.width * cell, cutBottom)
@@ -68,10 +70,10 @@ fun DrawScope.drawBraceletTracking(viewport: Viewport, state: TrackUiState, hasS
             val stripX = stripLeft + (x + 0.5f + shift) * cell
             if (dim) {
                 drawCircle(colors.dim, radius = cell * DONE_RADIUS, center = Offset(boardX, boardY))
-                if (hasStrip) inStrip { for (stack in 0 until BRACELET_STRIP_STACKS) drawPath(diamond(stripX, stripY + stack * state.height * half), colors.dim) }
+                if (hasStrip) inStrip { for (stack in 0 until BRACELET_STRIP_STACKS) drawPath(diamond(stripX, stripY + stack * period * half), colors.dim) }
             } else {
                 check(boardX, boardY)
-                if (hasStrip) for (stack in 0 until BRACELET_STRIP_STACKS) check(stripX, stripY + stack * state.height * half)
+                if (hasStrip) for (stack in 0 until BRACELET_STRIP_STACKS) check(stripX, stripY + stack * period * half)
             }
         }
     }
@@ -82,7 +84,7 @@ fun DrawScope.drawBraceletTracking(viewport: Viewport, state: TrackUiState, hasS
     val shift = braceletShift(row)
     if (hasStrip) {
         for (stack in 0 until BRACELET_STRIP_STACKS) {
-            val stripY = oy + (row * 0.5f + 0.5f) * cell + stack * state.height * half
+            val stripY = oy + (row * 0.5f + 0.5f) * cell + stack * period * half
             for (x in 0 until braceletKnots(state.width, row)) {
                 val path = diamond(stripLeft + (x + 0.5f + shift) * cell, stripY)
                 inStrip {

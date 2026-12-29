@@ -146,6 +146,7 @@ class Viewport {
     /** On a bracelet board: the knots across and the rows, so that a touch on the finished-look strip finds its knot. */
     var stripWidth: Int = 0
     var stripRows: Int = 0
+    var stripPeriod: Int = 0
 
     /** The string tags of a bracelet start this many cells from the top of the picture. */
     var tagsFrom: Float = 0f
@@ -165,7 +166,7 @@ class Viewport {
         val sx = (px - offset.x) / cellPx - (stripWidth + 0.5f + BRACELET_STRIP_GAP)
         val sy = (py - offset.y) / cellPx - padTop
         for (stack in 0 until BRACELET_STRIP_STACKS) {
-            BraceletStrip.edgeAt(sx, sy - stack * stripRows * 0.5f, stripWidth, stripRows)?.let { return it }
+            BraceletStrip.edgeAt(sx, sy - stack * stripPeriod * 0.5f, stripWidth, stripRows)?.let { return it }
         }
         return null
     }
@@ -181,7 +182,7 @@ class Viewport {
                 val sy = (py - offset.y) / cellPx - padTop
                 var hit: Pair<Int, Int>? = null
                 for (stack in 0 until BRACELET_STRIP_STACKS) {
-                    hit = BraceletStrip.knotAt(sx, sy - stack * stripRows * 0.5f, stripWidth, stripRows)
+                    hit = BraceletStrip.knotAt(sx, sy - stack * stripPeriod * 0.5f, stripWidth, stripRows)
                     if (hit != null) break
                 }
                 val found = hit ?: return GridTouch(x = -1, y = -1, cornerX = -1, cornerY = -1, fx = -1.0, fy = -1.0)

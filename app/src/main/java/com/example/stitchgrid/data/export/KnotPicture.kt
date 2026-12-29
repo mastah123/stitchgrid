@@ -238,7 +238,11 @@ object KnotPicture {
         val columns = chart.strings / 2
         val right = left + columns * size
         val firstY = top + half
-        val lastY = firstY + (STRIP_REPEATS * chart.rows - 1) * half
+        // A pattern with an odd number of rows that ends with the row it starts with joins its copies on that row.
+        val firstRow = chart.knots.filter { it.row == 0 }.map { it.argb }
+        val lastRow = chart.knots.filter { it.row == chart.rows - 1 }.map { it.argb }
+        val period = if (chart.rows >= 3 && chart.rows % 2 == 1 && firstRow == lastRow) chart.rows - 1 else chart.rows
+        val lastY = firstY + ((STRIP_REPEATS - 1) * period + chart.rows - 1) * half
         val edges = edgeColors(chart)
 
         fun draw(points: FloatArray, argb: Int) {
@@ -255,7 +259,7 @@ object KnotPicture {
         canvas.save()
         canvas.clipRect(left, firstY, right, lastY)
         for (stack in 0 until STRIP_REPEATS) {
-            val rowOffset = stack * chart.rows
+            val rowOffset = stack * period
             for (k in chart.knots) {
                 val odd = k.row % 2 == 1
                 val column = if (odd) (k.slot - 1) / 2 else k.slot / 2

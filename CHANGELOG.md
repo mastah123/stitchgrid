@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.71.1] - 2026-12-29
+
+### Fixed
+- Bracelet strips now overlap by one row when the pattern ends with the same row it starts with, in the editor, tracker, thumbnail and export.
+- Big imported charts get a knot chart more often: the search for arrows now tries larger limits.
+
 ## [1.71.0] - 2026-12-29
 
 ### Changed

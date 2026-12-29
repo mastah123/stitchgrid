@@ -15,10 +15,12 @@ object BraceletThumbnail {
     fun render(pattern: Pattern, target: Int): Thumbnail {
         val w = pattern.width
         val rows = pattern.height
-        val unit = (minOf(target / w, 2 * target / (REPEATS * rows)).coerceAtLeast(2) / 2) * 2
+        val period = BraceletStrip.period(pattern.cells, w, rows)
+        val rowsTotal = (REPEATS - 1) * period + rows
+        val unit = (minOf(target / w, 2 * target / rowsTotal).coerceAtLeast(2) / 2) * 2
         val width = w * unit
         // Cut straight through the middle of the first and the last row of knots; the pattern is stacked.
-        val height = (REPEATS * rows - 1) * unit / 2
+        val height = (rowsTotal - 1) * unit / 2
         // Blank knots are transparent; for the knot chart they count as white.
         val argbOf = { v: Short -> if (v > 0 && v <= pattern.palette.size) pattern.palette[v - 1].argb or OPAQUE else WHITE }
         val whiteIsBlank = pattern.palette.none { (it.argb or OPAQUE) == WHITE }
@@ -38,7 +40,7 @@ object BraceletThumbnail {
             var knot: Pair<Int, Int>? = null
             var edge: Pair<Int, Boolean>? = null
             for (stack in 0 until REPEATS) {
-                val sy = total - stack * rows * 0.5f
+                val sy = total - stack * period * 0.5f
                 knot = BraceletStrip.knotAt(sx, sy, w, rows)
                 if (knot != null) break
                 edge = BraceletStrip.edgeAt(sx, sy, w, rows)

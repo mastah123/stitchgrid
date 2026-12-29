@@ -301,7 +301,7 @@ object KnotChartBuilder {
         return null
     }
 
-    private val BEAM_CAPS = intArrayOf(2_000, 10_000)
+    private val BEAM_CAPS = intArrayOf(2_000, 10_000, 40_000)
 
     private class Beam(val kinds: Array<KnotKind>?, val start: IntArray?, val truncated: Boolean)
 

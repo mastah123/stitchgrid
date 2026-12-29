@@ -1,5 +1,6 @@
 package com.example.stitchgrid.ui.editor
 
+import com.example.stitchgrid.domain.BraceletStrip
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -75,6 +76,7 @@ fun GridCanvas(
     viewport.brick = bracelet
     viewport.stripWidth = if (bracelet) state.width else 0
     viewport.stripRows = if (bracelet) state.height else 0
+    viewport.stripPeriod = if (bracelet) BraceletStrip.period(state.cells, state.width, state.height) else 0
     viewport.padTop = if (bracelet) braceletPadTop(state.width, state.height) else 0f
     viewport.tagsFrom = viewport.padTop - 1.1f
 

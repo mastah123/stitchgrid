@@ -11,6 +11,17 @@ import kotlin.math.roundToInt
  */
 object BraceletStrip {
 
+    /**
+     * How many rows apart the stacked copies of the pattern lie. A pattern with an odd number of rows that ends with
+     * the row it starts with joins its copies on that row (one shared row); otherwise the copies follow each other.
+     */
+    fun period(cells: ShortArray, width: Int, rows: Int): Int {
+        if (rows < 3 || rows % 2 == 0 || cells.size < rows * width) return rows
+        for (x in 0 until width) if (cells[x] != cells[(rows - 1) * width + x]) return rows
+        return rows - 1
+    }
+
+
     /** The knot (column, row) whose diamond holds the point ([sx], [sy]), or null. */
     fun knotAt(sx: Float, sy: Float, gridWidth: Int, rows: Int): Pair<Int, Int>? {
         val first = floor(2f * sy).toInt() - 2

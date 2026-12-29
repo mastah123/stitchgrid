@@ -972,3 +972,9 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Export a normal pattern: no Chart row and no Type row; the Shape row has Box, Cross, Bead and Knots.
 - [ ] Choose Knots: the preview is the alpha knot chart with the arrows switch and string letters; choose Box again: the grid options come back.
 - [ ] A bracelet export is unchanged.
+
+## 1.71.1 Strip overlap and big charts
+
+- [ ] Bracelet with an odd number of rows whose first and last row are equal: the stacked strips share that row, no gap or black dots at the seam (editor, tracker, thumbnail, export).
+- [ ] Tapping and tracking work on both stacks.
+- [ ] Import a big chart (7 knots wide, 32 rows, about 12 colors): strings and arrows are generated (may take a few seconds).
