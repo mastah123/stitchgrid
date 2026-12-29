@@ -966,3 +966,9 @@ Test on a real device or emulator, in both light and dark mode.
 ## 1.70.1 Reader stays on the chart
 
 - [ ] Import a chart picture with plain background around the chart: no extra rows or columns of background color are added.
+
+## 1.71.0 Knots in the shape row
+
+- [ ] Export a normal pattern: no Chart row and no Type row; the Shape row has Box, Cross, Bead and Knots.
+- [ ] Choose Knots: the preview is the alpha knot chart with the arrows switch and string letters; choose Box again: the grid options come back.
+- [ ] A bracelet export is unchanged.

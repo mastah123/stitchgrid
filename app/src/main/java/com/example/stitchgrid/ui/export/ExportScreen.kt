@@ -170,10 +170,7 @@ private fun ExportContent(
     val shapeBox = stringResource(R.string.export_shape_box)
     val shapeCross = stringResource(R.string.export_shape_cross)
     val shapeBead = stringResource(R.string.export_shape_bead)
-    val layoutPixels = stringResource(R.string.export_layout_pixels)
     val layoutKnots = stringResource(R.string.export_layout_knots)
-    val knotAlpha = stringResource(R.string.export_knot_alpha)
-    val knotNormal = stringResource(R.string.export_knot_normal)
     var addingPreset by rememberSaveable { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<ExportPreset?>(null) }
 
@@ -196,22 +193,27 @@ private fun ExportContent(
 
         ExportCard {
             if (!ui.bracelet) {
-                LabeledRow(stringResource(R.string.export_layout)) {
+                LabeledRow(stringResource(R.string.export_shape)) {
                     SegmentedChoice(
-                        options = ExportLayout.entries,
-                        selected = o.layout,
-                        label = { if (it == ExportLayout.PIXELS) layoutPixels else layoutKnots },
-                        onSelect = { l -> viewModel.update { it.copy(layout = l) } },
-                    )
-                }
-            }
-            if (o.layout == ExportLayout.KNOTS && !ui.bracelet) {
-                LabeledRow(stringResource(R.string.export_knot_type)) {
-                    SegmentedChoice(
-                        options = KnotStyle.entries,
-                        selected = o.knotStyle,
-                        label = { if (it == KnotStyle.ALPHA) knotAlpha else knotNormal },
-                        onSelect = { k -> viewModel.update { it.copy(knotStyle = k) } },
+                        options = ShapeChoice.entries,
+                        selected = if (o.layout == ExportLayout.KNOTS) ShapeChoice.KNOTS else ShapeChoice.valueOf(o.shape.name),
+                        label = {
+                            when (it) {
+                                ShapeChoice.BOX -> shapeBox
+                                ShapeChoice.CROSS -> shapeCross
+                                ShapeChoice.BEAD -> shapeBead
+                                ShapeChoice.KNOTS -> layoutKnots
+                            }
+                        },
+                        onSelect = { choice ->
+                            viewModel.update {
+                                if (choice == ShapeChoice.KNOTS) {
+                                    it.copy(layout = ExportLayout.KNOTS, knotStyle = KnotStyle.ALPHA)
+                                } else {
+                                    it.copy(layout = ExportLayout.PIXELS, shape = ExportShape.valueOf(choice.name))
+                                }
+                            }
+                        },
                     )
                 }
             }
@@ -258,20 +260,6 @@ private fun ExportContent(
                             onSelect = { g -> viewModel.update { it.copy(guideEvery = g) } },
                         )
                     }
-                }
-                LabeledRow(stringResource(R.string.export_shape)) {
-                    SegmentedChoice(
-                        options = ExportShape.entries,
-                        selected = o.shape,
-                        label = {
-                            when (it) {
-                                ExportShape.BOX -> shapeBox
-                                ExportShape.CROSS -> shapeCross
-                                ExportShape.BEAD -> shapeBead
-                            }
-                        },
-                        onSelect = { s -> viewModel.update { it.copy(shape = s) } },
-                    )
                 }
                 SwitchRow(stringResource(R.string.export_symbols), o.showSymbols) { on -> viewModel.update { it.copy(showSymbols = on) } }
             }
@@ -428,3 +416,6 @@ private fun BoxScope.CenteredMessage(text: String) {
         style = MaterialTheme.typography.bodyLarge,
     )
 }
+
+/** The choices of the shape row: the three shapes of the pixel chart, and the knot chart (alpha style). */
+private enum class ShapeChoice { BOX, CROSS, BEAD, KNOTS }

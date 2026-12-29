@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.71.0] - 2026-12-29
+
+### Changed
+- Export of patterns other than bracelets: the Chart (Pixels/Knots) and Type rows are gone; Knots (alpha style only) is now the fourth choice of the Shape row, after Box, Cross and Bead.
+
 ## [1.70.1] - 2026-12-28
 
 ### Fixed
