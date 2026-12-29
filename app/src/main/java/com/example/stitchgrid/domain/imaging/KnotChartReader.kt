@@ -232,7 +232,7 @@ object KnotChartReader {
 
         // Knots that were not found (strings of their own color run into them) are still on the grid: go on from
         // the found ones in every direction while the places still look like knots (one even color in the ring).
-        fun looksLikeKnot(row: Int, slot: Int): Boolean = ringUniform(w, h, rgb, startX + slot * slopeX, startY + row * slopeY, rx, ry)
+        fun looksLikeKnot(row: Int, slot: Int): Boolean = looksLikeKnot(w, h, rgb, startX + slot * slopeX, startY + row * slopeY, rx, ry)
         val minSlot = ceil((rx * 1.05f - startX) / slopeX).toInt()
         val maxSlot = ((w - 1 - rx * 1.05f - startX) / slopeX).toInt()
         val minRow = ceil((ry * 1.05f - startY) / slopeY).toInt()
@@ -293,8 +293,8 @@ object KnotChartReader {
         return ImportResult(columns, rows, palette, cells)
     }
 
-    /** Whether the ring around ([cx], [cy]) is one even color, as the fill of a knot is. */
-    private fun ringUniform(w: Int, h: Int, rgb: IntArray, cx: Float, cy: Float, rx: Float, ry: Float): Boolean {
+    /** Whether the place at ([cx], [cy]) is a knot: an even color in the ring and an arrow in the middle. */
+    private fun looksLikeKnot(w: Int, h: Int, rgb: IntArray, cx: Float, cy: Float, rx: Float, ry: Float): Boolean {
         val colors = ArrayList<Int>()
         for (y in max(0, (cy - ry).toInt())..minOf(h - 1, (cy + ry).toInt() + 1)) {
             for (x in max(0, (cx - rx).toInt())..minOf(w - 1, (cx + rx).toInt() + 1)) {
@@ -308,7 +308,20 @@ object KnotChartReader {
         if (colors.size < 8) return false
         fun middle(shift: Int) = colors.map { (it shr shift) and 0xFF }.sorted()[colors.size / 2]
         val median = (middle(16) shl 16) or (middle(8) shl 8) or middle(0)
-        return colors.count { distance(it, median) <= 90 } >= colors.size * 0.8
+        if (colors.count { distance(it, median) <= 90 } < colors.size * 0.8) return false
+
+        var inside = 0
+        var arrow = 0
+        for (y in max(0, (cy - ry).toInt())..minOf(h - 1, (cy + ry).toInt() + 1)) {
+            for (x in max(0, (cx - rx).toInt())..minOf(w - 1, (cx + rx).toInt() + 1)) {
+                val nx = (x - cx) / rx
+                val ny = (y - cy) / ry
+                if (nx * nx + ny * ny > 0.5 * 0.5) continue
+                inside++
+                if (distance(rgb[y * w + x], median) > 120) arrow++
+            }
+        }
+        return inside > 0 && arrow.toDouble() / inside in 0.02..0.7
     }
 
     /** The color of a knot read from a ring around its middle (the arrow is in the middle, the outline outside). */

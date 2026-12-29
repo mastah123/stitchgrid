@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.70.1] - 2026-12-28
+
+### Fixed
+- The chart reader no longer goes on over plain background: a place only counts as a knot when it has an even ring and an arrow in the middle (fixes the failing KnotChartReaderTest).
+
 ## [1.70.0] - 2026-12-28
 
 ### Changed

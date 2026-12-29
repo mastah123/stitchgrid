@@ -962,3 +962,7 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Import the dark blue "Wave" chart cropped to the chart: all columns and rows are read (about 5 knots wide), not just the light ones.
 - [ ] Import the rainbow chart: strings, tags and arrows show in the editor and tracker.
 - [ ] Charts that worked before import the same; a pattern that cannot be knotted still shows no strings.
+
+## 1.70.1 Reader stays on the chart
+
+- [ ] Import a chart picture with plain background around the chart: no extra rows or columns of background color are added.
