@@ -1012,3 +1012,7 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] A thread is drawn from the end of one run of its color to the start of its next run in the next row where it appears.
 - [ ] Arrows switch, Title, Size, Shadow, Watermark, PNG and PDF all work; no string-color row is shown.
 - [ ] Bracelet export is unchanged.
+
+## 1.73.1 Test fix
+
+- [ ] Unit tests pass; nothing to check in the app.

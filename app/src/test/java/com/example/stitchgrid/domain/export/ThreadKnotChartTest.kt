@@ -15,7 +15,7 @@ class ThreadKnotChartTest {
 
     @Test
     fun `rows alternate between left to right and right to left`() {
-        val c = chart(3, "000", "000", "000")
+        val c = chart(3, "010", "000", "000")
         assertTrue(c.rightwards(0))
         assertFalse(c.rightwards(1))
         assertTrue(c.rightwards(2))

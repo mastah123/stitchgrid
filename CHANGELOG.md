@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.73.1] - 2026-12-29
+
+### Fixed
+- Unit test for the row directions used an empty drawing, which has no chart.
+
 ## [1.73.0] - 2026-12-29
 
 ### Changed
