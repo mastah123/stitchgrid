@@ -55,7 +55,15 @@ internal fun ExportCard(modifier: Modifier = Modifier, content: @Composable () -
 
 /** A label on the left and a control on the right. */
 @Composable
-internal fun LabeledRow(label: String, enabled: Boolean = true, control: @Composable () -> Unit) {
+internal fun LabeledRow(label: String, enabled: Boolean = true, stacked: Boolean = false, control: @Composable () -> Unit) {
+    if (stacked) {
+        // A wide control gets its own line, so the label keeps its space.
+        Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(text = label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.alpha(if (enabled) 1f else 0.4f))
+            control()
+        }
+        return
+    }
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,

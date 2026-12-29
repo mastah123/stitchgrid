@@ -26,6 +26,8 @@ object ChartPicture {
     private const val TITLE_HEIGHT = 56f
     private const val LEGEND_ROW = 20f
     private const val FOOTER = 22f
+    private const val MAX_SHARPNESS = 3f
+    private const val MAX_EXPORT_SIDE = 4000f
 
     /**
      * A picture of [pattern]. [maxSide] (when given) keeps the picture small by shrinking the cells,
@@ -45,8 +47,11 @@ object ChartPicture {
         if (options.showTitle && items.isNotEmpty()) height += 12f + items.size * LEGEND_ROW
         if (options.watermark) height += FOOTER
 
-        val bitmap = Bitmap.createBitmap(width.toInt() + 1, height.toInt() + 1, Bitmap.Config.ARGB_8888)
+        // The saved picture is drawn bigger than the layout (text, lines and cells together), so it stays sharp when zoomed.
+        val sharp = if (maxSide != null) 1f else min(MAX_SHARPNESS, MAX_EXPORT_SIDE / max(width, height)).coerceAtLeast(1f)
+        val bitmap = Bitmap.createBitmap((width * sharp).toInt() + 1, (height * sharp).toInt() + 1, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
+        canvas.scale(sharp, sharp)
         canvas.drawColor(if (options.shadow) 0xFFEDEDED.toInt() else Color.WHITE)
         val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK }
 

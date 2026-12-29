@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.72.3] - 2026-12-29
+
+### Fixed
+- The Shape label in Export is no longer written one letter per line; the choices have their own line.
+- Exported PNG charts are drawn up to 3 times sharper (text, legend and cells), and the preview is scaled down more smoothly.
+
 ## [1.72.2] - 2026-12-29
 
 ### Fixed

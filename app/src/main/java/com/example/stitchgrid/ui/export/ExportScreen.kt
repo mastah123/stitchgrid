@@ -44,6 +44,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -193,7 +194,7 @@ private fun ExportContent(
 
         ExportCard {
             if (!ui.bracelet) {
-                LabeledRow(stringResource(R.string.export_shape)) {
+                LabeledRow(stringResource(R.string.export_shape), stacked = true) {
                     SegmentedChoice(
                         options = ShapeChoice.entries,
                         selected = if (o.layout == ExportLayout.KNOTS) ShapeChoice.KNOTS else ShapeChoice.valueOf(o.shape.name),
@@ -338,6 +339,7 @@ private fun PreviewCard(ui: ExportUi) {
                 bitmap = image,
                 contentDescription = stringResource(R.string.export_preview_description),
                 contentScale = ContentScale.Fit,
+                filterQuality = FilterQuality.High,
                 modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp),
             )
         } else if (ui.knotProblem != null) {

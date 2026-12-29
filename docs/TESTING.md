@@ -994,3 +994,9 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Open a big bracelet from the library, leave, open it again: the strings and arrows appear much faster the second time.
 - [ ] Editor, tracker and export of the same bracelet show the same chart.
 - [ ] Change one knot: the chart updates.
+
+## 1.72.3 Export shape row and sharpness
+
+- [ ] Export a normal pattern: "Shape" is on one line with the four choices below it.
+- [ ] Save a PNG in L and zoom in: the legend text, symbols and lines are sharp; M and S are smaller but also sharp.
+- [ ] Very big patterns still save without running out of memory.
