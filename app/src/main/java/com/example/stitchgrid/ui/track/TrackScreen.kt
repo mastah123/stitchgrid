@@ -2,7 +2,10 @@ package com.example.stitchgrid.ui.track
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -39,6 +42,7 @@ import kotlinx.coroutines.delay
 import com.example.stitchgrid.R
 import com.example.stitchgrid.ui.editor.EditorTopBar
 import com.example.stitchgrid.domain.ViewStateStore
+import com.example.stitchgrid.domain.export.ThreadKnotChart
 import com.example.stitchgrid.ui.grid.Viewport
 import com.example.stitchgrid.ui.grid.rememberSavedViewport
 
@@ -59,6 +63,7 @@ fun TrackScreen(
     val context = LocalContext.current
     val view = LocalView.current
     val viewport = rememberSavedViewport(viewStore, viewKey)
+    val knotViewport = rememberSavedViewport(viewStore, "$viewKey:knots")
     var showColors by rememberSaveable { mutableStateOf(false) }
     var showNote by rememberSaveable { mutableStateOf(false) }
     var showReset by rememberSaveable { mutableStateOf(false) }
@@ -74,8 +79,14 @@ fun TrackScreen(
     val menuActions = TrackMenuActions(
         onDimDone = viewModel::toggleDimDone,
         onSymbols = viewModel::toggleSymbols,
+        onKnotView = viewModel::toggleKnotView,
         onKeepAwake = viewModel::toggleKeepScreenOn,
-        onFit = { ready?.let { viewport.fit(it.layoutWidth, it.layoutHeight) } },
+        onFit = {
+            ready?.let {
+                viewport.fit(it.layoutWidth, it.layoutHeight)
+                knotViewport.fit(it.width, it.height)
+            }
+        },
         onColorProgress = { showColors = true },
         onLock = viewModel::toggleLock,
         onNote = { showNote = true },
@@ -144,7 +155,7 @@ fun TrackScreen(
                 TrackLoadState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
                 TrackLoadState.NotFound -> CenteredMessage(stringResource(R.string.details_not_found))
                 TrackLoadState.Failed -> CenteredMessage(stringResource(R.string.load_error))
-                is TrackLoadState.Ready -> TrackBody(current.ui, viewModel, viewport)
+                is TrackLoadState.Ready -> TrackBody(current.ui, viewModel, viewport, knotViewport)
             }
         }
     }
@@ -186,17 +197,23 @@ private fun TrackDialogs(
 }
 
 @Composable
-private fun TrackBody(state: TrackUiState, viewModel: TrackViewModel, viewport: Viewport) {
+private fun TrackBody(state: TrackUiState, viewModel: TrackViewModel, viewport: Viewport, knotViewport: Viewport) {
+    val chart = if (state.settings.knotView && !state.isBracelet) state.threadChart else null
     Column(modifier = Modifier.fillMaxSize()) {
         ProgressHeader(state)
-        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            TrackCanvas(
-                state = state,
-                viewport = viewport,
-                onTap = viewModel::select,
-                modifier = Modifier.fillMaxSize(),
-            )
-            TrackRowInfo(state, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp))
+        BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            // Both side by side on a wide screen or a narrow pattern; otherwise the knots take the whole screen.
+            val split = maxWidth > maxHeight || state.width <= SPLIT_MAX_COLUMNS
+            if (chart == null) {
+                PixelPane(state, viewModel, viewport, Modifier.fillMaxSize())
+            } else if (split) {
+                Row(modifier = Modifier.fillMaxSize()) {
+                    PixelPane(state, viewModel, viewport, Modifier.weight(1f).fillMaxHeight())
+                    KnotPane(state, chart, viewModel, knotViewport, Modifier.weight(1f).fillMaxHeight())
+                }
+            } else {
+                KnotPane(state, chart, viewModel, knotViewport, Modifier.fillMaxSize())
+            }
         }
         TrackBottomBar(
             onColumn = viewModel::moveColumn,
@@ -206,6 +223,22 @@ private fun TrackBody(state: TrackUiState, viewModel: TrackViewModel, viewport: 
             onCheckColumn = viewModel::checkColumn,
             bracelet = state.isBracelet,
         )
+    }
+}
+
+@Composable
+private fun PixelPane(state: TrackUiState, viewModel: TrackViewModel, viewport: Viewport, modifier: Modifier) {
+    Box(modifier = modifier) {
+        TrackCanvas(state = state, viewport = viewport, onTap = viewModel::select, modifier = Modifier.fillMaxSize())
+        TrackRowInfo(state, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp))
+    }
+}
+
+@Composable
+private fun KnotPane(state: TrackUiState, chart: ThreadKnotChart, viewModel: TrackViewModel, viewport: Viewport, modifier: Modifier) {
+    Box(modifier = modifier) {
+        KnotTrackCanvas(state = state, chart = chart, viewport = viewport, onTap = viewModel::select, modifier = Modifier.fillMaxSize())
+        KnotRowInfo(state, chart, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp))
     }
 }
 
@@ -249,6 +282,9 @@ private fun ProgressHeader(state: TrackUiState) {
 }
 
 private const val TIMER_TICK_MS = 15_000L
+
+/** In portrait, patterns up to this many columns are shown beside their knots. */
+private const val SPLIT_MAX_COLUMNS = 20
 
 @Composable
 private fun BoxScope.CenteredMessage(text: String) {

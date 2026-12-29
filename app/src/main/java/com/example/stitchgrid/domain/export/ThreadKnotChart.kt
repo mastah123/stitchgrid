@@ -30,6 +30,16 @@ class ThreadKnotChart(
 
     fun letter(thread: Int): String = KnotInstructions.stringLetter(thread)
 
+    /** What to tie in [row]: the threads and how many knots each does, in tying order, and the threads coming in or leaving. */
+    fun rowSteps(row: Int): RowSteps = RowSteps(
+        rightwards = rightwards(row),
+        steps = runs.filter { it.row == row }.map { letter(it.thread) to Math.abs(it.to - it.from) + 1 },
+        enters = labels.filter { it.row == row && it.enters }.map { letter(it.thread) },
+        leaves = labels.filter { it.row == row && !it.enters }.map { letter(it.thread) },
+    )
+
+    class RowSteps(val rightwards: Boolean, val steps: List<Pair<String, Int>>, val enters: List<String>, val leaves: List<String>)
+
     /** True when [row] is tied from left to right. */
     fun rightwards(row: Int): Boolean = ThreadKnots.rightwards(row)
 }

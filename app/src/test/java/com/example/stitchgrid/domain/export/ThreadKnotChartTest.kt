@@ -69,4 +69,21 @@ class ThreadKnotChartTest {
         // Red has two runs in the last row (left to right): no link between them, they are in the same row.
         assertTrue(c.links.none { it.thread == c.colors.indexOf(colors[1]) })
     }
+
+    @Test
+    fun `a row lists its threads in tying order with the knots of each`() {
+        // Row 2 goes left: white, then red twice... red [3,4] -> from the right: red x2, white x3.
+        val c = chart(5, "00000", "00000", "00011")
+        val first = c.rowSteps(0)
+        assertTrue(first.rightwards)
+        assertEquals(listOf("A" to 5), first.steps)
+        val last = c.rowSteps(2)
+        assertTrue(last.rightwards)
+        assertEquals(listOf("A" to 3, "B" to 2), last.steps)
+        assertEquals(listOf("B"), last.enters)
+        assertEquals(listOf("A", "B"), last.leaves)
+        val middle = c.rowSteps(1)
+        assertFalse(middle.rightwards)
+        assertTrue(middle.enters.isEmpty())
+    }
 }

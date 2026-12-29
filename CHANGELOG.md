@@ -7,6 +7,14 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.74.0] - 2026-12-29
+
+### Added
+- Tracker: a "Knots view" option in the menu (patterns other than bracelets). It shows the knot grid beside the pixel grid (on a wide screen, or in portrait for patterns up to 20 columns wide) or on the whole screen for wider patterns. Both use the same progress and highlight, and a strip tells what to tie in the current row: its direction, the threads with their knot counts, and which thread comes in or leaves.
+
+### Changed
+- The tracker's touch handling is shared by the pixel grid and the knot grid.
+
 ## [1.73.2] - 2026-12-29
 
 ### Changed

@@ -4,12 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.stitchgrid.data.PatternRepository
 import com.example.stitchgrid.data.export.KnotPicture
+import com.example.stitchgrid.data.export.ThreadKnotPicture
 import com.example.stitchgrid.domain.CraftType
 import com.example.stitchgrid.domain.Pattern
 import com.example.stitchgrid.domain.export.KnotChart
 import com.example.stitchgrid.domain.export.KnotInstructions
 import com.example.stitchgrid.domain.export.KnotResult
 import com.example.stitchgrid.domain.export.KnotStyle
+import com.example.stitchgrid.domain.export.ThreadKnotChart
 import com.example.stitchgrid.domain.editor.GridPoint
 import com.example.stitchgrid.domain.tracking.RowNotes
 import com.example.stitchgrid.domain.tracking.StitchTimer
@@ -49,6 +51,7 @@ class TrackViewModel(
     private var rowNotes: Map<Int, String> = emptyMap()
     private var knotRows: List<String> = emptyList()
     private var knotChart: KnotChart? = null
+    private var threadChart: ThreadKnotChart? = null
 
     private val _state = MutableStateFlow<TrackLoadState>(TrackLoadState.Loading)
     val state: StateFlow<TrackLoadState> = _state.asStateFlow()
@@ -73,6 +76,7 @@ class TrackViewModel(
                         knotChart = withContext(Dispatchers.Default) { knotChartOf(loaded) }
                         knotRows = knotChart?.let { KnotInstructions.rows(it) }.orEmpty()
                     }
+                    if (loaded.craftType != CraftType.BRACELET) threadChart = ThreadKnotPicture.build(loaded)
                     session = TrackingSession(loaded, position)
                     initialFocus = position?.let { saved ->
                         val x = if (saved.lastX in 0 until loaded.width) saved.lastX else loaded.width / 2
@@ -244,6 +248,8 @@ class TrackViewModel(
 
     fun toggleKeepScreenOn() = updateSettings { it.copy(keepScreenOn = !it.keepScreenOn) }
 
+    fun toggleKnotView() = updateSettings { it.copy(knotView = !it.knotView) }
+
     fun toggleSymbols() = updateSettings { it.copy(showSymbols = !it.showSymbols) }
 
     private fun updateSettings(change: (TrackingSettings) -> TrackingSettings) {
@@ -288,6 +294,7 @@ class TrackViewModel(
                 rowNotes = rowNotes,
                 knotRows = knotRows,
                 knotChart = knotChart,
+                threadChart = threadChart,
             ),
         )
     }

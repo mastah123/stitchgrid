@@ -6,6 +6,7 @@ import com.example.stitchgrid.domain.PartialStitch
 import com.example.stitchgrid.domain.PatternShape
 import com.example.stitchgrid.domain.editor.GridPoint
 import com.example.stitchgrid.domain.export.KnotChart
+import com.example.stitchgrid.domain.export.ThreadKnotChart
 import com.example.stitchgrid.ui.grid.braceletLayoutHeight
 import com.example.stitchgrid.ui.grid.braceletLayoutWidth
 import com.example.stitchgrid.domain.tracking.TrackingSettings
@@ -49,6 +50,8 @@ data class TrackUiState(
     val knotRows: List<String> = emptyList(),
     /** The knot chart of a bracelet, or null when there is none (then the knots are drawn as a plain board). */
     val knotChart: KnotChart? = null,
+    /** The straight-grid knot chart of a pattern that is not a bracelet; null when it has no colored cell. */
+    val threadChart: ThreadKnotChart? = null,
 ) {
     /** A bracelet is drawn as its knot chart with the finished-look strip beside it. */
     val isBracelet: Boolean get() = shape == PatternShape.BRACELET

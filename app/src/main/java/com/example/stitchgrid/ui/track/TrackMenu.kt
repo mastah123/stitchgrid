@@ -13,6 +13,7 @@ import com.example.stitchgrid.R
 class TrackMenuActions(
     val onDimDone: () -> Unit,
     val onSymbols: () -> Unit,
+    val onKnotView: () -> Unit,
     val onKeepAwake: () -> Unit,
     val onFit: () -> Unit,
     val onColorProgress: () -> Unit,
@@ -35,6 +36,7 @@ fun ColumnScope.TrackMenuItems(state: TrackUiState, actions: TrackMenuActions, d
     CheckItem(R.string.option_dim, settings.dimDone, run(actions.onDimDone))
     CheckItem(R.string.option_lock, state.locked, run(actions.onLock))
     if (!state.isBracelet) CheckItem(R.string.option_symbols, settings.showSymbols, run(actions.onSymbols))
+    if (!state.isBracelet && state.threadChart != null) CheckItem(R.string.option_knot_view, settings.knotView, run(actions.onKnotView))
     CheckItem(R.string.option_keep_awake, settings.keepScreenOn, run(actions.onKeepAwake))
     DropdownMenuItem(
         text = {

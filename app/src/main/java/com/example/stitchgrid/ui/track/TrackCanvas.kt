@@ -2,11 +2,6 @@ package com.example.stitchgrid.ui.track
 
 import com.example.stitchgrid.domain.BraceletStrip
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.calculateCentroid
-import androidx.compose.foundation.gestures.calculatePan
-import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -14,9 +9,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.res.stringResource
@@ -76,8 +68,6 @@ fun TrackCanvas(
         }
     }
 
-    val gridWidth by rememberUpdatedState(state.layoutWidth)
-    val gridHeight by rememberUpdatedState(state.layoutHeight)
     val isBracelet by rememberUpdatedState(bracelet)
     val currentTap by rememberUpdatedState(onTap)
     val description = stringResource(R.string.track_canvas_description, state.width, state.height)
@@ -88,51 +78,12 @@ fun TrackCanvas(
             .clipToBounds()
             .onSizeChanged { viewport.canvasSize = it }
             .semantics { contentDescription = description }
-            .pointerInput(Unit) {
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
-                    val slop = viewConfiguration.touchSlop
-                    var panning = false
-                    var multiTouch = false
-                    var moved = Offset.Zero
-                    do {
-                        val event = awaitPointerEvent()
-                        val pressedCount = event.changes.count { it.pressed }
-                        if (pressedCount >= 2) {
-                            multiTouch = true
-                            viewport.transform(
-                                centroid = event.calculateCentroid(),
-                                pan = event.calculatePan(),
-                                zoom = event.calculateZoom(),
-                                gridWidth = gridWidth,
-                                gridHeight = gridHeight,
-                            )
-                            event.changes.forEach { if (it.positionChanged()) it.consume() }
-                        } else if (pressedCount == 1 && !multiTouch) {
-                            val pan = event.calculatePan()
-                            moved += pan
-                            if (panning || moved.getDistance() > slop) {
-                                panning = true
-                                viewport.transform(
-                                    centroid = event.calculateCentroid(),
-                                    pan = pan,
-                                    zoom = 1f,
-                                    gridWidth = gridWidth,
-                                    gridHeight = gridHeight,
-                                )
-                                event.changes.forEach { if (it.positionChanged()) it.consume() }
-                            }
-                        }
-                    } while (event.changes.any { it.pressed })
-                    // A touch that never moved and never had a second finger is a tap.
-                    if (!panning && !multiTouch) {
-                        if (isBracelet) {
-                            val touch = viewport.touchAt(down.position.x, down.position.y)
-                            currentTap(touch.x, touch.y)
-                        } else {
-                            currentTap(viewport.cellX(down.position.x), viewport.cellY(down.position.y))
-                        }
-                    }
+            .trackGestures(viewport, state.layoutWidth, state.layoutHeight) { position ->
+                if (isBracelet) {
+                    val touch = viewport.touchAt(position.x, position.y)
+                    currentTap(touch.x, touch.y)
+                } else {
+                    currentTap(viewport.cellX(position.x), viewport.cellY(position.y))
                 }
             },
     ) {

@@ -1021,3 +1021,12 @@ Test on a real device or emulator, in both light and dark mode.
 
 - [ ] Export Knots: between knots of a row there is only a thin rail; thick lines appear only where a thread goes from the end of one run to the start of the next.
 - [ ] Letters, arrows and thread links are as in 1.73.0.
+
+## 1.74.0 Knots view in the tracker
+
+- [ ] Open the tracker of a normal pattern: the menu has "Knots view" (not for bracelets). It is off at first.
+- [ ] Turn it on with a narrow pattern in portrait: pixel grid left, knot grid right; tap in either: the same row and column are highlighted in both.
+- [ ] Wide pattern in portrait: the knot grid fills the screen; the same menu item switches back. Rotate to landscape: both are shown.
+- [ ] The strip over the knot grid shows the row direction, the threads with knot counts (e.g. A x3 · B x5), and "B comes in" / "B leaves" where that happens.
+- [ ] Check cell, row and column buttons mark knots; done knots are dimmed (or checked when dimming is off); progress is the same in both views.
+- [ ] Fit (menu) fits both grids; pan and pinch work in both.

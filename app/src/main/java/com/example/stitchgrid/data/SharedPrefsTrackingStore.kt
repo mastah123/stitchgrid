@@ -18,6 +18,7 @@ class SharedPrefsTrackingStore(context: Context) : TrackingStore {
             dimDone = prefs.getBoolean(KEY_DIM, defaults.dimDone),
             keepScreenOn = prefs.getBoolean(KEY_KEEP_ON, defaults.keepScreenOn),
             showSymbols = prefs.getBoolean(KEY_SYMBOLS, defaults.showSymbols),
+            knotView = prefs.getBoolean(KEY_KNOT_VIEW, defaults.knotView),
         )
     }
 
@@ -26,6 +27,7 @@ class SharedPrefsTrackingStore(context: Context) : TrackingStore {
             .putBoolean(KEY_DIM, settings.dimDone)
             .putBoolean(KEY_KEEP_ON, settings.keepScreenOn)
             .putBoolean(KEY_SYMBOLS, settings.showSymbols)
+            .putBoolean(KEY_KNOT_VIEW, settings.knotView)
             .apply()
     }
 
@@ -61,6 +63,7 @@ class SharedPrefsTrackingStore(context: Context) : TrackingStore {
         const val KEY_DIM = "dim_done"
         const val KEY_KEEP_ON = "keep_screen_on"
         const val KEY_SYMBOLS = "show_symbols"
+        const val KEY_KNOT_VIEW = "knot_view"
         const val ROW = "row"
         const val LAST_X = "last_x"
         const val LAST_Y = "last_y"

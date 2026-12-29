@@ -40,4 +40,8 @@
     <string name="track_reset_title">Reset progress?</string>
     <string name="track_reset_body">Every stitch is unmarked and the undo history is cleared. The pattern is not changed.</string>
     <string name="track_reset_confirm">Reset</string>
+    <string name="option_knot_view">Knots view</string>
+    <string name="track_knot_description">Knot chart, %1$d by %2$d knots. Tap to move the highlight. Drag to pan, pinch to zoom.</string>
+    <string name="track_knot_in">%1$s comes in</string>
+    <string name="track_knot_out">%1$s leaves</string>
 </resources>
