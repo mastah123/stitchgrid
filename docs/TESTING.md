@@ -1016,3 +1016,8 @@ Test on a real device or emulator, in both light and dark mode.
 ## 1.73.1 Test fix
 
 - [ ] Unit tests pass; nothing to check in the app.
+
+## 1.73.2 Cleaner knot grid
+
+- [ ] Export Knots: between knots of a row there is only a thin rail; thick lines appear only where a thread goes from the end of one run to the start of the next.
+- [ ] Letters, arrows and thread links are as in 1.73.0.

@@ -19,6 +19,7 @@ object ThreadKnotPicture {
     private const val TITLE_HEIGHT = 48f
     private const val FOOTER = 22f
     private const val MAX_SHARPNESS = 3f
+    private const val ROW_RATIO = 1.1f
     private const val MAX_SIDE = 4000f
     private const val OUTLINE = 0xFF333333.toInt()
 
@@ -42,7 +43,7 @@ object ThreadKnotPicture {
         val footer = if (options.watermark) FOOTER else 0f
         val margin = s * 1.3f
         val chartW = chart.width * s
-        val chartH = chart.rows * s
+        val chartH = chart.rows * s * ROW_RATIO
         val tail = s * 0.8f
         val width = pad * 2 + margin * 2 + chartW
         val height = pad * 2 + title + tail * 2 + chartH + footer
@@ -84,7 +85,8 @@ object ThreadKnotPicture {
 
     private fun drawChart(canvas: Canvas, chart: ThreadKnotChart, left: Float, top: Float, s: Float, tail: Float, arrows: Boolean) {
         fun cx(column: Int) = left + (column + 0.5f) * s
-        fun cy(row: Int) = top + (row + 0.5f) * s
+        val rh = s * ROW_RATIO
+        fun cy(row: Int) = top + (row + 0.5f) * rh
         val outline = max(1f, s * 0.045f)
         val band = s * 0.3f
         val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -109,20 +111,21 @@ object ThreadKnotPicture {
             strokeWidth = max(1f, s * 0.04f)
         }
         for (c in 0 until chart.width) {
-            val rect = RectF(cx(c) - s * 0.15f, top - tail, cx(c) + s * 0.15f, top + chart.rows * s + tail)
+            val rect = RectF(cx(c) - s * 0.15f, top - tail, cx(c) + s * 0.15f, top + chart.rows * rh + tail)
             canvas.drawRoundRect(rect, s * 0.15f, s * 0.15f, tube)
             canvas.drawRoundRect(rect, s * 0.15f, s * 0.15f, tubeEdge)
         }
 
-        // The thread carried along a row, between the knots: it has the color of the knot it just came from.
+        // Thin rails between the knots of a row.
+        val rail = max(1.5f, s * 0.14f)
         for (row in 0 until chart.rows) {
-            val right = chart.rightwards(row)
-            for (i in 0 until chart.width - 1) {
-                val a = if (right) i else chart.width - 1 - i
-                val b = if (right) a + 1 else a - 1
-                val path = Path().apply { moveTo(cx(a), cy(row)); lineTo(cx(b), cy(row)) }
-                stroke(path, chart.argbAt(row, a), band)
-            }
+            val path = Path().apply { moveTo(cx(0), cy(row)); lineTo(cx(chart.width - 1), cy(row)) }
+            line.strokeWidth = rail + 2 * max(1f, s * 0.035f)
+            line.color = 0xFF777777.toInt()
+            canvas.drawPath(path, line)
+            line.strokeWidth = rail
+            line.color = Color.WHITE
+            canvas.drawPath(path, line)
         }
 
         // The threads going from the end of a run to the start of its next run.
@@ -131,7 +134,7 @@ object ThreadKnotPicture {
                 moveTo(cx(link.fromColumn), cy(link.fromRow))
                 lineTo(cx(link.toColumn), cy(link.toRow))
             }
-            stroke(path, chart.colors[link.thread], band * 0.8f)
+            stroke(path, chart.colors[link.thread], band * 0.85f)
         }
 
         // Where a thread comes in or leaves: a stub at the edge of the row with the thread letter.
@@ -175,7 +178,7 @@ object ThreadKnotPicture {
                 val x = cx(c)
                 val y = cy(row)
                 val argb = chart.argbAt(row, c)
-                val oval = RectF(x - s * 0.4f, y - s * 0.46f, x + s * 0.4f, y + s * 0.46f)
+                val oval = RectF(x - s * 0.34f, y - rh * 0.42f, x + s * 0.34f, y + rh * 0.42f)
                 fill.color = argb
                 canvas.drawOval(oval, fill)
                 canvas.drawOval(oval, edge)

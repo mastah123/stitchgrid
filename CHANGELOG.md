@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.73.2] - 2026-12-29
+
+### Changed
+- Knots grid: thin rails between the knots of a row instead of thick colored bars, so only the thread going from one run of a color to the next is drawn thick; smaller ovals and slightly taller rows, like the reference.
+
 ## [1.73.1] - 2026-12-29
 
 ### Fixed
