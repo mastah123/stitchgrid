@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.73.0] - 2026-12-29
+
+### Changed
+- Export Knots (patterns other than bracelets) is now a straight grid of knots: one thread per color, rows tied left to right then right to left, arrows in every knot, a thread letter where a thread comes in and where it leaves, and the thread drawn from one run of its color to the next.
+
 ## [1.72.4] - 2026-12-29
 
 ### Changed

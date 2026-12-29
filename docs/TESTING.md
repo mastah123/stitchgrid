@@ -1004,3 +1004,11 @@ Test on a real device or emulator, in both light and dark mode.
 ## 1.72.4 Bracelet export without row counts
 
 - [ ] Bracelet export: no numbers beside the chart rows and no "rows" in the line under the title; the chart and the diamond strip are unchanged.
+
+## 1.73.0 Knots as a straight grid
+
+- [ ] Export a normal pattern with Shape > Knots: a straight grid, row 1 arrows point right, row 2 left, and so on.
+- [ ] Each color has one letter (A, B, C ... in order of first appearance). A letter sits at the side a row starts on where its color first appears, and at the side the row ends on where it appears last.
+- [ ] A thread is drawn from the end of one run of its color to the start of its next run in the next row where it appears.
+- [ ] Arrows switch, Title, Size, Shadow, Watermark, PNG and PDF all work; no string-color row is shown.
+- [ ] Bracelet export is unchanged.

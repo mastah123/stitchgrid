@@ -48,6 +48,8 @@ object KnotPicture {
 
     /** Draws the picture; throws when the pattern has no knot chart (see [build]). */
     fun render(pattern: Pattern, options: ExportOptions, maxSide: Int? = null): Bitmap {
+        // Other crafts are tied on a straight grid, one thread per color.
+        if (pattern.craftType != com.example.stitchgrid.domain.CraftType.BRACELET) return ThreadKnotPicture.render(pattern, options, maxSide)
         val built = if (pattern.craftType == com.example.stitchgrid.domain.CraftType.BRACELET) buildLikeEditor(pattern, options.knotPins) else build(pattern, options.knotStyle, options.knotPins)
         val chart = (built as? KnotResult.Ok)?.chart ?: throw IllegalStateException("No knot chart")
         return renderChart(pattern.name, chart, options, maxSide)

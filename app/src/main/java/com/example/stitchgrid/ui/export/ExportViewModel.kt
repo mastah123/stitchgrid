@@ -8,6 +8,7 @@ import com.example.stitchgrid.data.PatternRepository
 import com.example.stitchgrid.data.backup.BackupService
 import com.example.stitchgrid.data.export.ChartPicture
 import com.example.stitchgrid.data.export.KnotPicture
+import com.example.stitchgrid.data.export.ThreadKnotPicture
 import com.example.stitchgrid.data.export.PatternExporter
 import com.example.stitchgrid.domain.CraftType
 import com.example.stitchgrid.domain.Pattern
@@ -219,7 +220,12 @@ class ExportViewModel(
             try {
                 val knots = wanted.layout == ExportLayout.KNOTS
                 val bitmap = withContext(Dispatchers.Default) {
-                    if (knots) {
+                    if (knots && p.craftType != CraftType.BRACELET) {
+                        knotChart = null
+                        val chart = ThreadKnotPicture.build(p)
+                        knotProblem = if (chart == null) KnotProblem.Empty else null
+                        chart?.let { ThreadKnotPicture.renderChart(p.name, it, wanted, PREVIEW_SIDE) }
+                    } else if (knots) {
                         val result = knotResults.getOrPut(wanted.knotStyle to wanted.knotPins) {
                             // A bracelet is exported as the chart its editor shows.
                             if (p.craftType == CraftType.BRACELET) KnotPicture.buildLikeEditor(p, wanted.knotPins) else KnotPicture.build(p, wanted.knotStyle, wanted.knotPins)
