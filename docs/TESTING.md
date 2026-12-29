@@ -1000,3 +1000,7 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Export a normal pattern: "Shape" is on one line with the four choices below it.
 - [ ] Save a PNG in L and zoom in: the legend text, symbols and lines are sharp; M and S are smaller but also sharp.
 - [ ] Very big patterns still save without running out of memory.
+
+## 1.72.4 Bracelet export without row counts
+
+- [ ] Bracelet export: no numbers beside the chart rows and no "rows" in the line under the title; the chart and the diamond strip are unchanged.

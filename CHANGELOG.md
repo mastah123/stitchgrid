@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.72.4] - 2026-12-29
+
+### Changed
+- Bracelet export no longer shows the row numbers beside the chart or the row count under the title.
+
 ## [1.72.3] - 2026-12-29
 
 ### Fixed

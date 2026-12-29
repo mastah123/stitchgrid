@@ -84,7 +84,7 @@ object KnotPicture {
             text.textSize = 11f
             text.color = Color.DKGRAY
             val colors = chart.knots.map { it.argb }.distinct().size
-            canvas.drawText("${chart.strings} strings, ${chart.rows} rows, $colors colors", pad, pad + 38f, text)
+            canvas.drawText("${chart.strings} strings, $colors colors", pad, pad + 38f, text)
             text.color = Color.BLACK
         }
         val left = pad + MARGIN_SIDE
@@ -129,13 +129,6 @@ object KnotPicture {
             strokeJoin = Paint.Join.ROUND
         }
         val tag = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
-
-        // Row numbers on both sides.
-        for (r in 0 until chart.rows) {
-            val y = chartTop + (r + 0.5f) * rowHeight + text.textSize * 0.35f
-            canvas.drawText((r + 1).toString(), left - MARGIN_SIDE / 2f, y, text)
-            canvas.drawText((r + 1).toString(), left + chart.strings * spacing + MARGIN_SIDE / 2f, y, text)
-        }
 
         // Strings: every string is one thick band through the knots it is tied in; the two outer strings
         // swing out in the rows that have one knot fewer.
