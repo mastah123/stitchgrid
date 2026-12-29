@@ -118,6 +118,42 @@ object KnotChartBuilder {
         kindPins: Map<Int, KnotKind>,
         argbOf: (Short) -> Int,
     ): KnotResult {
+        // The same drawing is charted by the editor, the tracker, the thumbnail and the export: do the search once.
+        val key = BuildKey(IntArray(cells.size) { argbOf(cells[it]) }, width, height, style, pins, kindPins)
+        synchronized(memo) { memo[key] }?.let { return it }
+        val result = buildFresh(cells, width, height, style, pins, kindPins, argbOf)
+        synchronized(memo) { memo[key] = result }
+        return result
+    }
+
+    private class BuildKey(
+        val argb: IntArray,
+        val width: Int,
+        val height: Int,
+        val style: KnotStyle,
+        val pins: Map<Int, Int>,
+        val kindPins: Map<Int, KnotKind>,
+    ) {
+        override fun hashCode() = ((argb.contentHashCode() * 31 + width) * 31 + height) * 31 + style.hashCode() + pins.hashCode() * 7 + kindPins.hashCode() * 13
+        override fun equals(other: Any?) = other is BuildKey && width == other.width && height == other.height && style == other.style &&
+            pins == other.pins && kindPins == other.kindPins && argb.contentEquals(other.argb)
+    }
+
+    /** The latest results, failures included, so a chart that cannot be knotted is not searched for again. */
+    private val memo = object : java.util.LinkedHashMap<BuildKey, KnotResult>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<BuildKey, KnotResult>?) = size > MEMO_SIZE
+    }
+    private const val MEMO_SIZE = 12
+
+    private fun buildFresh(
+        cells: ShortArray,
+        width: Int,
+        height: Int,
+        style: KnotStyle,
+        pins: Map<Int, Int>,
+        kindPins: Map<Int, KnotKind>,
+        argbOf: (Short) -> Int,
+    ): KnotResult {
         if (width < 1 || height < 1 || cells.all { it == 0.toShort() }) return KnotResult.Failed(KnotProblem.Empty)
         if (width > MAX_WIDTH || height > MAX_ROWS) return KnotResult.Failed(KnotProblem.TooBig)
         val strings = 2 * width

@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.72.2] - 2026-12-29
+
+### Fixed
+- Big bracelets load faster: the knot chart search is done once and reused by the editor, tracker, thumbnail and export, and charts that cannot be knotted are not searched for again.
+
 ## [1.72.1] - 2026-12-29
 
 ### Fixed

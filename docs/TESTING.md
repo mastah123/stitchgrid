@@ -988,3 +988,9 @@ Test on a real device or emulator, in both light and dark mode.
 ## 1.72.1 Build fix
 
 - [ ] The app builds; import crop side handles work as in 1.72.0.
+
+## 1.72.2 Faster big bracelets
+
+- [ ] Open a big bracelet from the library, leave, open it again: the strings and arrows appear much faster the second time.
+- [ ] Editor, tracker and export of the same bracelet show the same chart.
+- [ ] Change one knot: the chart updates.
