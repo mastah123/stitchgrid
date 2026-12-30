@@ -19,7 +19,7 @@ object ThreadKnotPicture {
     private const val TITLE_HEIGHT = 48f
     private const val FOOTER = 22f
     private const val MAX_SHARPNESS = 3f
-    private const val ROW_RATIO = 1.1f
+    private const val ROW_RATIO = 1f
     private const val MAX_SIDE = 4000f
     private const val OUTLINE = 0xFF333333.toInt()
 
@@ -178,7 +178,7 @@ object ThreadKnotPicture {
                 val x = cx(c)
                 val y = cy(row)
                 val argb = chart.argbAt(row, c)
-                val oval = RectF(x - s * 0.34f, y - rh * 0.42f, x + s * 0.34f, y + rh * 0.42f)
+                val oval = RectF(x - s * 0.4f, y - s * 0.4f, x + s * 0.4f, y + s * 0.4f)
                 fill.color = argb
                 canvas.drawOval(oval, fill)
                 canvas.drawOval(oval, edge)

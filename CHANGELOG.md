@@ -7,6 +7,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.74.1] - 2026-12-30
+
+### Fixed
+- Knots in the Knots export and in the tracker's knot view are round again, not narrow ovals.
+
 ## [1.74.0] - 2026-12-29
 
 ### Added

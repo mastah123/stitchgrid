@@ -1030,3 +1030,7 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] The strip over the knot grid shows the row direction, the threads with knot counts (e.g. A x3 · B x5), and "B comes in" / "B leaves" where that happens.
 - [ ] Check cell, row and column buttons mark knots; done knots are dimmed (or checked when dimming is off); progress is the same in both views.
 - [ ] Fit (menu) fits both grids; pan and pinch work in both.
+
+## 1.74.1 Round knots
+
+- [ ] Knots export and tracker knot view: every knot is a circle, rows are as tall as the columns are wide.

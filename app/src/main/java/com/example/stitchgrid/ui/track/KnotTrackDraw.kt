@@ -50,7 +50,7 @@ fun DrawScope.drawThreadKnots(viewport: Viewport, chart: ThreadKnotChart) {
         drawLine(OUTLINE, from, to, strokeWidth = band + 2f)
         drawLine(Color(chart.colors[link.thread]), from, to, strokeWidth = band)
     }
-    val size = Size(c * 0.68f, c * 0.84f)
+    val size = Size(c * 0.8f, c * 0.8f)
     val edge = Stroke(width = max(1f, c * 0.05f))
     val arrow = Stroke(width = max(1.5f, c * 0.07f))
     for (y in range.y0 until range.y1) {
