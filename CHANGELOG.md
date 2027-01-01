@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.75.1] - 2027-01-01
+
+### Fixed
+- The Patterns tab showed "No patterns match your search": an empty craft filter was read as the craft "Other".
+- The funnel button now opens one sheet for sorting and filtering (Only show, Sort by, Craft shown first, List or Grid); changes apply at once. The separate "Sort and view" menu entry is gone.
+
 ## [1.75.0] - 2027-01-01
 
 ### Changed

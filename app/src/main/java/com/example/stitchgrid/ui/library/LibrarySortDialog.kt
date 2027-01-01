@@ -20,10 +20,15 @@ import com.example.stitchgrid.domain.CraftType
 import com.example.stitchgrid.domain.library.LibrarySort
 import com.example.stitchgrid.ui.labelRes
 
-/** How the patterns are ordered (and which craft comes first) and whether they are shown as a grid or a list. */
+/** What to show (all, some crafts, favorites), how to order it (and which craft comes first) and grid or list. Changes apply at once. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LibrarySortDialog(
+    crafts: Set<CraftType>,
+    onCrafts: (Set<CraftType>) -> Unit,
+    favoritesOnly: Boolean,
+    hasFavorites: Boolean,
+    onFavoritesOnly: (Boolean) -> Unit,
     sort: LibrarySort,
     onSort: (LibrarySort) -> Unit,
     craftFirst: CraftType?,
@@ -37,6 +42,31 @@ fun LibrarySortDialog(
         title = { Text(stringResource(R.string.library_sort_title)) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                FilterChip(
+                    selected = crafts.isEmpty() && !favoritesOnly,
+                    onClick = {
+                        onCrafts(emptySet())
+                        onFavoritesOnly(false)
+                    },
+                    label = { Text(stringResource(R.string.library_filter_all)) },
+                )
+                Heading(R.string.library_filter_only)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CraftType.entries.forEach { type ->
+                        FilterChip(
+                            selected = type in crafts,
+                            onClick = { onCrafts(if (type in crafts) crafts - type else crafts + type) },
+                            label = { Text(stringResource(type.labelRes())) },
+                        )
+                    }
+                    if (hasFavorites) {
+                        FilterChip(
+                            selected = favoritesOnly,
+                            onClick = { onFavoritesOnly(!favoritesOnly) },
+                            label = { Text(stringResource(R.string.library_favorites)) },
+                        )
+                    }
+                }
                 Heading(R.string.library_sort_by)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     LibrarySort.entries.forEach { option ->

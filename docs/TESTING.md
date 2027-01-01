@@ -1045,3 +1045,9 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] Progress tab: only started, unfinished patterns; tap opens the tracker.
 - [ ] Long-press a pattern: "N selected" on top; Favorite, Move, Select all and Delete at the bottom; closing selection brings the tabs back.
 - [ ] Icons across the app (editor, tracker, export, settings, dialogs) are thinner; back, add, close, more, check, share, info, play, edit and delete still work.
+
+## 1.75.1 Patterns list and funnel
+
+- [ ] A fresh start shows all patterns on the Patterns tab (no "No patterns match your search").
+- [ ] The funnel opens "Sort and filter": All / Only show crafts and Favorites, Sort by, Craft shown first (with Craft sort), List or Grid; changes apply at once and Done closes it.
+- [ ] The three-dot menu has Settings, Backup and Privacy only.

@@ -88,13 +88,12 @@ fun LibraryScreen(
     var query by rememberSaveable { mutableStateOf("") }
     var tabName by rememberSaveable { mutableStateOf(LibraryTab.PATTERNS.name) }
     val tab = LibraryTab.fromName(tabName)
-    var showFilterDialog by rememberSaveable { mutableStateOf(false) }
     var showSortDialog by rememberSaveable { mutableStateOf(false) }
     var folderFilter by rememberSaveable { mutableStateOf<String?>(null) }
     var favoritesOnly by rememberSaveable { mutableStateOf(false) }
     // The crafts to show, as their names joined by commas (empty: all).
     var craftNames by rememberSaveable { mutableStateOf("") }
-    val craftFilter = remember(craftNames) { craftNames.split(',').mapNotNull { CraftType.fromName(it) }.toSet() }
+    val craftFilter = remember(craftNames) { craftNames.split(',').filter { it.isNotBlank() }.map { CraftType.fromName(it) }.toSet() }
     var moveSelected by rememberSaveable { mutableStateOf(false) }
     var deleteSelected by rememberSaveable { mutableStateOf(false) }
 
@@ -166,7 +165,7 @@ fun LibraryScreen(
                         query = query,
                         onQueryChange = { query = it },
                         filterActive = craftFilter.isNotEmpty() || favoritesOnly,
-                        onFilter = { showFilterDialog = true },
+                        onFilter = { showSortDialog = true },
                         onMenu = { menuOpen = true },
                     )
                 } else AppTopBar(
@@ -304,10 +303,6 @@ fun LibraryScreen(
     if (menuOpen) {
         LibraryMenuPanel(
             onDismiss = { menuOpen = false },
-            onSortView = {
-                menuOpen = false
-                showSortDialog = true
-            },
             onSettings = {
                 menuOpen = false
                 onOpenSettings()
@@ -323,22 +318,13 @@ fun LibraryScreen(
         )
     }
 
-    if (showFilterDialog) {
-        LibraryFilterDialog(
-            crafts = craftFilter,
-            favoritesOnly = favoritesOnly,
-            hasFavorites = loadedPatterns.any { it.favorite },
-            onDismiss = { showFilterDialog = false },
-            onApply = { crafts, favorites ->
-                showFilterDialog = false
-                craftNames = crafts.joinToString(",") { it.name }
-                favoritesOnly = favorites
-            },
-        )
-    }
-
     if (showSortDialog) {
         LibrarySortDialog(
+            crafts = craftFilter,
+            onCrafts = { craftNames = it.joinToString(",") { type -> type.name } },
+            favoritesOnly = favoritesOnly,
+            hasFavorites = loadedPatterns.any { it.favorite },
+            onFavoritesOnly = { favoritesOnly = it },
             sort = sort,
             onSort = viewModel::setSort,
             craftFirst = craftFirst,

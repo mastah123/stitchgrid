@@ -30,11 +30,10 @@
     <string name="tab_patterns">Patterns</string>
     <string name="tab_folders">Folders</string>
     <string name="tab_progress">Progress</string>
-    <string name="library_filter_title">Filter</string>
+    <string name="library_filter_title">Sort and filter</string>
     <string name="library_filter_only">Only show</string>
-    <string name="library_ok">OK</string>
     <string name="library_done">Done</string>
-    <string name="library_sort_title">Sort and view</string>
+    <string name="library_sort_title">Sort and filter</string>
     <string name="library_sort_by">Sort by</string>
     <string name="library_craft_first">Craft shown first</string>
     <string name="library_view">View</string>
