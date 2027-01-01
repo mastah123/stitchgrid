@@ -1,74 +1,82 @@
 package com.example.stitchgrid.ui.library
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import com.example.stitchgrid.ui.AppTopBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.example.stitchgrid.R
+import com.example.stitchgrid.ui.AppTopBar
 
-/** The top bar while patterns are being selected: close, count, favorite, delete and a menu. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** The top bar while patterns are being selected: close and how many are selected. */
 @Composable
-fun LibrarySelectionBar(
+fun LibrarySelectionBar(count: Int, onClose: () -> Unit) {
+    AppTopBar(
+        title = { Text(stringResource(R.string.selected_count, count)) },
+        navigationIcon = {
+            IconButton(onClick = onClose) {
+                Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.selection_close))
+            }
+        },
+    )
+}
+
+/** What can be done with the selected patterns, at the bottom where the tabs are otherwise. */
+@Composable
+fun LibrarySelectionActions(
     count: Int,
     allFavorites: Boolean,
-    onClose: () -> Unit,
     onFavorite: (Boolean) -> Unit,
     onMove: () -> Unit,
     onSelectAll: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    var menuOpen by remember { mutableStateOf(false) }
-    AppTopBar(
-        title = { Text(stringResource(R.string.selected_count, count)) },
-        navigationIcon = {
-            IconButton(onClick = onClose) {
-                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.selection_close))
-            }
-        },
-        actions = {
-            IconButton(onClick = { onFavorite(!allFavorites) }, enabled = count > 0) {
-                Icon(
-                    painter = painterResource(if (allFavorites) R.drawable.ic_star else R.drawable.ic_star_outline),
-                    contentDescription = stringResource(if (allFavorites) R.string.fav_remove else R.string.fav_add),
-                )
-            }
-            IconButton(onClick = onDelete, enabled = count > 0) {
-                Icon(painterResource(R.drawable.ic_sel_delete), contentDescription = stringResource(R.string.action_delete))
-            }
-            IconButton(onClick = { menuOpen = true }) {
-                Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.menu_more))
-            }
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.select_all)) },
-                    onClick = {
-                        menuOpen = false
-                        onSelectAll()
-                    },
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.action_move)) },
-                    enabled = count > 0,
-                    onClick = {
-                        menuOpen = false
-                        onMove()
-                    },
-                )
-            }
-        },
-    )
+    Surface(modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceContainer) {
+        Row(
+            modifier = Modifier.navigationBarsPadding().padding(vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+        ) {
+            val enabled = count > 0
+            SelectionAction(
+                icon = if (allFavorites) R.drawable.ic_star else R.drawable.ic_star_outline,
+                label = if (allFavorites) R.string.library_unfavorite_short else R.string.library_favorite_short,
+                enabled = enabled,
+            ) { onFavorite(!allFavorites) }
+            SelectionAction(R.drawable.ic_tab_folders, R.string.library_move_short, enabled, onMove)
+            SelectionAction(R.drawable.ic_sel_all, R.string.select_all, true, onSelectAll)
+            SelectionAction(R.drawable.ic_sel_delete, R.string.action_delete, enabled, onDelete)
+        }
+    }
+}
+
+@Composable
+private fun SelectionAction(icon: Int, label: Int, enabled: Boolean, onClick: () -> Unit) {
+    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+        Column(
+            modifier = Modifier
+                .alpha(if (enabled) 1f else 0.4f)
+                .clickable(enabled = enabled, onClick = onClick)
+                .padding(horizontal = 12.dp, vertical = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Icon(painterResource(icon), contentDescription = null)
+            Text(stringResource(label), style = MaterialTheme.typography.labelSmall)
+        }
+    }
 }

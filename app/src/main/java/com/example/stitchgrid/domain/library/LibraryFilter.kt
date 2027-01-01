@@ -1,5 +1,6 @@
 package com.example.stitchgrid.domain.library
 
+import com.example.stitchgrid.domain.CraftType
 import com.example.stitchgrid.domain.PatternSummary
 
 /** Searching and folder filtering for the library list. */
@@ -16,13 +17,14 @@ object LibraryFilter {
 
     /**
      * Patterns whose name or folder contains every word of [query] (ignoring case), limited to
-     * favorites when [favoritesOnly] is set and to [folder]: null for all patterns, [UNFILED] for those without a folder, otherwise that folder.
+     * favorites when [favoritesOnly] is set, to the [crafts] (all when empty) and to [folder]: null for all patterns, [UNFILED] for those without a folder, otherwise that folder.
      */
     fun apply(
         patterns: List<PatternSummary>,
         query: String,
         folder: String?,
         favoritesOnly: Boolean = false,
+        crafts: Set<CraftType> = emptySet(),
     ): List<PatternSummary> {
         val words = query.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
         return patterns.filter { p ->
@@ -31,7 +33,7 @@ object LibraryFilter {
                 UNFILED -> p.folder.isBlank()
                 else -> p.folder == folder
             }
-            (!favoritesOnly || p.favorite) && inFolder && words.all { w -> p.name.lowercase().contains(w) || p.folder.lowercase().contains(w) }
+            (!favoritesOnly || p.favorite) && (crafts.isEmpty() || p.craftType in crafts) && inFolder && words.all { w -> p.name.lowercase().contains(w) || p.folder.lowercase().contains(w) }
         }
     }
 

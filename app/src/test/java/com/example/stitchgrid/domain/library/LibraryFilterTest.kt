@@ -76,4 +76,16 @@ class LibraryFilterTest {
         assertEquals(listOf(2L), LibraryFilter.apply(list, "", null, favoritesOnly = true).map { it.id })
         assertEquals(4, LibraryFilter.apply(list, "", null).size)
     }
+
+    @Test
+    fun `crafts limit the list and none means all`() {
+        val mixed = listOf(
+            summary(1, "A").copy(craftType = CraftType.BRACELET),
+            summary(2, "B"),
+            summary(3, "C").copy(craftType = CraftType.BRACELET),
+        )
+        assertEquals(listOf(1L, 3L), LibraryFilter.apply(mixed, "", null, crafts = setOf(CraftType.BRACELET)).map { it.id })
+        assertEquals(listOf(1L, 2L, 3L), LibraryFilter.apply(mixed, "", null, crafts = emptySet()).map { it.id })
+        assertEquals(listOf(2L), LibraryFilter.apply(mixed, "", null, crafts = setOf(CraftType.OTHER)).map { it.id })
+    }
 }

@@ -12,12 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -28,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -62,7 +55,7 @@ fun PatternMenu(expanded: Boolean, onDismiss: () -> Unit, summary: PatternSummar
     ) {
         SheetContent(summary) {
             if (summary.craftType.capabilities().tracking) {
-                Item(rememberVectorPainter(Icons.Default.PlayArrow), R.string.action_track, onDismiss, actions.onTrack)
+                Item(painterResource(R.drawable.ic_play), R.string.action_track, onDismiss, actions.onTrack)
             }
             Item(
                 painterResource(if (summary.favorite) R.drawable.ic_star_outline else R.drawable.ic_star),
@@ -70,13 +63,13 @@ fun PatternMenu(expanded: Boolean, onDismiss: () -> Unit, summary: PatternSummar
                 onDismiss,
             ) { actions.onFavorite(!summary.favorite) }
             Item(painterResource(R.drawable.ic_menu_eye), R.string.action_preview, onDismiss, actions.onPreview)
-            Item(rememberVectorPainter(Icons.Default.Share), R.string.menu_export, onDismiss, actions.onExport)
+            Item(painterResource(R.drawable.ic_share), R.string.menu_export, onDismiss, actions.onExport)
             Item(painterResource(R.drawable.ic_menu_file), R.string.action_export_file, onDismiss, actions.onExportFile)
             Item(painterResource(R.drawable.ic_menu_folder), R.string.action_folder, onDismiss, actions.onMove)
-            Item(rememberVectorPainter(Icons.Default.Edit), R.string.action_rename, onDismiss, actions.onRename)
+            Item(painterResource(R.drawable.ic_tool_pencil), R.string.action_rename, onDismiss, actions.onRename)
             Item(painterResource(R.drawable.ic_sel_copy), R.string.action_duplicate, onDismiss) { actions.onDuplicate(copyName) }
-            Item(rememberVectorPainter(Icons.Default.Delete), R.string.action_delete, onDismiss, actions.onDelete)
-            Item(rememberVectorPainter(Icons.Default.Info), R.string.action_details, onDismiss, actions.onDetails)
+            Item(painterResource(R.drawable.ic_sel_delete), R.string.action_delete, onDismiss, actions.onDelete)
+            Item(painterResource(R.drawable.ic_info), R.string.action_details, onDismiss, actions.onDetails)
         }
     }
 }

@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -98,7 +96,7 @@ fun PatternCard(
             if (!selecting) {
                 IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(Dimens.CardMenuButton)) {
                     Icon(
-                        imageVector = Icons.Default.MoreVert,
+                        painter = painterResource(R.drawable.ic_more),
                         contentDescription = stringResource(R.string.pattern_menu_description, summary.name),
                     )
                 }

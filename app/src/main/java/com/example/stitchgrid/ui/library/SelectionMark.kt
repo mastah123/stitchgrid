@@ -1,12 +1,12 @@
 package com.example.stitchgrid.ui.library
 
 import androidx.compose.foundation.background
+import com.example.stitchgrid.R
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -29,7 +29,7 @@ fun SelectionMark(selected: Boolean, modifier: Modifier = Modifier) {
     ) {
         if (selected) {
             Icon(
-                imageVector = Icons.Default.Check,
+                painter = painterResource(R.drawable.ic_check),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.size(16.dp),

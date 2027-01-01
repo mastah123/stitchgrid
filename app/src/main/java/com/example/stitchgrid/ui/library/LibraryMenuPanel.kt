@@ -35,6 +35,7 @@ import com.example.stitchgrid.R
 @Composable
 fun LibraryMenuPanel(
     onDismiss: () -> Unit,
+    onSortView: () -> Unit,
     onSettings: () -> Unit,
     onBackup: () -> Unit,
     onPrivacy: () -> Unit,
@@ -65,6 +66,7 @@ fun LibraryMenuPanel(
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
                     )
                     HorizontalDivider()
+                    MenuRow(stringResource(R.string.library_sort_title), null, onSortView)
                     MenuRow(stringResource(R.string.menu_settings), null, onSettings)
                     MenuRow(stringResource(R.string.menu_backup), null, onBackup)
                     MenuRow(stringResource(R.string.menu_privacy), null, onPrivacy)

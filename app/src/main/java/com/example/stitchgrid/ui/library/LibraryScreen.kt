@@ -11,22 +11,20 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.IconButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FabPosition
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -88,9 +86,15 @@ fun LibraryScreen(
     var deleteId by rememberSaveable { mutableStateOf<Long?>(null) }
     var moveId by rememberSaveable { mutableStateOf<Long?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
-    var showFilters by rememberSaveable { mutableStateOf(false) }
+    var tabName by rememberSaveable { mutableStateOf(LibraryTab.PATTERNS.name) }
+    val tab = LibraryTab.fromName(tabName)
+    var showFilterDialog by rememberSaveable { mutableStateOf(false) }
+    var showSortDialog by rememberSaveable { mutableStateOf(false) }
     var folderFilter by rememberSaveable { mutableStateOf<String?>(null) }
     var favoritesOnly by rememberSaveable { mutableStateOf(false) }
+    // The crafts to show, as their names joined by commas (empty: all).
+    var craftNames by rememberSaveable { mutableStateOf("") }
+    val craftFilter = remember(craftNames) { craftNames.split(',').mapNotNull { CraftType.fromName(it) }.toSet() }
     var moveSelected by rememberSaveable { mutableStateOf(false) }
     var deleteSelected by rememberSaveable { mutableStateOf(false) }
 
@@ -121,58 +125,55 @@ fun LibraryScreen(
         }
     }
 
+    val showPatternList: @Composable (List<PatternSummary>, Boolean, Modifier) -> Unit = { list, grid, modifier ->
+        PatternList(
+            patterns = list,
+            grid = grid,
+            selected = selectedIds,
+            modifier = modifier,
+            loadThumbnail = loadThumbnail,
+            onClick = { summary ->
+                if (selecting) viewModel.toggleSelected(summary.id) else onOpenTracker(summary.id)
+            },
+            onLongClick = { summary -> viewModel.toggleSelected(summary.id) },
+            actionsFor = { summary ->
+                PatternActions(
+                    onPreview = { onOpenPreview(summary.id) },
+                    onDetails = { onOpenDetails(summary.id) },
+                    onTrack = { onOpenTracker(summary.id) },
+                    onExport = { onExport(summary.id) },
+                    onExportFile = {
+                        fileExportId = summary.id
+                        saveFileLauncher.launch("${ExportFileName.base(summary.name)}.${BackupFormat.EXTENSION}")
+                    },
+                    onMove = { moveId = summary.id },
+                    onRename = { renameId = summary.id },
+                    onDuplicate = { copyName -> viewModel.duplicate(summary.id, copyName) },
+                    onDelete = { deleteId = summary.id },
+                    onFavorite = { viewModel.setFavorite(summary.id, it) },
+                )
+            },
+        )
+    }
+
     Scaffold(
         topBar = {
             Column {
                 if (selecting) {
-                    LibrarySelectionBar(
-                        count = selectedIds.size,
-                        allFavorites = loadedPatterns.filter { it.id in selectedIds }.all { it.favorite },
-                        onClose = viewModel::clearSelection,
-                        onFavorite = { viewModel.favoriteSelected(it) },
-                        onMove = { moveSelected = true },
-                        onSelectAll = { viewModel.selectAll(loadedPatterns.map { it.id }) },
-                        onDelete = { deleteSelected = true },
+                    LibrarySelectionBar(count = selectedIds.size, onClose = viewModel::clearSelection)
+                } else if (tab == LibraryTab.PATTERNS) {
+                    LibrarySearchBar(
+                        query = query,
+                        onQueryChange = { query = it },
+                        filterActive = craftFilter.isNotEmpty() || favoritesOnly,
+                        onFilter = { showFilterDialog = true },
+                        onMenu = { menuOpen = true },
                     )
                 } else AppTopBar(
-                    title = { Text(stringResource(R.string.library_title)) },
+                    title = { Text(stringResource(tab.labelRes)) },
                     actions = {
-                        IconButton(
-                            onClick = {
-                                // Closing the panel also clears what was typed or picked in it, so
-                                // no filter stays active out of sight.
-                                if (showFilters) {
-                                    query = ""
-                                    folderFilter = null
-                                }
-                                showFilters = !showFilters
-                            },
-                        ) {
-                            Icon(
-                                painterResource(R.drawable.ic_filter),
-                                contentDescription = stringResource(R.string.action_search_sort),
-                                tint = if (showFilters) MaterialTheme.colorScheme.primary else LocalContentColor.current,
-                            )
-                        }
                         IconButton(onClick = { menuOpen = true }) {
-                            Icon(painterResource(R.drawable.ic_menu_lines), contentDescription = stringResource(R.string.menu_main))
-                        }
-                        if (menuOpen) {
-                            LibraryMenuPanel(
-                                onDismiss = { menuOpen = false },
-                                onSettings = {
-                                    menuOpen = false
-                                    onOpenSettings()
-                                },
-                                onBackup = {
-                                    menuOpen = false
-                                    onOpenBackup()
-                                },
-                                onPrivacy = {
-                                    menuOpen = false
-                                    onOpenPrivacy()
-                                },
-                            )
+                            Icon(painterResource(R.drawable.ic_more), contentDescription = stringResource(R.string.menu_main))
                         }
                     },
                 )
@@ -181,31 +182,45 @@ fun LibraryScreen(
                 }
             }
         },
+        bottomBar = {
+            if (selecting) {
+                LibrarySelectionActions(
+                    count = selectedIds.size,
+                    allFavorites = loadedPatterns.filter { it.id in selectedIds }.all { it.favorite },
+                    onFavorite = { viewModel.favoriteSelected(it) },
+                    onMove = { moveSelected = true },
+                    onSelectAll = { viewModel.selectAll(loadedPatterns.map { it.id }) },
+                    onDelete = { deleteSelected = true },
+                )
+            } else {
+                LibraryBottomBar(tab = tab, onTab = { tabName = it.name })
+            }
+        },
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        floatingActionButtonPosition = FabPosition.Center,
+        floatingActionButtonPosition = FabPosition.End,
         floatingActionButton = {
-            if (!selecting) {
+            if (!selecting && tab != LibraryTab.PROGRESS) {
                 Box {
-                FloatingActionButton(onClick = { addMenuOpen = true }) {
-                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.library_new_pattern))
-                }
-                if (addMenuOpen) {
-                    AddMenuPopup(
-                        onDismiss = { addMenuOpen = false },
-                        onImage = {
-                            addMenuOpen = false
-                            showImportType = true
-                        },
-                        onPattern = {
-                            addMenuOpen = false
-                            showCreate = true
-                        },
-                        onSourceFile = {
-                            addMenuOpen = false
-                            openFileLauncher.launch(arrayOf("*/*"))
-                        },
-                    )
-                }
+                    FloatingActionButton(onClick = { addMenuOpen = true }) {
+                        Icon(painterResource(R.drawable.ic_add), contentDescription = stringResource(R.string.library_new_pattern))
+                    }
+                    if (addMenuOpen) {
+                        AddMenuPopup(
+                            onDismiss = { addMenuOpen = false },
+                            onImage = {
+                                addMenuOpen = false
+                                showImportType = true
+                            },
+                            onPattern = {
+                                addMenuOpen = false
+                                showCreate = true
+                            },
+                            onSourceFile = {
+                                addMenuOpen = false
+                                openFileLauncher.launch(arrayOf("*/*"))
+                            },
+                        )
+                    }
                 }
             }
         },
@@ -221,75 +236,117 @@ fun LibraryScreen(
                 contentAlignment = Alignment.Center,
             ) { Text(stringResource(R.string.load_error)) }
 
-            is LibraryUiState.Loaded ->
-                if (current.patterns.isEmpty()) {
-                    EmptyLibrary(modifier = Modifier.fillMaxSize().padding(padding))
-                } else {
-                    val folders = LibraryFilter.folders(current.patterns)
+            is LibraryUiState.Loaded -> when {
+                current.patterns.isEmpty() -> EmptyLibrary(modifier = Modifier.fillMaxSize().padding(padding))
+
+                tab == LibraryTab.FOLDERS -> LibraryFoldersTab(
+                    patterns = current.patterns,
+                    onOpenFolder = { folder ->
+                        folderFilter = folder
+                        tabName = LibraryTab.PATTERNS.name
+                    },
+                    loadThumbnail = loadThumbnail,
+                    modifier = Modifier.padding(padding),
+                )
+
+                tab == LibraryTab.PROGRESS -> {
+                    // Started but not finished, the one worked on last first.
+                    val inProgress = remember(current.patterns) {
+                        current.patterns.filter { it.doneCount > 0 && it.progressPercent < 100 }.sortedByDescending { it.updatedAt }
+                    }
+                    if (inProgress.isEmpty()) {
+                        Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+                            Text(stringResource(R.string.progress_empty), modifier = Modifier.padding(32.dp))
+                        }
+                    } else {
+                        showPatternList(inProgress, false, Modifier.fillMaxSize().padding(padding))
+                    }
+                }
+
+                else -> {
                     val activeFolder = LibraryFilter.validFolder(folderFilter, current.patterns)
                     val hasFavorites = current.patterns.any { it.favorite }
                     val onlyFavorites = favoritesOnly && hasFavorites
-                    val shown = remember(current.patterns, query, activeFolder, onlyFavorites, sort, craftFirst) {
-                        sort.apply(LibraryFilter.apply(current.patterns, query, activeFolder, onlyFavorites), craftFirst)
+                    val shown = remember(current.patterns, query, activeFolder, onlyFavorites, craftFilter, sort, craftFirst) {
+                        sort.apply(LibraryFilter.apply(current.patterns, query, activeFolder, onlyFavorites, craftFilter), craftFirst)
                     }
                     Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-                        if (showFilters) {
-                            LibraryFilterBar(
-                                query = query,
-                                onQueryChange = { query = it },
-                                folders = folders,
-                                selectedFolder = activeFolder,
-                                onSelectFolder = { folderFilter = it },
+                        if (activeFolder != null) {
+                            FilterChip(
+                                selected = true,
+                                onClick = { folderFilter = null },
+                                label = {
+                                    Text(if (activeFolder == LibraryFilter.UNFILED) stringResource(R.string.library_filter_unfiled) else activeFolder)
+                                },
+                                trailingIcon = {
+                                    Icon(
+                                        painterResource(R.drawable.ic_close),
+                                        contentDescription = stringResource(R.string.library_folder_clear),
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                },
+                                modifier = Modifier.padding(horizontal = 16.dp),
                             )
                         }
-                        LibraryToolbar(
-                            sort = sort,
-                            onSort = viewModel::setSort,
-                            craftFirst = craftFirst,
-                            onCraftFirst = { craftFirstName = it?.name },
-                            hasFavorites = hasFavorites,
-                            favoritesOnly = onlyFavorites,
-                            onFavoritesOnly = { favoritesOnly = it },
-                            gridView = gridView,
-                            onGridView = viewModel::setGridView,
-                        )
                         if (shown.isEmpty()) {
                             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                 Text(stringResource(R.string.library_no_match))
                             }
                         } else {
-                            PatternList(
-                                patterns = shown,
-                                grid = gridView,
-                                selected = selectedIds,
-                                modifier = Modifier.fillMaxSize(),
-                                loadThumbnail = loadThumbnail,
-                                onClick = { summary ->
-                                    if (selecting) viewModel.toggleSelected(summary.id) else onOpenTracker(summary.id)
-                                },
-                                onLongClick = { summary -> viewModel.toggleSelected(summary.id) },
-                                actionsFor = { summary ->
-                                    PatternActions(
-                                        onPreview = { onOpenPreview(summary.id) },
-                                        onDetails = { onOpenDetails(summary.id) },
-                                        onTrack = { onOpenTracker(summary.id) },
-                                        onExport = { onExport(summary.id) },
-                                        onExportFile = {
-                                            fileExportId = summary.id
-                                            saveFileLauncher.launch("${ExportFileName.base(summary.name)}.${BackupFormat.EXTENSION}")
-                                        },
-                                        onMove = { moveId = summary.id },
-                                        onRename = { renameId = summary.id },
-                                        onDuplicate = { copyName -> viewModel.duplicate(summary.id, copyName) },
-                                        onDelete = { deleteId = summary.id },
-                                        onFavorite = { viewModel.setFavorite(summary.id, it) },
-                                    )
-                                },
-                            )
+                            showPatternList(shown, gridView, Modifier.fillMaxSize())
                         }
                     }
                 }
+            }
         }
+    }
+
+    if (menuOpen) {
+        LibraryMenuPanel(
+            onDismiss = { menuOpen = false },
+            onSortView = {
+                menuOpen = false
+                showSortDialog = true
+            },
+            onSettings = {
+                menuOpen = false
+                onOpenSettings()
+            },
+            onBackup = {
+                menuOpen = false
+                onOpenBackup()
+            },
+            onPrivacy = {
+                menuOpen = false
+                onOpenPrivacy()
+            },
+        )
+    }
+
+    if (showFilterDialog) {
+        LibraryFilterDialog(
+            crafts = craftFilter,
+            favoritesOnly = favoritesOnly,
+            hasFavorites = loadedPatterns.any { it.favorite },
+            onDismiss = { showFilterDialog = false },
+            onApply = { crafts, favorites ->
+                showFilterDialog = false
+                craftNames = crafts.joinToString(",") { it.name }
+                favoritesOnly = favorites
+            },
+        )
+    }
+
+    if (showSortDialog) {
+        LibrarySortDialog(
+            sort = sort,
+            onSort = viewModel::setSort,
+            craftFirst = craftFirst,
+            onCraftFirst = { craftFirstName = it?.name },
+            gridView = gridView,
+            onGridView = viewModel::setGridView,
+            onDismiss = { showSortDialog = false },
+        )
     }
 
     val patterns = (state as? LibraryUiState.Loaded)?.patterns.orEmpty()

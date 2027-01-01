@@ -3,8 +3,6 @@ package com.example.stitchgrid.ui.editor
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -144,7 +142,7 @@ private fun MenuItem(
         modifier = Modifier.padding(start = 12.dp),
         enabled = enabled,
         trailingIcon = if (checked == true) {
-            { Icon(Icons.Default.Check, contentDescription = null) }
+            { Icon(painterResource(R.drawable.ic_check), contentDescription = null) }
         } else {
             null
         },

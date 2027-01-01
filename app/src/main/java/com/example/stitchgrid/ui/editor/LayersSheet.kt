@@ -35,10 +35,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -55,7 +51,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -110,7 +105,7 @@ fun LayersSheet(state: EditorUiState, actions: LayerActions, onDismiss: () -> Un
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = actions.onAdd) {
-                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.layers_add))
+                    Icon(painterResource(R.drawable.ic_add), contentDescription = stringResource(R.string.layers_add))
                 }
             }
             Text(
@@ -335,8 +330,8 @@ private fun DraggableLayerList(
                 maxLines = 2,
                 modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
             )
-            RowIcon(rememberVectorPainter(Icons.Default.Edit), stringResource(R.string.layer_rename), true) { onRename(index) }
-            RowIcon(rememberVectorPainter(Icons.Default.Delete), stringResource(R.string.layer_delete), true) { onDelete(index) }
+            RowIcon(painterResource(R.drawable.ic_tool_pencil), stringResource(R.string.layer_rename), true) { onRename(index) }
+            RowIcon(painterResource(R.drawable.ic_sel_delete), stringResource(R.string.layer_delete), true) { onDelete(index) }
             RowIcon(
                 painter = painterResource(R.drawable.ic_lock),
                 description = stringResource(if (layer.locked) R.string.layer_unlock else R.string.layer_lock),

@@ -3,9 +3,6 @@ package com.example.stitchgrid.ui.editor
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -50,7 +47,7 @@ fun EditorTopBar(
         navigationIcon = {
             IconButton(onClick = onBack) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    painter = painterResource(R.drawable.ic_arrow_left),
                     contentDescription = stringResource(R.string.action_back),
                 )
             }
@@ -60,7 +57,7 @@ fun EditorTopBar(
             // The menu is anchored to its button so it opens under it, at the right edge.
             Box {
                 IconButton(onClick = { menuOpen = true }, enabled = menuEnabled) {
-                    Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.menu_more))
+                    Icon(painterResource(R.drawable.ic_more), contentDescription = stringResource(R.string.menu_more))
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     menuContent(this) { menuOpen = false }

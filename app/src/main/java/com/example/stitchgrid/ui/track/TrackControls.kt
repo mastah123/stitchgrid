@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -27,7 +25,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.stitchgrid.R
@@ -93,7 +90,7 @@ fun TrackBottomBar(
         BarButton(painterResource(R.drawable.ic_arrow_down), R.string.row_down) { onRow(1) }
         BarButton(painterResource(R.drawable.ic_arrow_left), R.string.column_left) { onColumn(-1) }
         BarButton(painterResource(R.drawable.ic_arrow_right), R.string.column_right) { onColumn(1) }
-        BarButton(rememberVectorPainter(Icons.Default.Check), R.string.check_cell, onCheckCell)
+        BarButton(painterResource(R.drawable.ic_check), R.string.check_cell, onCheckCell)
         // A bracelet is ticked knot by knot.
         if (!bracelet) {
             BarButton(painterResource(R.drawable.ic_check_row), R.string.check_row, onCheckRow)

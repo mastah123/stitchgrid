@@ -27,4 +27,27 @@
     <string name="action_search_sort">Search and sort</string>
     <string name="menu_welcome">StitchGrid</string>
     <string name="menu_version">Version</string>
+    <string name="tab_patterns">Patterns</string>
+    <string name="tab_folders">Folders</string>
+    <string name="tab_progress">Progress</string>
+    <string name="library_filter_title">Filter</string>
+    <string name="library_filter_only">Only show</string>
+    <string name="library_ok">OK</string>
+    <string name="library_done">Done</string>
+    <string name="library_sort_title">Sort and view</string>
+    <string name="library_sort_by">Sort by</string>
+    <string name="library_craft_first">Craft shown first</string>
+    <string name="library_view">View</string>
+    <string name="view_list_short">List</string>
+    <string name="view_grid_short">Grid</string>
+    <string name="library_folder_clear">Show all folders</string>
+    <string name="folders_empty">No folders yet. Use Move to folder in a pattern\'s menu to make one.</string>
+    <string name="progress_empty">Nothing in progress. Tick a stitch in the tracker and the pattern shows up here.</string>
+    <string name="library_favorite_short">Favorite</string>
+    <string name="library_unfavorite_short">Unfavorite</string>
+    <string name="library_move_short">Move</string>
+    <plurals name="folder_pattern_count">
+        <item quantity="one">%d pattern</item>
+        <item quantity="other">%d patterns</item>
+    </plurals>
 </resources>

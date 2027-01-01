@@ -1034,3 +1034,14 @@ Test on a real device or emulator, in both light and dark mode.
 ## 1.74.1 Round knots
 
 - [ ] Knots export and tracker knot view: every knot is a circle, rows are as tall as the columns are wide.
+
+## 1.75.0 Library tabs, search field and thin icons
+
+- [ ] The library opens on Patterns: rounded search field, filter button and three-dot menu on top; Patterns, Folders and Progress tabs at the bottom. The add button is bottom right (not on Progress).
+- [ ] Search narrows the list; the x clears it.
+- [ ] Filter: opens a sheet with All and Only show (craft types, Favorites when there are favorites); Cancel keeps the old filter, OK applies it; the filter icon is colored while a filter is on.
+- [ ] Menu > Sort and view: sort choices, craft shown first (with Craft sort), List or Grid. Settings, Backup and Privacy are still in the menu.
+- [ ] Folders tab: a tile per folder (and "No folder" when some patterns have none) with a count; tap shows that folder on Patterns with a chip; tap the chip to show all. With no folders a hint shows.
+- [ ] Progress tab: only started, unfinished patterns; tap opens the tracker.
+- [ ] Long-press a pattern: "N selected" on top; Favorite, Move, Select all and Delete at the bottom; closing selection brings the tabs back.
+- [ ] Icons across the app (editor, tracker, export, settings, dialogs) are thinner; back, add, close, more, check, share, info, play, edit and delete still work.

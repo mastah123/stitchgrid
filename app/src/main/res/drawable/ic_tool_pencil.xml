@@ -5,13 +5,13 @@
     android:viewportHeight="24">
     <path
         android:strokeColor="#000000"
-        android:strokeWidth="1.8"
+        android:strokeWidth="1.4"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:pathData="M4,20L5,15.5L16,4.5A2,2 0 0 1 19,4.5L19.5,5A2,2 0 0 1 19.5,8L8.5,19Z" />
     <path
         android:strokeColor="#000000"
-        android:strokeWidth="1.8"
+        android:strokeWidth="1.4"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:pathData="M14,6.5L17.5,10" />

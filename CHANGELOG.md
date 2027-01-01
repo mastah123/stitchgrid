@@ -7,6 +7,16 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.75.0] - 2027-01-01
+
+### Changed
+- Library layout: a rounded search field with a filter button and the menu at the top, and three tabs at the bottom: Patterns, Folders and Progress.
+- Folders tab: a tile for each folder with the picture of its latest pattern; a tap shows that folder's patterns (with a chip to leave the folder).
+- Progress tab: patterns that are started but not finished, the one worked on last first.
+- Filter button opens a sheet: All, or Only show crafts (and Favorites). Sort, craft-first and list/grid view moved to "Sort and view" in the menu.
+- Selecting patterns: the actions (Favorite, Move, Select all, Delete) are at the bottom with labels.
+- Thinner icons in the whole app: line icons are thinner and the remaining filled icons (add, close, more, check, back, share, info, play, edit, delete) are thin line icons.
+
 ## [1.74.1] - 2026-12-30
 
 ### Fixed
