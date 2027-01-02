@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.76.0] - 2027-01-02
+
+### Added
+- The + on the Folders tab makes a new folder (it stays, even empty, until removed with its x); on the Patterns tab + still adds a pattern.
+- Back while patterns are selected clears the selection; back again at the top level shows "Press back again to exit" and a second press exits.
+
 ## [1.75.1] - 2027-01-01
 
 ### Fixed

@@ -8,4 +8,8 @@ interface LibraryPrefs {
     /** True for the grid of cards, false for the compact list. */
     fun gridView(): Boolean
     fun setGridView(grid: Boolean)
+
+    /** Folders made by hand that have no pattern yet (a folder with patterns exists through its patterns). */
+    fun emptyFolders(): Set<String> = emptySet()
+    fun setEmptyFolders(folders: Set<String>) {}
 }

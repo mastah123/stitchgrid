@@ -7,6 +7,7 @@ import com.example.stitchgrid.data.backup.RestoreOutcome
 import androidx.lifecycle.viewModelScope
 import com.example.stitchgrid.data.PatternRepository
 import com.example.stitchgrid.domain.CraftType
+import com.example.stitchgrid.domain.PatternRules
 import com.example.stitchgrid.domain.PatternShape
 import com.example.stitchgrid.domain.PatternSummary
 import com.example.stitchgrid.domain.backup.BackupReminder
@@ -51,6 +52,26 @@ class LibraryViewModel(
 
     /** True for the grid of cards, false for the compact list. */
     val gridView: StateFlow<Boolean> = _gridView.asStateFlow()
+
+    private val _extraFolders = MutableStateFlow(prefs?.emptyFolders() ?: emptySet())
+
+    /** Folders made by hand; they are listed even while no pattern is in them. */
+    val extraFolders: StateFlow<Set<String>> = _extraFolders.asStateFlow()
+
+    /** Makes a folder named [name] (tidied up); false when the name is blank. */
+    fun addFolder(name: String): Boolean {
+        val folder = PatternRules.normalizeFolder(name)
+        if (folder.isBlank()) return false
+        _extraFolders.value = _extraFolders.value + folder
+        prefs?.setEmptyFolders(_extraFolders.value)
+        return true
+    }
+
+    /** Forgets a folder made by hand (its patterns, if any, keep their folder). */
+    fun removeFolder(name: String) {
+        _extraFolders.value = _extraFolders.value - name
+        prefs?.setEmptyFolders(_extraFolders.value)
+    }
 
     private val _selection = MutableStateFlow<Set<Long>>(emptySet())
 

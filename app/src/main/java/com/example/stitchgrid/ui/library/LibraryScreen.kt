@@ -1,6 +1,12 @@
 package com.example.stitchgrid.ui.library
 
 import androidx.activity.compose.rememberLauncherForActivityResult
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.material3.SnackbarDuration
+import android.os.SystemClock
+import android.app.Activity
+import androidx.activity.compose.BackHandler
 import androidx.activity.result.contract.ActivityResultContracts
 import com.example.stitchgrid.data.backup.BackupFormat
 import com.example.stitchgrid.domain.export.ExportFileName
@@ -80,6 +86,7 @@ fun LibraryScreen(
 
     var craftFirstName by rememberSaveable { mutableStateOf<String?>(null) }
     val craftFirst = craftFirstName?.let { CraftType.fromName(it) }
+    var showNewFolder by rememberSaveable { mutableStateOf(false) }
     var showCreate by rememberSaveable { mutableStateOf(false) }
     var showImportType by rememberSaveable { mutableStateOf(false) }
     var renameId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -104,6 +111,25 @@ fun LibraryScreen(
     val loadedPatterns = (state as? LibraryUiState.Loaded)?.patterns.orEmpty()
     val selectedIds = remember(selection, loadedPatterns) { loadedPatterns.map { it.id }.filter { it in selection }.toSet() }
     val selecting = selectedIds.isNotEmpty()
+    val extraFolders by viewModel.extraFolders.collectAsStateWithLifecycle()
+
+    // Back clears a selection first; at the top level a second press within two seconds exits.
+    var lastBackAt by remember { mutableStateOf(0L) }
+    val exitHint = stringResource(R.string.exit_hint)
+    val scope = rememberCoroutineScope()
+    BackHandler(enabled = selecting) { viewModel.clearSelection() }
+    BackHandler(enabled = !selecting) {
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastBackAt <= 2_000L) {
+            (context as? Activity)?.finish()
+        } else {
+            lastBackAt = now
+            scope.launch {
+                snackbarHostState.currentSnackbarData?.dismiss()
+                snackbarHostState.showSnackbar(exitHint, duration = SnackbarDuration.Short)
+            }
+        }
+    }
 
     var fileExportId by rememberSaveable { mutableStateOf<Long?>(null) }
     val saveFileLauncher = rememberLauncherForActivityResult(
@@ -200,8 +226,11 @@ fun LibraryScreen(
         floatingActionButton = {
             if (!selecting && tab != LibraryTab.PROGRESS) {
                 Box {
-                    FloatingActionButton(onClick = { addMenuOpen = true }) {
-                        Icon(painterResource(R.drawable.ic_add), contentDescription = stringResource(R.string.library_new_pattern))
+                    FloatingActionButton(onClick = { if (tab == LibraryTab.FOLDERS) showNewFolder = true else addMenuOpen = true }) {
+                        Icon(
+                            painterResource(R.drawable.ic_add),
+                            contentDescription = stringResource(if (tab == LibraryTab.FOLDERS) R.string.folder_new else R.string.library_new_pattern),
+                        )
                     }
                     if (addMenuOpen) {
                         AddMenuPopup(
@@ -236,10 +265,10 @@ fun LibraryScreen(
             ) { Text(stringResource(R.string.load_error)) }
 
             is LibraryUiState.Loaded -> when {
-                current.patterns.isEmpty() -> EmptyLibrary(modifier = Modifier.fillMaxSize().padding(padding))
-
                 tab == LibraryTab.FOLDERS -> LibraryFoldersTab(
                     patterns = current.patterns,
+                    extraFolders = extraFolders,
+                    onRemoveFolder = viewModel::removeFolder,
                     onOpenFolder = { folder ->
                         folderFilter = folder
                         tabName = LibraryTab.PATTERNS.name
@@ -247,6 +276,8 @@ fun LibraryScreen(
                     loadThumbnail = loadThumbnail,
                     modifier = Modifier.padding(padding),
                 )
+
+                current.patterns.isEmpty() -> EmptyLibrary(modifier = Modifier.fillMaxSize().padding(padding))
 
                 tab == LibraryTab.PROGRESS -> {
                     // Started but not finished, the one worked on last first.
@@ -358,11 +389,21 @@ fun LibraryScreen(
         )
     }
 
+    if (showNewFolder) {
+        NewFolderDialog(
+            onDismiss = { showNewFolder = false },
+            onCreate = { name ->
+                showNewFolder = false
+                viewModel.addFolder(name)
+            },
+        )
+    }
+
     moveId?.let { id ->
         patterns.firstOrNull { it.id == id }?.let { target ->
             MoveToFolderDialog(
                 currentFolder = target.folder,
-                folders = LibraryFilter.folders(patterns),
+                folders = LibraryFilter.allFolders(patterns, extraFolders),
                 onDismiss = { moveId = null },
                 onConfirm = { folder ->
                     moveId = null
@@ -388,7 +429,7 @@ fun LibraryScreen(
     if (moveSelected && selecting) {
         MoveToFolderDialog(
             currentFolder = "",
-            folders = LibraryFilter.folders(patterns),
+            folders = LibraryFilter.allFolders(patterns, extraFolders),
             onDismiss = { moveSelected = false },
             onConfirm = { folder ->
                 moveSelected = false

@@ -1051,3 +1051,11 @@ Test on a real device or emulator, in both light and dark mode.
 - [ ] A fresh start shows all patterns on the Patterns tab (no "No patterns match your search").
 - [ ] The funnel opens "Sort and filter": All / Only show crafts and Favorites, Sort by, Craft shown first (with Craft sort), List or Grid; changes apply at once and Done closes it.
 - [ ] The three-dot menu has Settings, Backup and Privacy only.
+
+## 1.76.0 Folders and back
+
+- [ ] Folders tab: + asks for a folder name; Create adds a tile marked "Empty"; it survives restarting the app; its x removes it.
+- [ ] Blank names cannot be created; an existing folder name is not duplicated.
+- [ ] Move to folder lists the new empty folder; after moving a pattern in, the tile shows its picture.
+- [ ] Patterns tab: + still offers image, pattern and source file; Progress tab has no +.
+- [ ] Select patterns, press back: selection clears. Press back again: "Press back again to exit"; a second press within 2 seconds exits; after 2 seconds it shows the hint again.

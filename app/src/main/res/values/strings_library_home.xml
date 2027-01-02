@@ -49,4 +49,10 @@
         <item quantity="one">%d pattern</item>
         <item quantity="other">%d patterns</item>
     </plurals>
+    <string name="folder_new">New folder</string>
+    <string name="folder_name_label">Folder name</string>
+    <string name="folder_create">Create</string>
+    <string name="folder_remove">Remove empty folder</string>
+    <string name="folder_empty">Empty</string>
+    <string name="exit_hint">Press back again to exit</string>
 </resources>

@@ -15,6 +15,10 @@ object LibraryFilter {
             .distinct()
             .sortedWith(String.CASE_INSENSITIVE_ORDER)
 
+    /** The folders of [patterns] and the hand-made [extra] ones, each once, sorted without regard to case. */
+    fun allFolders(patterns: List<PatternSummary>, extra: Set<String>): List<String> =
+        (folders(patterns) + extra.filter { it.isNotBlank() }).distinct().sortedWith(String.CASE_INSENSITIVE_ORDER)
+
     /**
      * Patterns whose name or folder contains every word of [query] (ignoring case), limited to
      * favorites when [favoritesOnly] is set, to the [crafts] (all when empty) and to [folder]: null for all patterns, [UNFILED] for those without a folder, otherwise that folder.

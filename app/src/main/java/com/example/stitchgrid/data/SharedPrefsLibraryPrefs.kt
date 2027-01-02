@@ -20,7 +20,15 @@ class SharedPrefsLibraryPrefs(context: Context) : LibraryPrefs {
         prefs.edit().putBoolean(KEY_GRID, grid).apply()
     }
 
+    override fun emptyFolders(): Set<String> = prefs.getStringSet(KEY_FOLDERS, null)?.toSet().orEmpty()
+
+    override fun setEmptyFolders(folders: Set<String>) {
+        prefs.edit().putStringSet(KEY_FOLDERS, folders.toSet()).apply()
+    }
+
     private companion object {
+        const val KEY_FOLDERS = "empty_folders"
+
         const val KEY_SORT = "sort"
         const val KEY_GRID = "grid"
     }

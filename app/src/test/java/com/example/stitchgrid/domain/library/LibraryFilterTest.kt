@@ -88,4 +88,10 @@ class LibraryFilterTest {
         assertEquals(listOf(1L, 2L, 3L), LibraryFilter.apply(mixed, "", null, crafts = emptySet()).map { it.id })
         assertEquals(listOf(2L), LibraryFilter.apply(mixed, "", null, crafts = setOf(CraftType.OTHER)).map { it.id })
     }
+
+    @Test
+    fun `hand made folders are listed with the ones of the patterns`() {
+        val list = listOf(summary(1, "A", "Zoo"))
+        assertEquals(listOf("Baby", "Zoo"), LibraryFilter.allFolders(list, setOf("Baby", "Zoo", " ")))
+    }
 }
